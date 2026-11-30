@@ -1,0 +1,363 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari&family=Noto+Naskh+Arabic&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.4;pointer-events:none;z-index:0;animation:drift 18s ease-in-out infinite alternate}
+.b1{background:var(--g1);top:-18vmax;left:-12vmax}
+.b2{background:var(--g2);bottom:-20vmax;right:-14vmax;animation-delay:-9s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{position:relative;z-index:1;margin:0 auto;padding:8px 24px 30px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+em{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
+.type{position:relative;display:flex;flex-direction:column;min-height:calc(100vh - 120px)}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(30px,4.6vw,56px);line-height:1;letter-spacing:-.045em;margin:0}
+.vibes{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+.vibes button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
+.vibes button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.lesson{margin:14px 0 0;color:var(--muted)}
+.live{display:flex;gap:26px;align-items:baseline;margin:22px 0 10px;flex-wrap:wrap}
+.live b{font-size:34px;line-height:1;margin-right:5px}
+.live small{color:var(--muted)}
+.live .t b{font-size:50px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-self:center}
+#times{margin-left:auto}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-color:transparent;font-weight:700}
+.lang{display:flex;justify-content:center;margin:6px 0 2px}
+.dd{position:relative}
+.lbtn{background:none;border:0;color:var(--muted);font:500 17px "JetBrains Mono",ui-monospace,monospace;padding:6px 14px;border-radius:999px}
+.lbtn:hover{color:var(--ink)}
+.menu{display:none;position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:6;min-width:170px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.menu.show{display:block}
+.menu button{display:flex;width:100%;justify-content:space-between;background:none;border:0;border-radius:10px;padding:9px 12px;color:var(--muted);text-align:left}
+.menu button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.menu button[aria-selected="true"]{color:var(--ink);font-weight:700}
+#text{--fs:calc(clamp(22px,2.7vw,42px)*var(--sc,1));position:relative;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:var(--fs);line-height:2.1;height:calc(var(--fs)*2.1*3);overflow:hidden;white-space:pre-wrap;color:var(--muted);cursor:text}
+#text.Hindi{font-family:"Noto Sans Devanagari",sans-serif}
+#text.Urdu{font-family:"Noto Naskh Arabic",serif}
+#text .ok{color:var(--ink)}
+#text .bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent);border-radius:4px}
+#text .cur{position:relative}
+#text .cur::before{content:"";position:absolute;left:-1px;top:50%;height:1.45em;transform:translateY(-50%);width:3px;border-radius:2px;background:var(--ink);opacity:.85;animation:caret 1.2s ease-in-out infinite}
+#text.run .cur::before{animation:none;opacity:.9}
+#text.Urdu .cur::before{left:auto;right:-1px}
+#text.cb .cur::before{width:100%;left:0;opacity:.28!important;animation:none}
+#text.cu .cur::before{width:100%;left:0;top:auto;bottom:2px;height:3px;transform:none;opacity:.9!important;animation:none}
+@keyframes caret{0%,100%{opacity:.85}50%{opacity:.12}}
+.redo{display:flex;justify-content:center;margin:18px 0 6px}
+.rbtn{background:none;border:0;font-size:26px;color:var(--muted);border-radius:50%;width:48px;height:48px;transition:transform .4s,color .2s}
+.rbtn:hover{color:var(--ink);transform:rotate(180deg)}
+.center{display:flex;justify-content:center}
+.cover{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap}
+.cover.hide{display:none}
+.hints{margin-top:auto;padding-top:clamp(40px,10vh,110px);text-align:center;color:var(--muted);font-size:13px;line-height:2.2}
+#nk b{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-radius:6px;padding:1px 8px}
+kbd{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font:inherit;font-size:12px}
+.res{position:absolute;inset:0;z-index:3;border-radius:24px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px}
+.res.show{display:flex}
+.res .rank{font-size:15px;color:var(--muted)}
+.res .big{font-size:clamp(70px,14vw,120px);font-weight:700;line-height:1;letter-spacing:-.05em;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.res p{color:var(--muted);margin:6px 0 14px}
+#xtra{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:2}
+#xtra .k{display:inline-block;background:color-mix(in srgb,var(--bad) 20%,transparent);border-radius:8px;padding:0 10px;margin:0 3px;font:700 15px "JetBrains Mono",monospace;color:var(--ink)}
+.btn{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border:0;border-radius:999px;padding:12px 26px;font-weight:700}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);margin-left:8px}
+.cf{position:fixed;top:-12px;width:9px;height:14px;z-index:9;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+#inp{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px}
+@media (max-width:820px){ .wrap{padding:8px 14px 24px} #text{--fs:calc(19px*var(--sc,1))} #times{margin-left:0} }
+@media (prefers-reduced-motion:reduce){.rbtn{transition:none}.rbtn:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+{% include "typingtest/_nav.html" with active="test" %}
+<div class="wrap">
+  <div class="type" id="card">
+    <div class="toprow">
+      <h1>Type fast. <em>Level up.</em> Flex it.</h1>
+      <div class="vibes" id="vibes">Vibe</div>
+    </div>
+    {% if lesson %}<p class="lesson">Lesson: <b>{{ lesson.title }}</b></p>{% endif %}
+
+    <div class="live">
+      <div class="t"><b id="time">30</b><small>sec</small></div>
+      <div><b id="wpm">0</b><small>WPM</small></div>
+      <div><b id="acc">100%</b><small>accuracy</small></div>
+      <div class="chips" id="times"></div>
+    </div>
+
+    <div class="lang" id="langw"><div class="dd"><button class="lbtn" id="lb" aria-haspopup="true"></button><div class="menu" id="lm"></div></div></div>
+    <div id="text"></div>
+    <div class="redo"><button class="rbtn" id="redo" aria-label="Restart test" title="Restart test">↻</button></div>
+    <div class="center"><span class="cover" id="cover">Just start typing ⌨️</span></div>
+    <div class="hints">
+      <div><kbd>esc</kbd> - restart test</div>
+      <div><kbd>enter</kbd> - go again after the result</div>
+      <div id="nk"></div>
+    </div>
+
+    <div class="res" id="res">
+      <div class="rank">Your result</div>
+      <div class="big" id="rw">0</div>
+      <p id="ri"></p>
+      <div id="xtra"></div>
+      <div><button class="btn" id="again">Go again</button><button class="btn ghost" id="share">Share score</button></div>
+    </div>
+  </div>
+</div>
+<input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type here">
+
+{{ lesson_text|json_script:"lesson-data" }}
+{{ lesson_lang|json_script:"lesson-lang" }}
+
+<script>
+var csrfToken = "{{ csrf_token }}";
+var loggedIn = {{ user.is_authenticated|yesno:"true,false" }};
+var SAVE_URL = "{% url 'save' %}";
+var $ = function(i){ return document.getElementById(i); };
+var LESSON = JSON.parse($("lesson-data").textContent);
+var LL = JSON.parse($("lesson-lang").textContent);
+
+var WORDS = "the of and to in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part".split(" ");
+var WL = {
+  English: WORDS,
+  Hindi: "और का में है यह वह हम आप घर पानी समय दिन रात लोग काम देश बात साथ अच्छा बहुत नया पुराना किताब साथी खाना शहर सूरज फूल नदी आसमान धरती मौसम खुशी प्यार मेहनत सपना सीखना लिखना चलना बोलना सुनना जीवन सुबह शाम दूध चाय रोटी बालक पिता भाई बहन सच खेल गीत".split(" "),
+  Urdu: "اور کا کی کے میں ہے یہ وہ ہم گھر پانی وقت دن رات لوگ کام ملک بات ساتھ اچھا بہت نیا پرانا کتاب دوست کھانا راستہ شہر سورج پھول دریا چاند زمین موسم خوشی پیار محنت خواب سیکھنا لکھنا پڑھنا چلنا بولنا سننا زندگی صبح شام دودھ چائے روٹی بچہ والد بھائی بہن سچ کھیل گیت".split(" ")
+};
+var LANG = (LESSON && WL[LL]) ? LL : "English";
+var DUR = LESSON ? 60 : 30;
+var DRILL = null;
+try { DRILL = localStorage.getItem("tf-drill"); localStorage.removeItem("tf-drill"); } catch (e) {}
+if (LESSON) DRILL = null;
+
+var P = TF.load();
+var SND = { style: "Mechanical", on: true, vol: 0.5 };
+function loadSnd(){
+  try {
+    var sp = JSON.parse(localStorage.getItem("tf-sound") || "{}");
+    if (sp.style) SND.style = sp.style;
+    if (typeof sp.on === "boolean") SND.on = sp.on;
+    if (typeof sp.vol === "number") SND.vol = sp.vol;
+  } catch (e) {}
+}
+loadSnd();
+
+var VIBES = TF.vibes;
+function applyVibe(){
+  TF.apply(P);
+  document.querySelectorAll("#vibes button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.v === P.vibe && !P.accent); });
+}
+Object.keys(VIBES).forEach(function(v){
+  var b = document.createElement("button");
+  b.dataset.v = v; b.title = v; b.setAttribute("aria-label", v + " vibe");
+  b.style.background = "linear-gradient(135deg," + VIBES[v][0] + "," + VIBES[v][1] + ")";
+  b.onclick = function(){ P.vibe = v; P.accent = null; TF.save(P); applyVibe(); };
+  $("vibes").appendChild(b);
+});
+applyVibe();
+
+/* ---------- sound ---------- */
+var AC = null;
+function ac(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+function env(g, t, d, p){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(p, 0.0002), t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + d); }
+function tone(ty, f, d, p, dl){ var c = ac(), t = c.currentTime + (dl || 0), o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.value = f; env(g, t, d, p * SND.vol); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); }
+function noise(f, q, d, p){
+  var c = ac(), t = c.currentTime, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0);
+  for (var i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
+  var s = c.createBufferSource(); s.buffer = b;
+  var fl = c.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = f; fl.Q.value = q;
+  var g = c.createGain(); env(g, t, d, p * SND.vol);
+  s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t);
+}
+function click(sp){
+  if (!SND.on || !SND.vol) return;
+  if (SND.style === "Mechanical"){ noise(sp ? 1400 : 2600, 1.2, 0.04, 0.9); tone("sine", sp ? 160 : 220, 0.05, 0.5); }
+  else if (SND.style === "Soft"){ tone("triangle", sp ? 420 : 640, 0.05, 0.35); }
+  else { noise(sp ? 900 : 1500, 0.8, 0.06, 1); tone("square", sp ? 90 : 130, 0.04, 0.25); }
+}
+function wrongS(){ if (SND.on && SND.vol) tone("sawtooth", 120, 0.12, 0.25); }
+function chime(){ if (SND.on && SND.vol){ tone("sine", 660, 0.25, 0.4); tone("sine", 880, 0.35, 0.4, 0.12); } }
+
+/* ---------- typing engine ---------- */
+var T = $("text"), inp = $("inp");
+var text = "", started = false, done = false, t0 = 0, left = 0, tick = null;
+var spans = [], prev = 0, lastN = 0, rem = 0, KS = {};
+
+function gen(n){
+  if (DRILL && LANG === "English"){ var d = DRILL; DRILL = null; return d; }
+  var w = WL[LANG], o = [];
+  for (var i = 0; i < n; i++) o.push(w[Math.floor(Math.random() * w.length)]);
+  return o.join(" ");
+}
+function stats(){
+  var v = inp.value, ok = 0;
+  for (var i = 0; i < v.length; i++) if (v[i] === text[i]) ok++;
+  var mins = Math.max((Date.now() - t0) / 60000, 1 / 600), tot = v.length + rem;
+  return { wpm: started ? Math.round(ok / 5 / mins) : 0, acc: tot ? Math.round(ok / tot * 100) : 100 };
+}
+function build(){
+  T.textContent = ""; spans = [];
+  var f = document.createDocumentFragment();
+  for (var i = 0; i < text.length; i++){ var s = document.createElement("span"); s.textContent = text[i]; f.appendChild(s); spans.push(s); }
+  T.appendChild(f); T.scrollTop = 0; prev = 0;
+  T.classList.remove("run");
+  if (spans[0]) spans[0].className = "cur";
+}
+function paint(){
+  var v = inp.value, n = v.length;
+  var a = Math.max(0, Math.min(prev, n) - 1), b = Math.min(text.length - 1, Math.max(prev, n));
+  for (var i = a; i <= b; i++){
+    var k = "";
+    if (i < n) k = v[i] === text[i] ? "ok" : "bad";
+    else if (i === n && !done) k = "cur";
+    spans[i].className = k;
+  }
+  prev = n;
+  var c = spans[Math.min(n, spans.length - 1)];
+  if (c){ var lh = parseFloat(getComputedStyle(T).lineHeight) || 64; T.scrollTop = Math.max(0, c.offsetTop - lh); }
+}
+function live(){ var s = stats(); $("wpm").textContent = s.wpm; $("acc").textContent = s.acc + "%"; }
+function nk(){
+  var e = $("nk"); e.textContent = "";
+  if (!P.vk || done) return;
+  var c = text[inp.value.length]; if (!c) return;
+  var b = document.createElement("b"); b.textContent = c === " " ? "Space" : c;
+  e.appendChild(document.createTextNode("Next key ")); e.appendChild(b);
+}
+function layout(){
+  T.classList.remove("Hindi", "Urdu");
+  if (LANG !== "English") T.classList.add(LANG);
+  T.dir = LANG === "Urdu" ? "rtl" : "ltr";
+  T.classList.toggle("cb", P.caret === "block");
+  T.classList.toggle("cu", P.caret === "underline");
+  T.style.setProperty("--sc", P.size / 22);
+}
+function reset(){
+  clearInterval(tick); started = false; done = false; inp.value = ""; lastN = 0; rem = 0; KS = {};
+  text = LESSON || gen(DUR * 4); left = DUR; inp.maxLength = text.length;
+  $("time").textContent = left; $("res").classList.remove("show"); $("cover").classList.remove("hide");
+  layout(); build(); live(); nk(); inp.focus({ preventScroll: true });
+}
+function confetti(){
+  var c = ["#7C3AED", "#EC4899", "#FFD166", "#14B8A6", "#3B82F6"];
+  for (var i = 0; i < 36; i++){
+    var e = document.createElement("i"); e.className = "cf";
+    e.style.left = Math.random() * 100 + "vw"; e.style.background = c[i % 5];
+    e.style.animationDelay = Math.random() * 0.5 + "s"; e.style.borderRadius = i % 3 ? "2px" : "50%";
+    document.body.appendChild(e); setTimeout(function(x){ x.remove(); }, 3000, e);
+  }
+}
+function finish(){
+  clearInterval(tick); done = true;
+  var s = stats(); paint(); nk(); chime();
+  $("rw").textContent = s.wpm; $("ri").textContent = "WPM · " + s.acc + "% accuracy";
+  var x = $("xtra"); x.textContent = "";
+  var msg = document.createElement("span"); x.appendChild(msg);
+  var weak = Object.keys(KS).filter(function(k){ return KS[k].e > 0; }).sort(function(a, b){ return KS[b].e - KS[a].e; }).slice(0, 3);
+  if (weak.length){
+    x.appendChild(document.createElement("br"));
+    x.appendChild(document.createTextNode("Weak keys this run:"));
+    weak.forEach(function(k){ var sp = document.createElement("span"); sp.className = "k"; sp.textContent = k.toUpperCase(); x.appendChild(sp); });
+    var pb = document.createElement("button"); pb.className = "chip"; pb.textContent = "Practice them"; x.appendChild(pb);
+    pb.onclick = function(e){
+      e.stopPropagation();
+      var ws = WORDS.filter(function(w){ return weak.some(function(k){ return w.indexOf(k) > -1; }); }), o = [];
+      for (var i = 0; i < 40; i++) o.push(ws[Math.floor(Math.random() * ws.length)]);
+      DRILL = o.join(" "); LANG = "English"; syncLang(); reset();
+    };
+  }
+  $("res").classList.add("show");
+  if (s.wpm >= 20) confetti();
+  if (!loggedIn){ msg.textContent = "Log in to save your score."; return; }
+  msg.textContent = "Saving…";
+  fetch(SAVE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+    body: JSON.stringify({ wpm: s.wpm, accuracy: s.acc, duration: DUR, language: LANG, keys: KS })
+  }).then(function(r){ msg.textContent = r.ok ? "Score saved ✓" : "Score could not be saved."; })
+    .catch(function(){ msg.textContent = "Score could not be saved."; });
+}
+inp.addEventListener("input", function(){
+  if (done) return;
+  var v = inp.value, n = v.length;
+  if (n > lastN){
+    var c = v[n - 1], e = text[n - 1];
+    if (LANG === "English" && /^[a-z]$/.test(e)){
+      var k = KS[e] || (KS[e] = { a: 0, e: 0, c: {} });
+      k.a++;
+      if (c !== e){ k.e++; k.c[c] = (k.c[c] || 0) + 1; }
+    }
+    if (c === e) click(c === " ");
+    else { wrongS(); if (P.stop){ rem++; inp.value = v.slice(0, n - 1); n--; } }
+  } else if (n < lastN){ click(true); }
+  lastN = n;
+  if (!started && n > 0){
+    started = true; t0 = Date.now(); $("cover").classList.add("hide"); T.classList.add("run");
+    tick = setInterval(function(){ left--; $("time").textContent = left; live(); if (left <= 0) finish(); }, 1000);
+  }
+  paint(); live(); nk();
+  if (n >= text.length) finish();
+});
+$("card").addEventListener("click", function(){ if (!done) inp.focus({ preventScroll: true }); });
+$("again").addEventListener("click", function(e){ e.stopPropagation(); reset(); });
+$("share").addEventListener("click", function(e){
+  e.stopPropagation();
+  var m = "I typed " + $("rw").textContent + " WPM on TypeZee. Can you beat it?", b = this;
+  function ok(){ b.textContent = "Copied!"; }
+  try { navigator.clipboard.writeText(m).then(ok, ok); } catch (x) { ok(); }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" || (e.key === "Enter" && done)){ reset(); return; }
+  if (done || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.activeElement !== inp && (e.key.length === 1 || e.key === "Backspace")) inp.focus({ preventScroll: true });
+});
+window.addEventListener("focus", function(){ if (!done) inp.focus({ preventScroll: true }); });
+
+/* ---------- controls ---------- */
+function group(id, items, cur, cb){
+  var r = $(id);
+  items.forEach(function(it){
+    var b = document.createElement("button"); b.className = "chip"; b.textContent = it.l;
+    b.setAttribute("aria-pressed", it.v === cur);
+    b.onclick = function(e){ e.stopPropagation(); r.querySelectorAll(".chip").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); cb(it.v); };
+    r.appendChild(b);
+  });
+}
+function syncLang(){
+  $("lb").textContent = "🌐 " + LANG.toLowerCase();
+  $("lm").querySelectorAll("button").forEach(function(b){ var on = b.dataset.l === LANG; b.setAttribute("aria-selected", on); b.lastChild.style.visibility = on ? "visible" : "hidden"; });
+}
+
+if (LESSON){ $("langw").style.display = "none"; $("times").style.display = "none"; }
+else {
+  ["English", "Hindi", "Urdu"].forEach(function(l){
+    var b = document.createElement("button"); b.dataset.l = l; b.innerHTML = "<span>" + l.toLowerCase() + "</span><span>✓</span>";
+    b.onclick = function(e){ e.stopPropagation(); LANG = l; $("lm").classList.remove("show"); syncLang(); reset(); };
+    $("lm").appendChild(b);
+  });
+  $("lb").onclick = function(e){ e.stopPropagation(); $("lm").classList.toggle("show"); };
+  document.addEventListener("click", function(){ $("lm").classList.remove("show"); });
+  group("times", [15, 30, 60].map(function(s){ return { l: s + "s", v: s }; }), DUR, function(v){ DUR = v; DRILL = null; reset(); });
+  syncLang();
+}
+$("redo").addEventListener("click", function(e){ e.stopPropagation(); reset(); });
+/* settings changed from the side menu Options */
+window.addEventListener("tf-settings", function(){ P = TF.load(); loadSnd(); layout(); nk(); inp.focus({ preventScroll: true }); });
+
+reset();
+</script>
+</body>
+</html>

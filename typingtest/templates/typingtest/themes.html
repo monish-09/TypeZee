@@ -1,0 +1,165 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes – TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overflow-x:hidden;transition:background .25s,color .25s}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.4;pointer-events:none;z-index:0}
+.b1{background:var(--g1);top:-18vmax;left:-12vmax}
+.b2{background:var(--g2);bottom:-20vmax;right:-14vmax}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:12px 16px 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.glass{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 8px 18px;border-radius:999px;flex-wrap:wrap;margin-bottom:14px}
+.logo{font-weight:700;font-size:19px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.logo span,h1 em{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
+.nav nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.nav a,.nav .lo{color:var(--muted);text-decoration:none;font-weight:500;padding:6px 11px;border-radius:999px;font-size:14px;background:none;border:0}
+.nav a:hover,.nav .lo:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1;letter-spacing:-.045em;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.card{padding:16px 20px}
+h2{margin:14px 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+h2:first-child{margin-top:0}
+.prev{border:1px solid var(--line);border-radius:16px;padding:14px 18px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.txt{font-family:"JetBrains Mono",ui-monospace,monospace;line-height:1.9;color:var(--muted);white-space:pre-wrap}
+.txt .ok{color:var(--ink)}
+.txt .bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent);border-radius:4px}
+.txt .cur{position:relative}
+.txt .cur::before{content:"";position:absolute;left:-1px;top:50%;height:1.45em;transform:translateY(-50%);width:3px;border-radius:2px;background:var(--ink);opacity:.85}
+.txt.cb .cur::before{width:100%;left:0;opacity:.28}
+.txt.cu .cur::before{width:100%;left:0;top:auto;bottom:2px;height:3px;transform:none;opacity:.9}
+.pv{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pv b{font-size:26px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pv small{color:var(--muted)}
+.hint{display:none;margin-left:auto;font-size:13px;color:var(--muted)}
+.hint b{font-size:13px;color:var(--on);-webkit-text-fill-color:var(--on);background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:6px;padding:1px 8px}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 4px}
+.sw button{background:none;border:0;padding:0;text-align:center;color:var(--muted);font-size:12px}
+.sw i{display:block;width:40px;height:40px;border-radius:50%;margin:0 auto 3px;border:2px solid var(--line)}
+.sw button[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.sw button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--g2)}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-color:transparent;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vb button{width:52px;height:34px;border-radius:12px;border:2px solid var(--line);padding:0}
+.vb button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.acc input[type=color]{width:56px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:2px}
+input[type=range]{width:100%;accent-color:var(--g2)}
+@media (max-width:900px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+{% include "typingtest/_nav.html" with active="themes" %}
+<div class="wrap">
+
+  <h1>Make it <em>yours</em></h1>
+
+  <div class="grid">
+    <div class="card glass">
+      <h2>Live preview</h2>
+      <div class="prev">
+        <div class="txt" id="prev"><span class="ok">the quick brown fox </span><span class="bad">j</span><span class="ok">umps over </span><span class="cur">t</span>he lazy dog and keeps on running</div>
+        <div class="pv"><b>48</b><small>WPM</small><b>96%</b><small>accuracy</small><span class="hint" id="hint">Next key <b>t</b></span></div>
+      </div>
+
+      <h2>Colour themes</h2>
+      <div class="sw" id="sw" role="group" aria-label="Colour themes"></div>
+      <div class="row" style="margin-top:12px"><button class="chip" id="rand">Random theme</button><button class="chip" id="auto">Match system</button></div>
+    </div>
+
+    <div class="card glass">
+      <h2>Vibe (gradient colours)</h2>
+      <div class="row vb" id="vb"></div>
+
+      <h2>Accent colour</h2>
+      <div class="row acc"><input type="color" id="acc" aria-label="Accent colour" value="#7c3aed"><button class="chip" id="accReset">Reset</button></div>
+
+      <h2 id="sizeL">Text size: 22px</h2>
+      <input type="range" id="size" min="16" max="30" aria-labelledby="sizeL">
+
+      <h2 id="volL">Sound volume: 50%</h2>
+      <input type="range" id="vol" min="0" max="100" aria-labelledby="volL">
+
+      <h2>Typing options</h2>
+      <div class="row"><button class="chip" id="stop" aria-pressed="false">Stop on error</button><button class="chip" id="vk" aria-pressed="false">Next-key hint</button></div>
+
+      <h2>Caret</h2>
+      <div class="row" id="cr"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var S = TF.load();
+var $ = function(i){ return document.getElementById(i); };
+function soundGet(){ try { return JSON.parse(localStorage.getItem("tf-sound") || "{}"); } catch (e) { return {}; } }
+function soundVol(v){ var o = soundGet(); o.vol = v; try { localStorage.setItem("tf-sound", JSON.stringify(o)); } catch (e) {} }
+function commit(){ TF.save(S); TF.apply(S); mark(); }
+function setTheme(n){ S.theme = n; S.accent = null; commit(); }
+
+TF.themes.forEach(function(t){
+  var b = document.createElement("button"), i = document.createElement("i");
+  b.dataset.n = t[0]; b.setAttribute("aria-label", t[0] + " theme");
+  i.style.background = "linear-gradient(135deg," + t[1] + " 50%," + t[5] + " 50%)";
+  b.appendChild(i); b.appendChild(document.createTextNode(t[0]));
+  b.onclick = function(){ setTheme(t[0]); };
+  $("sw").appendChild(b);
+});
+Object.keys(TF.vibes).forEach(function(v){
+  var b = document.createElement("button"), g = TF.vibes[v];
+  b.dataset.v = v; b.title = v; b.setAttribute("aria-label", v + " vibe");
+  b.style.background = "linear-gradient(135deg," + g[0] + "," + g[1] + ")";
+  b.onclick = function(){ S.vibe = v; S.accent = null; commit(); };
+  $("vb").appendChild(b);
+});
+["line", "block", "underline"].forEach(function(c){
+  var b = document.createElement("button");
+  b.className = "chip"; b.dataset.c = c; b.textContent = c.charAt(0).toUpperCase() + c.slice(1);
+  b.onclick = function(){ S.caret = c; commit(); };
+  $("cr").appendChild(b);
+});
+
+function mark(){
+  document.querySelectorAll("#sw button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.n === S.theme); });
+  $("auto").setAttribute("aria-pressed", S.theme === "auto");
+  document.querySelectorAll("#vb button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.v === S.vibe && !S.accent); });
+  document.querySelectorAll("#cr button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.c === S.caret); });
+  var cur = S.accent || TF.vibes[S.vibe][0];
+  $("acc").value = cur.toLowerCase();
+  var pv = $("prev");
+  pv.style.fontSize = Math.round(S.size * 1.2) + "px";
+  pv.className = "txt" + (S.caret === "block" ? " cb" : S.caret === "underline" ? " cu" : "");
+  $("sizeL").textContent = "Text size: " + S.size + "px"; $("size").value = S.size;
+  var vol = Math.round((soundGet().vol === undefined ? 0.5 : soundGet().vol) * 100);
+  $("vol").value = vol; $("volL").textContent = "Sound volume: " + vol + "%";
+  $("stop").setAttribute("aria-pressed", S.stop);
+  $("vk").setAttribute("aria-pressed", S.vk);
+  $("hint").style.display = S.vk ? "block" : "none";
+}
+
+$("rand").onclick = function(){ setTheme(TF.themes[Math.floor(Math.random() * TF.themes.length)][0]); };
+$("auto").onclick = function(){ setTheme("auto"); };
+$("acc").oninput = function(){ S.accent = this.value; commit(); };
+$("accReset").onclick = function(){ S.accent = null; commit(); };
+$("size").oninput = function(){ S.size = +this.value; commit(); };
+$("vol").oninput = function(){ soundVol(this.value / 100); mark(); };
+$("stop").onclick = function(){ S.stop = !S.stop; commit(); };
+$("vk").onclick = function(){ S.vk = !S.vk; commit(); };
+mark();
+})();
+</script>
+</body>
+</html>

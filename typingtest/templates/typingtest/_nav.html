@@ -1,0 +1,120 @@
+<style>
+.navwrap{position:relative;z-index:2;width:100%;margin:0 0 6px;padding-top:16px}
+.navwrap .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 24px;margin:0;border:0;border-radius:0;flex-wrap:wrap;background:none}
+.navwrap .nav .left{display:flex;align-items:center;gap:14px}
+.navwrap .nav .burger{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.navwrap .nav .burger:hover{box-shadow:0 0 0 2px var(--g2)}
+.navwrap .nav .logo{font:700 20px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.navwrap .nav .logo span,.navwrap .tz-logo span{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.navwrap .nav nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.navwrap .nav nav a,.navwrap .nav nav .lo{color:var(--muted);text-decoration:none;font:500 15px "Space Grotesk",system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:none;border:0;box-shadow:none;cursor:pointer}
+.navwrap .nav nav a:hover,.navwrap .nav nav .lo:hover{color:var(--ink)}
+.navwrap .nav nav a.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.navwrap .nav nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
+.navwrap .nav form{display:inline;margin:0}
+/* side menu: glass, opens from the left, page blurs behind it */
+.tz-scrim{position:fixed;inset:0;z-index:15;background:rgba(10,14,13,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .25s}
+.tz-scrim.open{opacity:1;pointer-events:auto}
+.tz-drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);z-index:20;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;background:color-mix(in srgb,var(--surface) 38%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-right:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:12px 0 40px rgba(0,0,0,.18);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;display:flex;flex-direction:column;gap:6px;overflow-y:auto;font-family:"Space Grotesk",system-ui,sans-serif}
+.tz-drawer.open{transform:none;visibility:visible;transition:transform .25s}
+.tz-dh{display:flex;justify-content:space-between;align-items:center;padding:0 6px 14px}
+.navwrap .tz-logo{font:700 20px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.tz-x{background:none;border:0;font-size:18px;color:var(--muted);border-radius:50%;width:36px;height:36px;cursor:pointer}
+.tz-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;color:var(--muted);text-decoration:none;font:500 17px "Space Grotesk",system-ui,sans-serif;background:none;border:0;text-align:left;width:100%;cursor:pointer}
+.tz-item span{font-size:22px;line-height:1}
+a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tz-item.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
+.tz-item.soon{opacity:.5;cursor:default}
+.tz-item small{margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.tz-item small.tz-chev{border:0;font-size:14px}
+.tz-optp{padding:4px 12px 12px}
+.tz-optp h4{margin:12px 4px 6px;font:500 11px "Space Grotesk",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tz-row{display:flex;gap:6px;flex-wrap:wrap}
+.tz-chip{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;font:500 14px "Space Grotesk",system-ui,sans-serif;color:var(--muted);cursor:pointer}
+.tz-chip[aria-pressed="true"]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-color:transparent;font-weight:700}
+.tz-optp input[type=range]{width:100%;accent-color:var(--g2)}
+@media (max-width:820px){.navwrap .nav{padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){.tz-drawer,.tz-scrim{transition:none}}
+</style>
+<div class="navwrap">
+  <div class="nav">
+    <div class="left">
+      <button class="burger" id="tzBurger" aria-label="Open menu" aria-expanded="false">☰</button>
+      <a class="logo" href="{% url 'home' %}">Type<span>Zee</span></a>
+    </div>
+    <nav>
+      <a href="{% url 'lessons' %}"{% if active == 'lessons' %} class="on"{% endif %}>Lessons</a>
+      <a href="{% url 'leaderboard' %}"{% if active == 'leaderboard' %} class="on"{% endif %}>Leaderboard</a>
+      <a href="{% url 'battle' %}"{% if active == 'battle' %} class="on"{% endif %}>Battle ⚔️</a>
+      <a href="{% url 'themes' %}"{% if active == 'themes' %} class="on"{% endif %}>Themes</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}"{% if active == 'record' %} class="on"{% endif %}>Record</a>
+        <a href="{% url 'profile' %}">🔥 {{ nav_streak }}</a>
+        <a href="{% url 'profile' %}" class="me">{{ user.username }}</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="lo">Logout</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'signup' %}" class="me">Sign up</a>
+      {% endif %}
+    </nav>
+  </div>
+  <div class="tz-scrim" id="tzScrim"></div>
+  <aside class="tz-drawer" id="tzDrawer" aria-label="Main sections">
+    <div class="tz-dh"><span class="tz-logo">Type<span>Zee</span></span><button class="tz-x" id="tzClose" aria-label="Close menu">✕</button></div>
+    <a class="tz-item{% if active == 'test' %} on{% endif %}" href="{% url 'home' %}"><span>🏁</span>Test</a>
+    <span class="tz-item soon"><span>📖</span>Guide<small>Soon</small></span>
+    <a class="tz-item{% if active == 'lessons' %} on{% endif %}" href="{% url 'lessons' %}"><span>🎯</span>Practice</a>
+    <span class="tz-item soon"><span>🏆</span>Exam<small>Soon</small></span>
+    <button class="tz-item" id="tzOptBtn" type="button" aria-expanded="false"><span>⚙️</span>Options<small class="tz-chev" id="tzChev">▾</small></button>
+    <div class="tz-optp" id="tzOptP" hidden>
+      <h4>Sound</h4><div class="tz-row" id="tzSnd"></div>
+      <h4>Click style</h4><div class="tz-row" id="tzSty"></div>
+      <h4>Volume</h4><input type="range" id="tzVol" min="0" max="100" aria-label="Volume">
+      <h4>Typing</h4><div class="tz-row" id="tzTyp"></div>
+      <h4>Caret</h4><div class="tz-row" id="tzCar"></div>
+      <h4>Text size</h4><input type="range" id="tzSize" min="16" max="30" aria-label="Text size">
+    </div>
+  </aside>
+</div>
+<script>
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+var d = $("tzDrawer"), s = $("tzScrim"), b = $("tzBurger");
+function m(o){ d.classList.toggle("open", o); s.classList.toggle("open", o); b.setAttribute("aria-expanded", o); if (o){ var f = d.querySelector("a.tz-item"); if (f) f.focus(); } }
+b.onclick = function(){ m(true); };
+s.onclick = $("tzClose").onclick = function(){ m(false); };
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && d.classList.contains("open")){ e.stopPropagation(); m(false); } }, true);
+
+/* Options: same settings the typing page uses, saved in this browser */
+if (!window.TF) return;
+var P = TF.load();
+function sget(){ try { return JSON.parse(localStorage.getItem("tf-sound") || "{}"); } catch (e) { return {}; } }
+var sp = sget(), snd = { style: sp.style || "Mechanical", on: typeof sp.on === "boolean" ? sp.on : true, vol: typeof sp.vol === "number" ? sp.vol : 0.5 };
+function fire(){ window.dispatchEvent(new Event("tf-settings")); }
+function sSave(){ try { localStorage.setItem("tf-sound", JSON.stringify(snd)); } catch (e) {} fire(); }
+function pSave(){ TF.save(P); fire(); }
+function chips(id, items, cur, cb){
+  var r = $(id);
+  items.forEach(function(it){
+    var c = document.createElement("button"); c.type = "button"; c.className = "tz-chip"; c.textContent = it.l; c.setAttribute("aria-pressed", it.v === cur);
+    c.onclick = function(){ r.querySelectorAll(".tz-chip").forEach(function(x){ x.setAttribute("aria-pressed", x === c); }); cb(it.v); };
+    r.appendChild(c);
+  });
+}
+function toggle(id, label, on, cb){
+  var c = document.createElement("button"); c.type = "button"; c.className = "tz-chip"; c.textContent = label; c.setAttribute("aria-pressed", on);
+  c.onclick = function(){ var v = c.getAttribute("aria-pressed") !== "true"; c.setAttribute("aria-pressed", v); cb(v); };
+  $(id).appendChild(c);
+}
+chips("tzSnd", [{ l: "On", v: true }, { l: "Off", v: false }], snd.on, function(v){ snd.on = v; sSave(); });
+chips("tzSty", ["Mechanical", "Soft", "Typewriter"].map(function(x){ return { l: x, v: x }; }), snd.style, function(v){ snd.style = v; sSave(); });
+$("tzVol").value = Math.round(snd.vol * 100);
+$("tzVol").oninput = function(){ snd.vol = this.value / 100; sSave(); };
+toggle("tzTyp", "Stop on error", P.stop, function(v){ P.stop = v; pSave(); });
+toggle("tzTyp", "Next-key hint", P.vk, function(v){ P.vk = v; pSave(); });
+chips("tzCar", ["line", "block", "underline"].map(function(x){ return { l: x.charAt(0).toUpperCase() + x.slice(1), v: x }; }), P.caret, function(v){ P.caret = v; pSave(); });
+$("tzSize").value = P.size;
+$("tzSize").oninput = function(){ P.size = +this.value; pSave(); };
+$("tzOptBtn").onclick = function(){ var o = $("tzOptP").hidden; $("tzOptP").hidden = !o; this.setAttribute("aria-expanded", o); $("tzChev").textContent = o ? "▴" : "▾"; };
+})();
+</script>

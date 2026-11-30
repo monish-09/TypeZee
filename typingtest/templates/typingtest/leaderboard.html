@@ -1,0 +1,146 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard – TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF;--gold:#F5B301;--silver:#9AA4B8;--bronze:#C9783A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.4;pointer-events:none;z-index:0}
+.b1{background:var(--g1);top:-18vmax;left:-12vmax}
+.b2{background:var(--g2);bottom:-20vmax;right:-14vmax}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:12px 16px 24px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.glass{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 8px 18px;border-radius:999px;flex-wrap:wrap;margin-bottom:16px}
+.logo{font-weight:700;font-size:19px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.logo span,h1 em{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
+.nav nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.nav a,.nav .lo{color:var(--muted);text-decoration:none;font-weight:500;padding:6px 11px;border-radius:999px;font-size:14px;background:none;border:0}
+.nav a:hover,.nav .lo:hover{color:var(--ink)}
+.nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1;letter-spacing:-.045em;margin:0}
+.you{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;color:var(--muted)}
+.you b{color:var(--ink)}
+.you a{color:var(--g2)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);border-radius:999px;padding:7px 18px;font-weight:500;color:var(--muted);text-decoration:none}
+.tab[aria-current="page"]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-color:transparent;font-weight:700}
+.board{padding:20px 22px}
+.podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:12px;align-items:end;margin-bottom:18px}
+.pod{text-align:center;padding:14px 8px 12px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent);position:relative}
+.pod.p1{padding-top:26px;padding-bottom:20px;border-color:color-mix(in srgb,var(--gold) 70%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--gold) 28%,transparent)}
+.pod .crown{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:24px}
+.av{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--on);background:linear-gradient(135deg,var(--g1),var(--g2))}
+.p1 .av{width:64px;height:64px;font-size:26px;box-shadow:0 0 0 3px var(--gold)}
+.p2 .av{box-shadow:0 0 0 3px var(--silver)}
+.p3 .av{box-shadow:0 0 0 3px var(--bronze)}
+.pod .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.03em}
+.p1 .sc{font-size:38px}
+.pod small{color:var(--muted)}
+.rank{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px}
+.row+.row{margin-top:2px}
+.row .n{width:30px;color:var(--muted);font-weight:700}
+.row .av{width:34px;height:34px;font-size:14px;margin:0;box-shadow:none}
+.row .nm{width:130px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:99px}
+.row .sc{width:78px;text-align:right;font-weight:700}
+.row .sc small{color:var(--muted);font-weight:500}
+.row.me{background:color-mix(in srgb,var(--g1) 16%,transparent);outline:1px solid color-mix(in srgb,var(--g2) 55%,transparent)}
+.dots{text-align:center;color:var(--muted);letter-spacing:.3em;margin:4px 0}
+.tag{font-size:11px;background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-radius:99px;padding:1px 8px;margin-left:6px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.empty a{color:var(--g2)}
+@media (max-width:560px){ .row .nm{width:90px} .board{padding:14px} .podium{gap:8px} }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+{% include "typingtest/_nav.html" with active="leaderboard" %}
+<div class="wrap">
+
+  <div class="head">
+    <h1>Top <em>typists</em></h1>
+    <div class="you" id="you"></div>
+  </div>
+
+  <div class="tabs">
+    <a class="tab" href="?lang=English"{% if lang == 'English' %} aria-current="page"{% endif %}>English</a>
+    <a class="tab" href="?lang=Hindi"{% if lang == 'Hindi' %} aria-current="page"{% endif %}>Hindi</a>
+    <a class="tab" href="?lang=Urdu"{% if lang == 'Urdu' %} aria-current="page"{% endif %}>Urdu</a>
+  </div>
+
+  <div class="board glass" id="board"></div>
+</div>
+
+{{ rows|json_script:"rows-data" }}
+{{ me|json_script:"me-data" }}
+{{ user.username|json_script:"me-name" }}
+<script>
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+
+var ROWS = JSON.parse($("rows-data").textContent);
+var ME = JSON.parse($("me-data").textContent);
+var NAME = JSON.parse($("me-name").textContent);
+function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+function avatar(n){ return el("div", "av", n.charAt(0).toUpperCase()); }
+
+var you = $("you");
+if (ME){ you.append("Your rank ", el("b", "", "#" + ME.rank), " · " + ME.best + " WPM"); }
+else if (NAME){ you.textContent = "Take a test to join the board"; }
+else { var a = el("a", "", "Log in"); a.href = "{% url 'login' %}"; you.append(a, " to join the board"); }
+
+var b = $("board");
+if (!ROWS.length){
+  var e = el("div", "empty", "No scores yet. Be the first! ");
+  var t = el("a", "", "Take a test"); t.href = "{% url 'home' %}"; e.appendChild(t); b.appendChild(e);
+  return;
+}
+var pod = el("div", "podium");
+[1, 0, 2].forEach(function(i){
+  if (!ROWS[i]){ pod.appendChild(el("div")); return; }
+  var p = el("div", "pod p" + (i + 1));
+  if (i === 0) p.appendChild(el("div", "crown", "👑"));
+  p.appendChild(avatar(ROWS[i][0]));
+  p.appendChild(el("div", "rank", "#" + (i + 1)));
+  p.appendChild(el("div", "nm", ROWS[i][0]));
+  p.appendChild(el("div", "sc", ROWS[i][1]));
+  p.appendChild(el("small", "", "WPM"));
+  pod.appendChild(p);
+});
+b.appendChild(pod);
+
+var top = ROWS[0][1] || 1;
+function addRow(rank, r){
+  var row = el("div", "row" + (r[0] === NAME ? " me" : ""));
+  row.appendChild(el("div", "n", rank));
+  row.appendChild(avatar(r[0]));
+  var nm = el("div", "nm", r[0]);
+  if (r[0] === NAME) nm.appendChild(el("span", "tag", "You"));
+  row.appendChild(nm);
+  var bar = el("div", "bar"), f = el("i");
+  f.style.width = Math.round(r[1] / top * 100) + "%"; bar.appendChild(f); row.appendChild(bar);
+  var sc = el("div", "sc", r[1]); sc.appendChild(el("small", "", " WPM")); row.appendChild(sc);
+  b.appendChild(row);
+}
+ROWS.slice(3).forEach(function(r, k){ addRow(k + 4, r); });
+var inList = ROWS.some(function(r){ return r[0] === NAME; });
+if (ME && !inList){
+  b.appendChild(el("div", "dots", "• • •"));
+  addRow(ME.rank, [NAME, ME.best]);
+}
+})();
+</script>
+</body>
+</html>

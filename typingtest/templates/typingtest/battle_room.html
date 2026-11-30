@@ -1,0 +1,203 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room {{ code }} – TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari&family=Noto+Naskh+Arabic&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<style>:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}</style>
+<link rel="stylesheet" href="{% static 'typingtest/battle.css' %}">
+</head>
+<body>
+<div class="blob"></div><div class="blob b2"></div>
+{% include "typingtest/_nav.html" with active="battle" %}
+<div class="wrap">
+
+  <section id="room"><div class="glass panel">
+    <div class="sub" style="margin:0">Room ID</div>
+    <div class="code">{{ code }}</div>
+    <button class="chip" id="copy">Copy ID</button>
+    <h2>Players <span id="pc"></span></h2><div id="pls"></div>
+    <h2>Race time</h2><div class="row" id="tm"></div>
+    <h2>Language</h2><div class="row" id="lm"></div>
+    <p class="sub" id="wait">Connecting…</p>
+    <div class="row"><button class="btn" id="go" hidden>Start battle</button><button class="btn ghost" id="leave">Leave</button></div>
+  </div></section>
+
+  <section id="count" hidden><div class="glass panel" style="padding:40px 20px"><div class="sub" style="margin:0">Get ready</div><div class="big" id="cn">…</div></div></section>
+
+  <section id="race" hidden><div class="glass panel" id="card" style="text-align:left">
+    <div class="hud"><div><b id="tl">0</b> <small>sec</small></div><div><b id="mw">0</b> <small>WPM</small></div></div>
+    <div id="lanes"></div><div id="text"></div>
+    <div class="fmsg" id="fm" hidden>Click here and start typing ⌨️</div>
+    <p class="sub" id="fin" hidden style="margin:14px 0 0">Time’s up! Waiting for everyone…</p>
+  </div></section>
+
+  <section id="result" hidden><div class="glass panel">
+    <p class="win" id="rt"></p><p class="sub" id="rs"></p><div id="rl"></div>
+    <div class="row" style="margin-top:22px"><a class="btn" href="{% url 'battle' %}" style="text-decoration:none">Back to lobby</a></div>
+  </div></section>
+</div>
+<button class="btn sm" id="snd" hidden>🔊 Tap to enable sound</button>
+<input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type here">
+
+{{ code|json_script:"code-d" }}
+{{ user.username|json_script:"me-d" }}
+<script>
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+var CODE = JSON.parse($("code-d").textContent), ME = JSON.parse($("me-d").textContent), LOBBY = "{% url 'battle' %}";
+var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/battle/" + CODE + "/");
+var S = { players: [], host: "", duration: 30, language: "English" }, R = {}, T = $("text"), inp = $("inp");
+
+/* sound: uses the same settings you chose on the home page */
+var SND = { style: "Mechanical", on: true, vol: 0.5 };
+try {
+  var saved = JSON.parse(localStorage.getItem("tf-sound") || "{}");
+  if (saved.style) SND.style = saved.style;
+  if (typeof saved.on === "boolean") SND.on = saved.on;
+  if (typeof saved.vol === "number") SND.vol = saved.vol;
+} catch (e) {}
+var AC = null;
+function ac(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+function env(g, t, d, p){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(p, 0.0002), t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + d); }
+function tone(ty, f, d, p, dl){ var c = ac(), t = c.currentTime + (dl || 0), o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.value = f; env(g, t, d, p * SND.vol); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); }
+function noise(f, q, d, p){
+  var c = ac(), t = c.currentTime, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0);
+  for (var i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
+  var s = c.createBufferSource(); s.buffer = b;
+  var fl = c.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = f; fl.Q.value = q;
+  var g = c.createGain(); env(g, t, d, p * SND.vol);
+  s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t);
+}
+function snd(fn){ if (!SND.on || !SND.vol) return; try { fn(); } catch (e) {} }
+function click(sp){ snd(function(){
+  if (SND.style === "Mechanical"){ noise(sp ? 1400 : 2600, 1.2, 0.04, 0.9); tone("sine", sp ? 160 : 220, 0.05, 0.5); }
+  else if (SND.style === "Soft"){ tone("triangle", sp ? 420 : 640, 0.05, 0.35); }
+  else { noise(sp ? 900 : 1500, 0.8, 0.06, 1); tone("square", sp ? 90 : 130, 0.04, 0.25); }
+}); }
+function wrongS(){ snd(function(){ tone("sawtooth", 120, 0.12, 0.25); }); }
+function beep(f, d){ snd(function(){ tone("sine", f, d, 0.6); }); }
+function chime(){ snd(function(){ tone("sine", 660, 0.25, 0.4); tone("sine", 880, 0.35, 0.4, 0.12); }); }
+/* browsers keep sound locked until the page gets a tap or key press, so show a small button */
+function sndChip(){ $("snd").hidden = !SND.on || !!(AC && AC.state === "running"); }
+try { ac(); AC.onstatechange = sndChip; } catch (e) {}
+sndChip();
+document.addEventListener("pointerdown", function(){ try { ac(); } catch (e) {} setTimeout(sndChip, 250); });
+document.addEventListener("keydown", function(){ try { ac(); } catch (e) {} setTimeout(sndChip, 250); });
+$("snd").onclick = function(){ try { ac(); } catch (e) {} setTimeout(sndChip, 250); };
+function show(s){ ["room", "count", "race", "result"].forEach(function(x){ $(x).hidden = x !== s; }); }
+function send(o){ if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
+ws.onclose = function(){ if (!R.over) $("wait").textContent = "Connection lost. Refresh the page to rejoin."; };
+ws.onmessage = function(e){
+  var m = JSON.parse(e.data);
+  if (m.t === "room") room(m); else if (m.t === "start") start(m); else if (m.t === "progress") prog(m);
+  else if (m.t === "result") result(m); else if (m.t === "closed"){ alert("The host closed this room."); location.href = LOBBY; }
+};
+
+/* waiting room */
+function chips(id, list, cur, key, fmt){
+  var c = $(id); c.innerHTML = "";
+  list.forEach(function(v){
+    var b = document.createElement("button"); b.className = "chip"; b.textContent = fmt ? fmt(v) : v;
+    b.setAttribute("aria-pressed", v === cur); b.disabled = ME !== S.host || S.quick;
+    b.onclick = function(){ var o = { action: "set", duration: S.duration, language: S.language }; o[key] = v; send(o); };
+    c.appendChild(b);
+  });
+}
+function room(m){
+  if (R.run || R.over) return;
+  S = m; var L = $("pls"); L.innerHTML = "";
+  m.players.forEach(function(n){
+    var d = document.createElement("div"), a = document.createElement("div"), s = document.createElement("span");
+    d.className = "pl glass"; a.className = "av"; a.textContent = n[0].toUpperCase(); s.className = "n"; s.textContent = n + (n === ME ? " (you)" : "");
+    d.append(a, s);
+    if (n === m.host){ var t = document.createElement("span"); t.className = "chip"; t.textContent = "Host"; d.appendChild(t); }
+    L.appendChild(d);
+  });
+  $("pc").textContent = "(" + m.players.length + " / 9)";
+  chips("tm", [15, 30, 60], m.duration, "duration", function(v){ return v + "s"; });
+  chips("lm", ["English", "Hindi", "Urdu"], m.language, "language");
+  var host = ME === m.host; $("go").hidden = !host || m.quick; $("go").disabled = m.players.length < 2;
+  $("wait").textContent = m.quick ? (m.players.length < 2 ? "Waiting for your opponent to join…" : "Match found! Starting automatically…")
+    : host ? (m.players.length < 2 ? "Share the room ID. You need at least 1 friend to start (max 8)." : "Everyone in? Start the battle.") : "Waiting for the host to start…";
+  if (m.quick && host && m.players.length >= 2 && m.here >= m.players.length && !R.auto){ R.auto = 1; setTimeout(function(){ send({ action: "start" }); }, 1200); }
+}
+$("go").onclick = function(){ send({ action: "start" }); };
+$("leave").onclick = function(){ send({ action: "leave" }); setTimeout(function(){ location.href = LOBBY; }, 150); };
+$("copy").onclick = function(){ var b = this; try { navigator.clipboard.writeText(CODE); } catch (e) {} b.textContent = "Copied!"; setTimeout(function(){ b.textContent = "Copy ID"; }, 1500); };
+
+/* countdown and race */
+function start(m){
+  var off = m.server_now - Date.now();
+  R = { text: m.text, dur: m.duration, lang: m.language, t0: m.start_at - off, run: false, over: false, last: -1, names: m.players };
+  show("count");
+  R.cd = setInterval(function(){
+    var l = R.t0 - Date.now();
+    if (l > 0){ var c = Math.ceil(l / 1000); if (c !== R.shown){ R.shown = c; $("cn").textContent = c; beep(560, 0.16); } } else { clearInterval(R.cd); begin(); }
+  }, 100);
+}
+function begin(){
+  var i; T.textContent = ""; R.sp = []; R.prev = 0;
+  T.className = R.lang === "English" ? "" : R.lang; T.dir = R.lang === "Urdu" ? "rtl" : "ltr";
+  for (i = 0; i < R.text.length; i++){ var s = document.createElement("span"); s.textContent = R.text[i]; T.appendChild(s); R.sp.push(s); }
+  R.sp[0].className = "cur"; T.scrollTop = 0; inp.value = ""; $("fin").hidden = true; $("mw").textContent = 0;
+  var L = $("lanes"); L.innerHTML = ""; R.rows = {};
+  R.names.forEach(function(n){
+    var d = document.createElement("div"); d.className = "lane" + (n === ME ? " me" : "");
+    d.innerHTML = '<span class="nm"></span><div class="track"><i></i></div><span class="w">0</span>'; d.firstChild.textContent = n;
+    L.appendChild(d); R.rows[n] = d;
+  });
+  R.run = true; R.lastN = 0; beep(880, 0.4); show("race"); inp.focus({ preventScroll: true }); fm(); R.iv = setInterval(tick, 250);
+}
+function ok(){ var v = inp.value, k = 0; for (var i = 0; i < v.length; i++) if (v[i] === R.text[i]) k++; return k; }
+function tick(){
+  var left = Math.ceil((R.t0 + R.dur * 1000 - Date.now()) / 1000); $("tl").textContent = Math.max(0, left);
+  var k = ok(); if (k !== R.last){ R.last = k; send({ action: "progress", pos: k }); }
+  if (left <= 0) finish();
+}
+function prog(m){
+  var d = R.rows && R.rows[m.u]; if (!d) return;
+  d.querySelector("i").style.width = m.pos / R.text.length * 100 + "%"; d.querySelector(".w").textContent = m.wpm;
+  if (m.u === ME) $("mw").textContent = m.wpm;
+}
+inp.addEventListener("input", function(){
+  if (!R.run) return;
+  var n = inp.value.length;
+  if (n > R.lastN){ if (inp.value[n - 1] === R.text[n - 1]) click(R.text[n - 1] === " "); else wrongS(); } else if (n < R.lastN) click(true);
+  R.lastN = n;
+  var a = Math.max(0, Math.min(R.prev, n) - 1), b = Math.min(R.text.length - 1, Math.max(R.prev, n));
+  for (var i = a; i <= b; i++) R.sp[i].className = i < n ? (inp.value[i] === R.text[i] ? "ok" : "bad") : (i === n ? "cur" : "");
+  R.prev = n; var c = R.sp[Math.min(n, R.sp.length - 1)], lh = parseFloat(getComputedStyle(T).lineHeight) || 48; T.scrollTop = Math.max(0, c.offsetTop - lh);
+  if (n >= R.text.length) finish();
+});
+function finish(){
+  if (!R.run) return; R.run = false; clearInterval(R.iv); fm(); chime();
+  var v = inp.value, k = ok(); send({ action: "done", pos: k, acc: v.length ? Math.round(k / v.length * 100) : 100 });
+  $("tl").textContent = "0"; $("fin").hidden = false;
+}
+$("card").onclick = function(){ if (R.run) inp.focus({ preventScroll: true }); };
+function fm(){ $("fm").hidden = !R.run || document.activeElement === inp; }
+inp.addEventListener("focus", fm); inp.addEventListener("blur", fm);
+document.addEventListener("keydown", function(e){ if (R.run && !e.ctrlKey && !e.metaKey && e.key.length === 1) inp.focus({ preventScroll: true }); });
+
+/* result */
+function result(m){
+  R.over = true; R.run = false; clearInterval(R.iv);
+  var w = m.players[0].u === ME;
+  $("rt").innerHTML = w ? "<em>Victory</em> 🏆" : "Defeat";
+  $("rs").textContent = w ? "You out-typed everyone in the room." : m.players[0].u + " won this round.";
+  var L = $("rl"), med = ["🥇", "🥈", "🥉"]; L.innerHTML = "";
+  m.players.forEach(function(p, i){
+    var d = document.createElement("div"); d.className = "rk" + (p.u === ME ? " me" : "");
+    [med[i] || i + 1, p.u, p.wpm + " WPM", p.acc + "%"].forEach(function(x){ var s = document.createElement("span"); s.textContent = x; d.appendChild(s); });
+    L.appendChild(d);
+  });
+  show("result");
+}
+})();
+</script>
+</body>
+</html>

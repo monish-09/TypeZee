@@ -1,0 +1,89 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lessons – TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.4;pointer-events:none;z-index:0}
+.b1{background:var(--g1);top:-18vmax;left:-12vmax}
+.b2{background:var(--g2);bottom:-20vmax;right:-14vmax}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px 18px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.glass{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 20px;border-radius:999px;flex-wrap:wrap;margin-bottom:26px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.logo span,h1 em{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
+.nav nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.nav a,.nav .lo{color:var(--muted);text-decoration:none;font-weight:500;padding:7px 12px;border-radius:999px;font-size:15px;background:none;border:0}
+.nav a:hover,.nav .lo:hover{color:var(--ink)}
+.nav a.cur{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:clamp(32px,5vw,58px);line-height:1;letter-spacing:-.045em;margin:0}
+.sub{color:var(--muted);margin:12px 0 22px;font-size:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 18px;font-weight:500;color:var(--muted)}
+.tab[aria-pressed="true"]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-color:transparent;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px}
+.lc{padding:22px;display:flex;flex-direction:column;gap:14px;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.lc:hover{transform:translateY(-4px);box-shadow:0 16px 40px color-mix(in srgb,var(--g1) 22%,transparent)}
+.lc::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--g1),var(--g2));opacity:.85}
+.top{display:flex;justify-content:space-between;align-items:center}
+.no{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:18px;color:var(--on);background:linear-gradient(135deg,var(--g1),var(--g2))}
+.lang{font-size:12px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted)}
+.lc h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.meta{color:var(--muted);font-size:14px;margin:0}
+.go{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-radius:999px;padding:11px 22px;font-weight:700;font-size:15px}
+.go:hover{filter:brightness(1.08)}
+.hidden{display:none}
+.empty{color:var(--muted);padding:30px 0}
+@media (prefers-reduced-motion:reduce){.lc{transition:none}.lc:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+{% include "typingtest/_nav.html" with active="lessons" %}
+<div class="wrap">
+
+  <div class="head">
+    <h1>Practice <em>lessons</em></h1>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <p class="sub">Pick a lesson and build muscle memory, one drill at a time.</p>
+
+  <div class="grid" id="grid">
+    {% for l in lessons %}
+    <div class="lc glass" data-lang="{{ l.language }}">
+      <div class="top"><div class="no">{{ forloop.counter }}</div><span class="lang">{{ l.language }}</span></div>
+      <h3>{{ l.title }}</h3>
+      <p class="meta">60 sec drill</p>
+      <a class="go" href="{% url 'lesson' l.pk %}">Start →</a>
+    </div>
+    {% empty %}
+    <p class="empty">No lessons yet. Add one from the admin panel.</p>
+    {% endfor %}
+  </div>
+</div>
+<script>
+(function(){
+var tabs = document.getElementById("tabs"), cards = document.querySelectorAll(".lc");
+["All", "English", "Hindi", "Urdu"].forEach(function(l, i){
+  var b = document.createElement("button"); b.className = "tab"; b.textContent = l; b.setAttribute("aria-pressed", i === 0);
+  b.onclick = function(){
+    tabs.querySelectorAll(".tab").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+    cards.forEach(function(c){ c.classList.toggle("hidden", l !== "All" && c.dataset.lang !== l); });
+  };
+  tabs.appendChild(b);
+});
+})();
+</script>
+</body>
+</html>

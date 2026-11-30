@@ -1,0 +1,104 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle – TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<style>:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}</style>
+<link rel="stylesheet" href="{% static 'typingtest/battle.css' %}">
+</head>
+<body>
+<div class="blob"></div><div class="blob b2"></div>
+{% include "typingtest/_nav.html" with active="battle" %}
+<div class="wrap">
+
+  <h1>Battle <em>arena</em></h1>
+  <p class="sub">Race real people on the same text. Highest WPM wins.</p>
+  {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+  <div class="msg" id="flash" hidden></div>
+
+  <h2 style="margin-top:0">Battle language</h2>
+  <div class="row" id="lg" style="justify-content:flex-start;margin-bottom:20px"></div>
+
+  <div class="modes">
+    <div class="card glass">
+      <h3>⚡ Quick match</h3>
+      <p id="qs">Get paired with a random player who is in the lobby right now.</p>
+      <button class="btn" id="qm">Find opponent</button>
+    </div>
+    <div class="card glass">
+      <h3>🏠 Create room</h3>
+      <p>Make a private room, pick the time, then share the room ID with 1 to 8 friends.</p>
+      <form method="post" action="{% url 'battle_create' %}">{% csrf_token %}<button class="btn">Create room</button></form>
+    </div>
+    <div class="card glass">
+      <h3>🔑 Join room</h3>
+      <p>Got a room ID from a friend? Enter it here.</p>
+      <form method="post" action="{% url 'battle_join' %}">{% csrf_token %}
+        <input class="in" name="code" maxlength="5" placeholder="ROOM ID" aria-label="Room ID" autocomplete="off">
+        <button class="btn">Join</button>
+      </form>
+    </div>
+  </div>
+
+  <h2>Online now</h2>
+  <div id="online"></div>
+</div>
+
+<div class="toast glass" id="toast" hidden>
+  <span id="tmsg"></span>
+  <button class="btn sm" id="acc">Accept</button><button class="btn sm ghost" id="dec">Decline</button>
+</div>
+
+{{ user.username|json_script:"me-d" }}
+<script>
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+var ME = JSON.parse($("me-d").textContent), ROOM = "{% url 'battle' %}", LANG = "English", searching = false, invite = null;
+var QS = $("qs").textContent;
+
+function langRow(){
+  var c = $("lg"); c.innerHTML = "";
+  ["English", "Hindi", "Urdu"].forEach(function(l){
+    var b = document.createElement("button"); b.className = "chip"; b.textContent = l; b.setAttribute("aria-pressed", l === LANG);
+    b.onclick = function(){ if (searching) return; LANG = l; langRow(); }; c.appendChild(b);
+  });
+}
+langRow();
+
+var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/lobby/");
+function send(o){ o.language = LANG; if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function flash(t){ var f = $("flash"); f.textContent = t; f.hidden = false; setTimeout(function(){ f.hidden = true; }, 4000); }
+ws.onclose = function(){ flash("Disconnected from the lobby. Refresh the page."); };
+ws.onmessage = function(e){
+  var m = JSON.parse(e.data);
+  if (m.t === "online") online(m.users);
+  else if (m.t === "go") location.href = ROOM + m.code + "/";
+  else if (m.t === "searching"){ searching = true; $("qm").textContent = "Cancel search"; $("qs").textContent = "Searching for an opponent… (" + LANG + ")"; }
+  else if (m.t === "idle"){ searching = false; $("qm").textContent = "Find opponent"; $("qs").textContent = QS; }
+  else if (m.t === "invite"){ invite = m; $("tmsg").textContent = m.from + " challenged you to a " + m.language + " battle!"; $("toast").hidden = false; }
+  else if (m.t === "error") flash(m.msg);
+};
+$("qm").onclick = function(){ send({ action: searching ? "cancel" : "find" }); };
+$("acc").onclick = function(){ if (invite) location.href = ROOM + invite.code + "/"; };
+$("dec").onclick = function(){ invite = null; $("toast").hidden = true; };
+
+function online(users){
+  var box = $("online"); box.innerHTML = "";
+  var list = users.filter(function(u){ return u.u !== ME; });
+  if (!list.length){ var p = document.createElement("p"); p.className = "soon"; p.style.marginTop = "0"; p.textContent = "Nobody else is in the lobby right now. Ask a friend to open the Battle page."; box.appendChild(p); return; }
+  list.forEach(function(u){
+    var d = document.createElement("div"), a = document.createElement("div"), w = document.createElement("div"), n = document.createElement("div"), m = document.createElement("div"), r = document.createElement("div"), b = document.createElement("button");
+    d.className = "pl glass"; a.className = "av"; a.textContent = u.u[0].toUpperCase(); n.className = "n"; n.textContent = u.u;
+    m.className = "m"; m.innerHTML = '<span class="dot"></span>'; m.append("Online" + (u.best ? " · best " + u.best + " WPM" : ""));
+    w.append(n, m); r.className = "r"; b.className = "btn sm"; b.textContent = "Challenge"; b.onclick = function(){ send({ action: "challenge", to: u.u }); };
+    r.appendChild(b); d.append(a, w, r); box.appendChild(d);
+  });
+}
+})();
+</script>
+</body>
+</html>
