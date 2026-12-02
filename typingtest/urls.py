@@ -14,4 +14,5 @@ urlpatterns = [
     path("battle/create/", views.battle_create, name="battle_create"),
     path("battle/join/", views.battle_join, name="battle_join"),
     path("battle/<str:code>/", views.battle_room, name="battle_room"),
+    path("guide/", views.guide, name="guide"),
 ]

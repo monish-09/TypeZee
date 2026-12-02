@@ -1,6 +1,7 @@
 import json
 import random
 import string
+from django.conf import settings
 from .streaks import streak_data
 from django.contrib import messages
 from django.contrib.auth import login
@@ -184,3 +185,16 @@ def battle_room(request, code):
             return redirect("battle")
         RoomPlayer.objects.create(room=room, user=request.user)
     return render(request, "typingtest/battle_room.html", {"code": room.code})
+
+
+# ---------------- guide (typeZee) ----------------
+
+def guide(request):
+    weak = []
+    if request.user.is_authenticated:
+        rows = [(s.errors / s.attempts, s.key)
+                for s in KeyStat.objects.filter(user=request.user, attempts__gte=10, errors__gt=0)]
+        rows.sort(reverse=True)
+        weak = [k for _, k in rows[:6]]
+    return render(request, "typingtest/guide.html",
+                  {"weak": weak, "video": getattr(settings, "GUIDE_VIDEO_URL", "")})

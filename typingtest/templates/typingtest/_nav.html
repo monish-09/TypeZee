@@ -62,7 +62,7 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
   <aside class="tz-drawer" id="tzDrawer" aria-label="Main sections">
     <div class="tz-dh"><span class="tz-logo">Type<span>Zee</span></span><button class="tz-x" id="tzClose" aria-label="Close menu">✕</button></div>
     <a class="tz-item{% if active == 'test' %} on{% endif %}" href="{% url 'home' %}"><span>🏁</span>Test</a>
-    <span class="tz-item soon"><span>📖</span>Guide<small>Soon</small></span>
+    <a class="tz-item{% if active == 'guide' %} on{% endif %}" href="{% url 'guide' %}"><span>📖</span>Guide</a>
     <a class="tz-item{% if active == 'lessons' %} on{% endif %}" href="{% url 'lessons' %}"><span>🎯</span>Practice</a>
     <span class="tz-item soon"><span>🏆</span>Exam<small>Soon</small></span>
     <button class="tz-item" id="tzOptBtn" type="button" aria-expanded="false"><span>⚙️</span>Options<small class="tz-chev" id="tzChev">▾</small></button>

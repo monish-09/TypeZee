@@ -1,0 +1,299 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide – TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF;
+--f0:color-mix(in srgb,#e0669a 38%,var(--surface));--f1:color-mix(in srgb,#ee8a55 38%,var(--surface));--f2:color-mix(in srgb,#d9b93f 38%,var(--surface));--f3:color-mix(in srgb,#3fb8a0 38%,var(--surface));--f4:color-mix(in srgb,#4cb872 38%,var(--surface));--f5:var(--f2);--f6:var(--f1);--f7:var(--f0);
+--zl:color-mix(in srgb,#4c7be0 34%,var(--surface));--zr:color-mix(in srgb,#8b5cf6 34%,var(--surface))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.4;pointer-events:none;z-index:0;background:var(--g1);top:-18vmax;left:-12vmax}
+.blob.b2{background:var(--g2);top:auto;left:auto;bottom:-20vmax;right:-14vmax}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:8px 24px 56px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.045em;margin:0 0 6px}
+h1 em{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
+.sub{color:var(--muted);margin:0 0 20px}
+h2{font-size:17px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:14px}
+.card{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:22px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin-bottom:16px}.grid2 .card{margin:0}
+ul{margin:8px 0 0;padding-left:20px;color:var(--muted);line-height:1.7;font-size:15px}
+.inner{background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:14px;padding:12px}
+/* video (simulated lesson with a voice) */
+.video{position:relative;width:100%;height:62vh;min-height:380px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#1d1245,#3b1250 60%,#5a1a46);color:#fff;margin-bottom:20px;display:flex;flex-direction:column;cursor:pointer}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;gap:28px;padding:16px 24px;min-height:0}
+.cap{max-width:380px}.cap h3{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}.cap p{margin:0;font-size:16px;opacity:.8;line-height:1.55}
+.trainer{text-align:center;flex:none}
+.trainer .av{width:110px;height:110px;border-radius:50%;background:#ffffff1c;display:grid;place-items:center;font-size:56px;transition:.3s}
+.trainer.speak .av{box-shadow:0 0 0 4px #f472b6aa,0 0 28px #a78bfa;animation:sp 1s ease-in-out infinite}
+@keyframes sp{50%{transform:scale(1.06)}}
+.trainer .nm{font-size:12px;margin-top:6px;opacity:.8}
+.mini{display:flex;flex-direction:column;gap:5px;align-items:center}.mini .r{display:flex;gap:5px}
+.mini .k{width:clamp(22px,3vw,44px);height:clamp(22px,3vw,44px);border-radius:8px;background:#ffffff14;font:13px "JetBrains Mono",monospace;display:grid;place-items:center;color:#fff9;transition:.25s}
+.mini .k.hl{background:#fff;color:#241046;transform:translateY(-2px);box-shadow:0 4px 14px #ec489966}
+.mini .k.home{outline:1px solid #ffffff33}
+.badge{position:absolute;top:12px;left:16px;font-size:12px;background:#0005;border-radius:999px;padding:4px 10px}
+.pbig{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-size:26px;pointer-events:none;transition:opacity .25s}.pbig.hide{opacity:0}
+.ctrl{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:default}
+.bar{flex:1;height:6px;border-radius:3px;background:#ffffff30;cursor:pointer;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#a78bfa,#f472b6);width:0}
+.tm{font:12px "JetBrains Mono",monospace;opacity:.85}
+.mute{border:0;background:transparent;font-size:18px;padding:0 2px;line-height:1;color:#fff}
+/* keyboards */
+.kb{display:flex;flex-direction:column;gap:6px;margin:14px 0;overflow-x:auto;padding-bottom:6px}.kb .r{display:flex;gap:6px;width:max-content}.kbi{display:flex;flex-direction:column;gap:6px;width:max-content;margin:0 auto}
+.key{width:56px;height:46px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font:14px "JetBrains Mono",monospace;color:var(--ink);transition:.15s;padding:0}
+.key.dim{opacity:.25}.key.sel{outline:2px solid var(--g2);transform:translateY(-2px)}
+.space{width:480px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--zl);display:grid;place-items:center;font:13px "JetBrains Mono",monospace}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--ink)}
+.chip.on{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 14%,transparent)}
+.dot{width:10px;height:10px;border-radius:50%}
+.btn{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border:0;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px}
+.tech{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.tech b{display:block;font-size:14px;margin:4px 0}.tech span{color:var(--muted);font-size:13px}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.plan small{color:var(--muted)}.plan b{display:block;margin:2px 0 6px}.plan span{color:var(--muted);font-size:13px;line-height:1.5}
+.ref div{display:flex;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+.ref code{font:14px "JetBrains Mono",monospace;letter-spacing:.35em;color:var(--ink)}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:20px}
+@media(max-width:900px){.grid2,.plan{grid-template-columns:1fr}.tech{grid-template-columns:1fr 1fr}.wrap{padding:8px 14px 40px}.trainer .av{width:60px;height:60px;font-size:30px}.cap{max-width:200px}.cap p{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.video.real video{display:block}
+.video.real .stage,.video.real .badge{display:none}
+.video.real .ctrl{position:absolute;left:0;right:0;bottom:0;z-index:2;background:linear-gradient(transparent,#000b)}
+.video.real .pbig{z-index:1}
+</style>
+</head>
+<body>
+<div class="blob"></div><div class="blob b2"></div>
+{% include "typingtest/_nav.html" with active="guide" %}
+<div class="wrap">
+  <h1>Type better, <em>faster</em></h1>
+  <p class="sub">Learn the right way. Build good habits. Improve your speed.</p>
+
+  <section class="video" id="video" aria-label="Typing guide lesson. Click to play or pause.">
+    <video id="rv" playsinline preload="metadata"></video>
+    <div class="badge" id="lvl">Intro</div>
+    <div class="pbig" id="pbig">▶</div>
+    <div class="stage">
+      <div class="trainer" id="trainer"><div class="av">🧑‍🏫</div><div class="nm">Coach Zee</div></div>
+      <div class="cap"><h3 id="chT"></h3><p id="cpT"></p></div>
+      <div class="mini" id="mini" aria-hidden="true"></div>
+    </div>
+    <div class="ctrl" id="ctrl">
+      <div class="bar" id="bar"><i id="fill"></i></div>
+      <div class="tm" id="tm">0:00</div>
+      <button class="mute" id="mute" aria-label="Mute voice">🔊</button>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>1 · Hand position</h2>
+      <ul>
+        <li>Rest fingers on <b>A S D F</b> and <b>J K L ;</b>. Feel the bumps on F and J.</li>
+        <li>Keep wrists straight and floating. Do not rest them on the desk edge.</li>
+        <li>Curve your fingers, thumbs hover over space.</li>
+        <li>Elbows near 90°, shoulders relaxed, screen at eye level.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>2 · Technique</h2>
+      <div class="tech">
+        <div class="inner">✋<b>All fingers</b><span>Don’t rely on index fingers.</span></div>
+        <div class="inner">🪶<b>Light touch</b><span>Press gently, never hammer.</span></div>
+        <div class="inner">⏱<b>Steady rhythm</b><span>Even beats win over bursts.</span></div>
+        <div class="inner">👁<b>Eyes up</b><span>Read the text, not your hands.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Finger placement</h2>
+    <p class="muted" style="margin:0">Each finger owns a column of keys. Tap a key to see its finger. Tap a finger below to highlight only its keys, then drill them.</p>
+    <div class="kb" id="kb1"></div>
+    <p class="muted" id="hint" style="margin:0 0 6px">Tap a key.</p>
+    <div class="chips" id="fchips"></div>
+    <div class="chips"><button class="btn" id="fdrill" hidden>Drill these keys →</button></div>
+  </div>
+
+  <div class="card">
+    <h2>4 · Key zones</h2>
+    <p class="muted" style="margin:0">Stay inside your hand’s zone. Reach for a key, then return to the home row.</p>
+    <div class="kb" id="kb2"></div>
+  </div>
+
+  <div class="grid2" style="grid-template-columns:1.3fr 1fr">
+    <div class="card"><h2>Drill a row</h2>
+      <div class="chips" id="rows"></div>
+      <p class="muted">Each drill is 22 short random strings and opens in the Test page. Reach 96% accuracy before you chase speed.</p></div>
+    <div class="card"><h2>Your focus fingers</h2>
+      <p class="muted" id="focusMsg" style="margin:0"></p>
+      <div class="chips" id="focus"></div></div>
+  </div>
+
+  <div class="card"><h2>5 · Four-week plan</h2>
+    <div class="plan">
+      <div class="inner"><small>Week 1</small><b>Accuracy</b><span>Home and top row, slowly. 10-15 min a day. Aim for 95%+.</span></div>
+      <div class="inner"><small>Week 2</small><b>Coverage</b><span>Add bottom row and capitals. Raise speed in small steps.</span></div>
+      <div class="inner"><small>Week 3</small><b>Real text</b><span>Quotes, numbers, punctuation. Run weakness practice after each session.</span></div>
+      <div class="inner"><small>Week 4</small><b>Speed</b><span>60s and 120s tests. Build consistency before raw WPM.</span></div>
+    </div></div>
+
+  <div class="card"><h2>Pro tips</h2>
+    <ul>
+      <li>Look two or three words ahead so your fingers never wait for your eyes.</li>
+      <li>Same-finger pairs like “ed”, “un” and “my” are slow. Weakness practice targets them.</li>
+      <li>Alternating-hand words feel fast. Use them to find your rhythm.</li>
+      <li>If accuracy drops below 94%, slow down about 10%. Errors cost more time than they save.</li>
+      <li>Short daily sessions beat one long weekly session.</li>
+    </ul></div>
+
+  <div class="card ref"><h2>Quick reference</h2>
+    <div><span>Home row (left)</span><code>A S D F</code></div>
+    <div><span>Home row (right)</span><code>J K L ;</code></div>
+    <div><span>Top row</span><code>Q W E R T Y U I O P</code></div>
+    <div><span>Bottom row</span><code>Z X C V B N M , . /</code></div>
+    <div><span>Thumbs</span><code>Space</code></div>
+  </div>
+  <p class="foot">Accuracy first. Speed follows. — TypeZee</p>
+</div>
+
+{{ weak|json_script:"weak-data" }}
+{{ video|json_script:"video-data" }}
+<script>
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+var LOGGED = {{ user.is_authenticated|yesno:"true,false" }}, HOME = "{% url 'home' %}";
+var WEAK = JSON.parse($("weak-data").textContent) || [];
+var rows = ["1234567890-=", "qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./"], off = [0, 22, 44, 66];
+var FING = [
+  { n: "Left pinky", c: "--f0", k: "1qaz" }, { n: "Left ring", c: "--f1", k: "2wsx" }, { n: "Left middle", c: "--f2", k: "3edc" },
+  { n: "Left index", c: "--f3", k: "45rtfgvb" }, { n: "Right index", c: "--f4", k: "67yuhjnm" }, { n: "Right middle", c: "--f5", k: "8ik," },
+  { n: "Right ring", c: "--f6", k: "9ol." }, { n: "Right pinky", c: "--f7", k: "0-=p[];'/" }];
+var dotc = ["#e0669a", "#ee8a55", "#d9b93f", "#3fb8a0", "#4cb872", "#d9b93f", "#ee8a55", "#e0669a"];
+function fOf(c){ for (var i = 0; i < FING.length; i++) if (FING[i].k.indexOf(c) > -1) return i; return -1; }
+var leftKeys = "12345qwertasdfgzxcvb";
+function letters(s){ return s.replace(/[^a-z]/g, ""); }
+
+/* send a drill to the Test page (it reads "tf-drill") */
+function drill(chars){
+  var L = chars.split(""), out = [];
+  if (!L.length) return;
+  for (var i = 0; i < 22; i++){ var n = 3 + Math.floor(Math.random() * 3), s = ""; for (var j = 0; j < n; j++) s += L[Math.floor(Math.random() * L.length)]; out.push(s); }
+  try { localStorage.setItem("tf-drill", out.join(" ")); } catch (e) {}
+  location.href = HOME;
+}
+
+/* keyboards */
+function board(id, mode){
+  var el = document.createElement("div"); el.className = "kbi"; $(id).appendChild(el);
+  rows.forEach(function(r, i){
+    var d = document.createElement("div"); d.className = "r"; d.style.marginLeft = off[i] + "px";
+    r.split("").forEach(function(c){
+      var k = document.createElement("button"); k.type = "button"; k.className = "key"; k.dataset.k = c; k.textContent = c.toUpperCase();
+      k.style.background = mode === "f" ? "var(" + FING[fOf(c)].c + ")" : (leftKeys.indexOf(c) > -1 ? "var(--zl)" : "var(--zr)");
+      if (mode === "f") k.onclick = function(){ pick(c); }; else k.style.cursor = "default";
+      d.appendChild(k);
+    });
+    el.appendChild(d);
+  });
+  var s = document.createElement("div"); s.className = "space"; s.style.marginLeft = "150px"; s.textContent = "SPACE"; el.appendChild(s);
+}
+board("kb1", "f"); board("kb2", "z");
+var curF = -1, chips = [];
+function mark(idx, c){
+  document.querySelectorAll("#kb1 .key").forEach(function(k){ k.classList.toggle("dim", idx >= 0 && fOf(k.dataset.k) !== idx); k.classList.toggle("sel", c === k.dataset.k); });
+  chips.forEach(function(b, i){ b.classList.toggle("on", i === idx); });
+  $("fdrill").hidden = idx < 0 || !letters(FING[idx].k);
+}
+function pick(c){ var i = fOf(c); curF = i; mark(i, c); $("hint").textContent = c.toUpperCase() + " → " + FING[i].n; }
+FING.forEach(function(f, i){
+  var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+  b.innerHTML = '<i class="dot" style="background:' + dotc[i] + '"></i>'; b.append(f.n);
+  b.onclick = function(){ curF = curF === i ? -1 : i; mark(curF, null); $("hint").textContent = curF < 0 ? "Tap a key." : "Selected: " + f.n; };
+  $("fchips").appendChild(b); chips.push(b);
+});
+$("fdrill").onclick = function(){ if (curF >= 0) drill(letters(FING[curF].k)); };
+
+/* drill a row */
+[["Home row", "asdfghjkl"], ["Top row", "qwertyuiop"], ["Bottom row", "zxcvbnm"]].forEach(function(r){
+  var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = r[0]; b.onclick = function(){ drill(r[1]); }; $("rows").appendChild(b);
+});
+
+/* focus fingers from your own test results */
+(function(){
+  var by = {};
+  WEAK.forEach(function(c){ var i = fOf(c); if (i > -1) (by[i] = by[i] || []).push(c); });
+  var ids = Object.keys(by);
+  if (!ids.length){ $("focusMsg").textContent = LOGGED ? "Take a few English tests and your focus fingers will show up here." : "Log in and take a few tests to see which fingers need work."; return; }
+  $("focusMsg").textContent = "From your tests, these fingers own your weakest keys. Tap one to drill them:";
+  ids.forEach(function(i){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.innerHTML = '<i class="dot" style="background:' + dotc[i] + '"></i>'; b.append(FING[i].n + " · " + by[i].join("").toUpperCase());
+    b.onclick = function(){ drill(by[i].join("")); }; $("focus").appendChild(b);
+  });
+})();
+
+/* ---- lesson "video": animated keys plus a spoken coach ---- */
+var CH = [
+  { t: "Intro", l: "Welcome", keys: "", say: "Hi, I'm Coach Zee from TypeZee. In this short guide, you will go from beginner to advanced typist. Let's get started." },
+  { t: "Posture", l: "Beginner", keys: "asdfjkl;", say: "Beginners, start with posture. Sit tall, keep your elbows near ninety degrees, and keep your wrists straight and floating. Rest your fingers on A S D F and J K L semicolon. Feel the bumps on F and J. This is your home row." },
+  { t: "Fingers", l: "Beginner", keys: "edcik,", say: "Every finger owns a column of keys. Use all your fingers, not just your index fingers. After every reach, return to the home row. Press gently, never hammer the keys." },
+  { t: "Accuracy", l: "Intermediate", keys: "fj", say: "Now intermediate. Accuracy comes first. Aim for ninety six percent before you chase speed. Keep a steady rhythm, and keep your eyes on the text, not on your hands. Short daily sessions of ten to fifteen minutes beat one long weekly session." },
+  { t: "Speed", l: "Advanced", keys: "*", say: "Advanced typists look two or three words ahead, so their fingers never wait for their eyes. Practice slow same-finger pairs, and use alternating-hand words to find your rhythm. If accuracy drops below ninety four percent, slow down about ten percent." },
+  { t: "Practice", l: "Your turn", keys: "qwertyuiop", say: "Ready to practice? Take a free typing test on TypeZee, then use Practice mode to drill your weakest keys. Follow the four week plan below, and remember, accuracy first, speed follows. See you on TypeZee!" }];
+var acc = 0; CH.forEach(function(c){ c.s = acc; c.d = c.say.split(" ").length / 2.3 + 1.5; acc += c.d; });
+var DUR = acc, ALL = "qwertyuiopasdfghjkl;zxcvbnm,./", mini = $("mini");
+["qwertyuiop", "asdfghjkl;", "zxcvbnm,./"].forEach(function(r, i){
+  var d = document.createElement("div"); d.className = "r"; d.style.marginLeft = i * 10 + "px";
+  r.split("").forEach(function(c){ var k = document.createElement("div"); k.className = "k" + ("asdfjkl;".indexOf(c) > -1 ? " home" : ""); k.dataset.k = c; k.textContent = c.toUpperCase(); d.appendChild(k); });
+  mini.appendChild(d);
+});
+var time = 0, playing = false, muted = false, last = 0, raf, cur = -1, ss = window.speechSynthesis;
+function fmt(s){ return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+function speak(i){
+  if (!ss) return; ss.cancel(); $("trainer").classList.remove("speak");
+  if (muted || !playing) return;
+  var u = new SpeechSynthesisUtterance(CH[i].say); u.lang = "en-US"; u.rate = .95;
+  var vs = ss.getVoices(), v = vs.filter(function(x){ return /^en/i.test(x.lang) && /natural|google|aria|zira|samantha|female/i.test(x.name); })[0] || vs.filter(function(x){ return /^en/i.test(x.lang); })[0];
+  if (v) u.voice = v;
+  u.onstart = function(){ $("trainer").classList.add("speak"); }; u.onend = u.onerror = function(){ $("trainer").classList.remove("speak"); };
+  ss.speak(u);
+}
+function render(){
+  $("fill").style.width = (time / DUR * 100) + "%"; $("tm").textContent = fmt(time) + " / " + fmt(DUR);
+  var ci = 0; CH.forEach(function(c, i){ if (time >= c.s) ci = i; });
+  if (ci !== cur){ cur = ci; $("chT").textContent = CH[ci].t; $("cpT").textContent = CH[ci].say; $("lvl").textContent = CH[ci].l; speak(ci); }
+  var k = CH[ci].keys, n = Math.floor(time * (k === "*" ? 8 : 2));
+  mini.querySelectorAll(".k").forEach(function(e){ var c = e.dataset.k; e.classList.toggle("hl", k === "*" ? c === ALL[n % ALL.length] : (k !== "" && k.indexOf(c) > -1 && n % 2 === 0)); });
+}
+function loop(n){ if (!playing) return; time += (n - last) / 1000; last = n; if (time >= DUR){ time = 0; cur = -1; stop(); render(); return; } render(); raf = requestAnimationFrame(loop); }
+function stop(){ playing = false; $("pbig").classList.remove("hide"); cancelAnimationFrame(raf); if (ss) ss.cancel(); $("trainer").classList.remove("speak"); }
+function seek(s){ time = Math.max(0, Math.min(DUR - .1, s)); cur = -1; render(); }
+$("ctrl").onclick = function(e){ e.stopPropagation(); };
+$("video").onclick = function(){ if (real){ if (rv.paused) rv.play(); else rv.pause(); return; } if (playing){ stop(); return; } playing = true; $("pbig").classList.add("hide"); last = performance.now(); cur = -1; render(); raf = requestAnimationFrame(loop); };
+$("bar").onclick = function(e){ var r = this.getBoundingClientRect(), p = (e.clientX - r.left) / r.width; if (real){ if (rv.duration) rv.currentTime = p * rv.duration; return; } seek(p * DUR); };
+$("mute").onclick = function(){ muted = !muted; rv.muted = muted; this.textContent = muted ? "🔇" : "🔊"; this.setAttribute("aria-label", muted ? "Unmute voice" : "Mute voice");
+  if (muted){ if (ss) ss.cancel(); $("trainer").classList.remove("speak"); } else if (playing){ cur = -1; render(); } };
+window.addEventListener("pagehide", function(){ if (ss) ss.cancel(); });
+/* real video (set GUIDE_VIDEO_URL in settings.py); empty means the Coach Zee demo */
+var real = false, rv = $("rv"), VS = JSON.parse($("video-data").textContent);
+function setReal(src){ stop(); real = true; rv.src = src; rv.muted = muted; $("video").classList.add("real"); $("pbig").classList.remove("hide"); $("fill").style.width = "0"; $("tm").textContent = "0:00"; }
+rv.addEventListener("timeupdate", function(){ if (!real) return; $("fill").style.width = (rv.currentTime / (rv.duration || 1) * 100) + "%"; $("tm").textContent = fmt(rv.currentTime) + " / " + fmt(rv.duration || 0); });
+rv.addEventListener("play", function(){ $("pbig").classList.add("hide"); });
+rv.addEventListener("pause", function(){ $("pbig").classList.remove("hide"); });
+rv.addEventListener("error", function(){ if (!real) return; real = false; $("video").classList.remove("real"); $("pbig").classList.remove("hide"); cur = -1; render(); });
+if (VS) setReal(VS);
+if (!real) render();
+})();
+</script>
+</body>
+</html>
