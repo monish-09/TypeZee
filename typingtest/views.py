@@ -198,3 +198,8 @@ def guide(request):
         weak = [k for _, k in rows[:6]]
     return render(request, "typingtest/guide.html",
                   {"weak": weak, "video": getattr(settings, "GUIDE_VIDEO_URL", "")})
+
+# ---------------- exam (typeZee) ----------------
+
+def exam(request):
+    return render(request, "typingtest/exam.html")

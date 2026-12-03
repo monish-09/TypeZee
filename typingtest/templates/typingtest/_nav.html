@@ -13,8 +13,8 @@
 .navwrap .nav nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
 .navwrap .nav form{display:inline;margin:0}
 /* side menu: glass, opens from the left, page blurs behind it */
-.tz-scrim{position:fixed;inset:0;z-index:15;background:rgba(10,14,13,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .25s}
-.tz-scrim.open{opacity:1;pointer-events:auto}
+.tz-scrim{position:fixed;inset:0;z-index:15;background:rgba(10,14,13,.35);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.tz-scrim.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .25s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .tz-drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);z-index:20;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;background:color-mix(in srgb,var(--surface) 38%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-right:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:12px 0 40px rgba(0,0,0,.18);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;display:flex;flex-direction:column;gap:6px;overflow-y:auto;font-family:"Space Grotesk",system-ui,sans-serif}
 .tz-drawer.open{transform:none;visibility:visible;transition:transform .25s}
 .tz-dh{display:flex;justify-content:space-between;align-items:center;padding:0 6px 14px}
@@ -64,7 +64,7 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
     <a class="tz-item{% if active == 'test' %} on{% endif %}" href="{% url 'home' %}"><span>🏁</span>Test</a>
     <a class="tz-item{% if active == 'guide' %} on{% endif %}" href="{% url 'guide' %}"><span>📖</span>Guide</a>
     <a class="tz-item{% if active == 'lessons' %} on{% endif %}" href="{% url 'lessons' %}"><span>🎯</span>Practice</a>
-    <span class="tz-item soon"><span>🏆</span>Exam<small>Soon</small></span>
+    <a class="tz-item{% if active == 'exam' %} on{% endif %}" href="{% url 'exam' %}"><span>🏆</span>Exam</a>
     <button class="tz-item" id="tzOptBtn" type="button" aria-expanded="false"><span>⚙️</span>Options<small class="tz-chev" id="tzChev">▾</small></button>
     <div class="tz-optp" id="tzOptP" hidden>
       <h4>Sound</h4><div class="tz-row" id="tzSnd"></div>
