@@ -104,7 +104,8 @@ def save_result(request):
         lang = d.get("language", "English")
     except (ValueError, KeyError, TypeError):
         return JsonResponse({"error": "bad data"}, status=400)
-    if not (0 <= wpm <= 300 and 0 <= acc <= 100 and dur in (15, 30, 60)):
+    # 120 added for the new 120s test on the home page
+    if not (0 <= wpm <= 300 and 0 <= acc <= 100 and dur in (15, 30, 60, 120)):
         return JsonResponse({"error": "invalid score"}, status=400)
     if lang not in LANGS:
         return JsonResponse({"error": "bad language"}, status=400)

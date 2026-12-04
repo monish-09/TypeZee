@@ -1,3 +1,5 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" defer></script>
 <style>
 .navwrap{position:relative;z-index:2;width:100%;margin:0 0 6px;padding-top:16px}
 .navwrap .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 24px;margin:0;border:0;border-radius:0;flex-wrap:wrap;background:none}
@@ -21,7 +23,7 @@
 .navwrap .tz-logo{font:700 20px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink)}
 .tz-x{background:none;border:0;font-size:18px;color:var(--muted);border-radius:50%;width:36px;height:36px;cursor:pointer}
 .tz-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;color:var(--muted);text-decoration:none;font:500 17px "Space Grotesk",system-ui,sans-serif;background:none;border:0;text-align:left;width:100%;cursor:pointer}
-.tz-item span{font-size:22px;line-height:1}
+.tz-item span{font-size:20px;line-height:1;width:26px;text-align:center;flex:none}
 a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .tz-item.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
 .tz-item.soon{opacity:.5;cursor:default}
@@ -39,17 +41,17 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
 <div class="navwrap">
   <div class="nav">
     <div class="left">
-      <button class="burger" id="tzBurger" aria-label="Open menu" aria-expanded="false">☰</button>
+      <button class="burger" id="tzBurger" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
       <a class="logo" href="{% url 'home' %}">Type<span>Zee</span></a>
     </div>
     <nav>
       <a href="{% url 'lessons' %}"{% if active == 'lessons' %} class="on"{% endif %}>Lessons</a>
       <a href="{% url 'leaderboard' %}"{% if active == 'leaderboard' %} class="on"{% endif %}>Leaderboard</a>
-      <a href="{% url 'battle' %}"{% if active == 'battle' %} class="on"{% endif %}>Battle ⚔️</a>
+      <a href="{% url 'battle' %}"{% if active == 'battle' %} class="on"{% endif %}>Battle <i class="fa-solid fa-bolt"></i></a>
       <a href="{% url 'themes' %}"{% if active == 'themes' %} class="on"{% endif %}>Themes</a>
       {% if user.is_authenticated %}
         <a href="{% url 'profile' %}"{% if active == 'record' %} class="on"{% endif %}>Record</a>
-        <a href="{% url 'profile' %}">🔥 {{ nav_streak }}</a>
+        <a href="{% url 'profile' %}"><i class="fa-solid fa-fire" style="color:#ff7a18"></i> {{ nav_streak }}</a>
         <a href="{% url 'profile' %}" class="me">{{ user.username }}</a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="lo">Logout</button></form>
       {% else %}
@@ -60,12 +62,12 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
   </div>
   <div class="tz-scrim" id="tzScrim"></div>
   <aside class="tz-drawer" id="tzDrawer" aria-label="Main sections">
-    <div class="tz-dh"><span class="tz-logo">Type<span>Zee</span></span><button class="tz-x" id="tzClose" aria-label="Close menu">✕</button></div>
-    <a class="tz-item{% if active == 'test' %} on{% endif %}" href="{% url 'home' %}"><span>🏁</span>Test</a>
-    <a class="tz-item{% if active == 'guide' %} on{% endif %}" href="{% url 'guide' %}"><span>📖</span>Guide</a>
-    <a class="tz-item{% if active == 'lessons' %} on{% endif %}" href="{% url 'lessons' %}"><span>🎯</span>Practice</a>
-    <a class="tz-item{% if active == 'exam' %} on{% endif %}" href="{% url 'exam' %}"><span>🏆</span>Exam</a>
-    <button class="tz-item" id="tzOptBtn" type="button" aria-expanded="false"><span>⚙️</span>Options<small class="tz-chev" id="tzChev">▾</small></button>
+    <div class="tz-dh"><span class="tz-logo">Type<span>Zee</span></span><button class="tz-x" id="tzClose" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button></div>
+    <a class="tz-item{% if active == 'test' %} on{% endif %}" href="{% url 'home' %}"><span><i class="fa-solid fa-keyboard"></i></span>Test</a>
+    <a class="tz-item{% if active == 'guide' %} on{% endif %}" href="{% url 'guide' %}"><span><i class="fa-solid fa-book-open"></i></span>Guide</a>
+    <a class="tz-item{% if active == 'lessons' %} on{% endif %}" href="{% url 'lessons' %}"><span><i class="fa-solid fa-bullseye"></i></span>Practice</a>
+    <a class="tz-item{% if active == 'exam' %} on{% endif %}" href="{% url 'exam' %}"><span><i class="fa-solid fa-trophy"></i></span>Exam</a>
+    <button class="tz-item" id="tzOptBtn" type="button" aria-expanded="false"><span><i class="fa-solid fa-gear"></i></span>Options<small class="tz-chev" id="tzChev">▾</small></button>
     <div class="tz-optp" id="tzOptP" hidden>
       <h4>Sound</h4><div class="tz-row" id="tzSnd"></div>
       <h4>Click style</h4><div class="tz-row" id="tzSty"></div>
@@ -80,7 +82,23 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
 (function(){
 var $ = function(i){ return document.getElementById(i); };
 var d = $("tzDrawer"), s = $("tzScrim"), b = $("tzBurger");
-function m(o){ d.classList.toggle("open", o); s.classList.toggle("open", o); b.setAttribute("aria-expanded", o); if (o){ var f = d.querySelector("a.tz-item"); if (f) f.focus(); } }
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function clear(list, props){ list.forEach(function(e){ props.forEach(function(p){ e.style[p] = ""; }); }); }
+function m(o){
+  d.classList.toggle("open", o); s.classList.toggle("open", o); b.setAttribute("aria-expanded", o);
+  if (o){
+    var f = d.querySelector("a.tz-item"); if (f) f.focus();
+    if (window.anime && !reduce){ var it = [].slice.call(d.querySelectorAll(".tz-item")); anime({ targets: it, translateX: [-24, 0], opacity: [0, 1], delay: anime.stagger(45), duration: 420, easing: "easeOutCubic", complete: function(){ clear(it, ["opacity", "transform"]); } }); }
+  }
+}
+/* cards slide in when a page opens (Anime.js) */
+document.addEventListener("DOMContentLoaded", function(){
+  if (!window.anime || reduce) return;
+  var t = [].slice.call(document.querySelectorAll(".grid > .card, .grid > .lc, .modes > .card, .grid2 > .card, .wrap > .card"));
+  if (!t.length) return;
+  t.forEach(function(e){ e.style.transition = "none"; });
+  anime({ targets: t, translateY: [18, 0], opacity: [0, 1], delay: anime.stagger(55), duration: 520, easing: "easeOutCubic", complete: function(){ clear(t, ["opacity", "transform", "transition"]); } });
+});
 b.onclick = function(){ m(true); };
 s.onclick = $("tzClose").onclick = function(){ m(false); };
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && d.classList.contains("open")){ e.stopPropagation(); m(false); } }, true);

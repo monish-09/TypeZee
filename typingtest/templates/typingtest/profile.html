@@ -35,6 +35,7 @@ h2{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;c
 .stats b{display:block;font-size:30px;line-height:1;font-weight:700}
 .stats small{color:var(--muted);font-size:12px}
 .stats .g b{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chartbox{position:relative;height:160px;margin-bottom:10px}
 .bars{display:flex;align-items:flex-end;gap:3px;height:70px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .bars i{flex:1;background:linear-gradient(180deg,var(--g2),var(--g1));border-radius:3px 3px 0 0;min-height:3px}
 .empty{color:var(--muted);font-size:14px;margin:6px 0 10px}
@@ -94,9 +95,7 @@ tr:last-child td{border-bottom:0}
     <div class="card glass">
       {% if bars %}
       <h2>Last {{ bars|length }} tests</h2>
-      <div class="bars">
-        {% for b in bars %}<i style="height:{{ b.h }}%" title="{{ b.wpm }} WPM, {{ b.date|date:'d M' }}"></i>{% endfor %}
-      </div>
+      <div class="chartbox"><canvas id="wpmChart" role="img" aria-label="WPM of your last tests"></canvas></div>
       <h2 style="margin-top:6px">Recent results</h2>
       <table>
         <thead><tr><th>Date</th><th>WPM</th><th>Accuracy</th><th>Time</th></tr></thead>
@@ -201,6 +200,31 @@ $("practice").onclick = function(){
   try { localStorage.setItem("tf-drill", o.join(" ")); } catch (e) {}
   window.location.href = "{% url 'home' %}";
 };
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+/* WPM line chart (Chart.js) */
+(function(){
+  var cv = document.getElementById("wpmChart"); if (!cv || !window.Chart) return;
+  var labels = [{% for b in bars %}"{{ b.date|date:'d M' }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+  var wpm = [{% for b in bars %}{{ b.wpm }}{% if not forloop.last %},{% endif %}{% endfor %}];
+  var cs = getComputedStyle(document.documentElement);
+  function v(n, d){ return (cs.getPropertyValue(n) || "").trim() || d; }
+  var g1 = v("--g1", "#7C3AED"), g2 = v("--g2", "#EC4899"), muted = v("--muted", "#6A7C74"), line = v("--line", "#D5E0DA");
+  var fill = /^#[0-9a-f]{6}$/i.test(g1) ? g1 + "33" : "rgba(124,58,237,.2)";
+  new Chart(cv, {
+    type: "line",
+    data: { labels: labels, datasets: [{ data: wpm, borderColor: g1, backgroundColor: fill, pointBackgroundColor: g2, pointBorderColor: g2, pointRadius: 3, borderWidth: 2.5, tension: .35, fill: true }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: function(c){ return c.parsed.y + " WPM"; } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: muted, maxTicksLimit: 6 } },
+        y: { beginAtZero: true, grid: { color: line }, ticks: { color: muted, precision: 0 } }
+      }
+    }
+  });
 })();
 </script>
 </body>
