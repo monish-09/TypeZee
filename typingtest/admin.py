@@ -1,5 +1,19 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import User
+
 from .models import Result, Lesson, KeyStat, Room, RoomPlayer
+
+admin.site.site_header = "TypeZee Admin"
+admin.site.index_title = "Dashboard"
+
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class TypeZeeUserAdmin(UserAdmin):
+    list_display = ("username", "first_name", "email", "is_active", "date_joined", "last_login")
+    ordering = ("-date_joined",)
 
 
 @admin.register(Result)
