@@ -11,6 +11,7 @@ from django.core.mail import send_mail
 from django.core.validators import RegexValidator, validate_email
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
+from django.template.loader import render_to_string
 from django.utils.crypto import salted_hmac, constant_time_compare
 from django.views.decorators.http import require_POST
 from django import forms
@@ -110,7 +111,9 @@ def send_otp(request):
         return fail("Enter a valid email address.")
     if User.objects.filter(email__iexact=email).exists():
         return fail("An account with this email already exists.")
-    ip = request.META.get("REMOTE_ADDR", "")
+    # Render proxy ke peeche REMOTE_ADDR user ka IP nahi hota
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    ip = forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
     sent = cache.get_or_set(f"otp-ip:{ip}", 0, 3600)
     if sent >= 10:
         return fail("Too many codes requested. Try again later.", 429)
@@ -119,7 +122,8 @@ def send_otp(request):
     code = f"{secrets.randbelow(10**6):06d}"
     try:
         send_mail("Your TypeZee code", f"Your TypeZee OTP is {code}. It is valid for 10 minutes.",
-                  None, [email])
+                  None, [email],
+                  html_message=render_to_string("registration/otp_email.html", {"code": code}))
     except Exception:
         cache.delete(f"otp-wait:{email}")
         return fail("Could not send the email. Try again later.", 500)
