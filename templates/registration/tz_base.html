@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block heading_title %}Password reset{% endblock %} – TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F3F7F4;--surface:#FFF;--ink:#14231D;--muted:#6A7C74;--line:#D5E0DA;--bad:#D6314B;--g1:#7C3AED;--g2:#EC4899}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1a17;--surface:#1b2230;--ink:#f4f1fb;--muted:#8d92a3;--line:#2b3042;--bad:#ff6b81}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:grid;place-items:center;padding:20px;color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;
+background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 34%,var(--bg)),transparent 70%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--g2) 26%,var(--bg)),transparent 70%),var(--bg);background-attachment:fixed}
+.card{width:min(460px,100%);background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.logo{display:block;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;margin-bottom:20px}
+.logo span{color:var(--g2)}
+h1{font-size:25px;margin-bottom:8px}
+p{color:var(--muted);font-size:14.5px;line-height:1.6;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+input{width:100%;font:inherit;font-size:16px;color:var(--ink);padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);margin-bottom:12px}
+input:focus{outline:none;border-color:var(--g2)}
+.btn{display:block;width:100%;margin-top:6px;padding:14px;border:0;border-radius:999px;font:inherit;font-weight:700;color:#fff;text-align:center;text-decoration:none;cursor:pointer;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.back{display:block;text-align:center;margin-top:16px;color:var(--muted);font-size:14.5px;text-decoration:none}
+.errorlist{list-style:none;color:var(--bad);font-size:13.5px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<main class="card">
+  <a class="logo" href="/">Type<span>Zee</span></a>
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>
