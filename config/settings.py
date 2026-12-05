@@ -18,7 +18,10 @@ SECRET_KEY = os.environ.get(
     "django-insecure-local-development-only"
 )
 
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+# Render par DEBUG apne aap band, computer par chalu
+DEBUG = os.environ.get(
+    "DEBUG", "False" if os.environ.get("RENDER") else "True"
+).lower() == "true"
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -180,18 +183,22 @@ STORAGES = {
 # EMAIL CONFIGURATION
 # --------------------------------------------------
 
-# EMAIL_USER aur EMAIL_PASSWORD (Gmail App Password) environment variables hain
-# to email jayegi, warna OTP terminal mein dikhega.
+# 1. BREVO_API_KEY ho to Brevo API se email (Render free plan par yahi chalega)
+# 2. EMAIL_USER aur EMAIL_PASSWORD ho to Gmail SMTP se email
+# 3. Kuch na ho to OTP terminal mein dikhega
 EMAIL_HOST_USER = os.environ.get("EMAIL_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or "webmaster@localhost"
+EMAIL_TIMEOUT = 10
 
-if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "typingtest.brevo.BrevoBackend"
+elif EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = "smtp.gmail.com"
     EMAIL_PORT = 587
     EMAIL_USE_TLS = True
-    EMAIL_TIMEOUT = 10
-    DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
