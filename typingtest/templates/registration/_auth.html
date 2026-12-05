@@ -1,0 +1,225 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% if view == "up" %}Sign up{% else %}Login{% endif %} - TypeZee</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<script>try{if(TF.load().theme==="auto")document.documentElement.setAttribute("data-home","dark")}catch(e){}</script>
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF;--ok:#2fb98a}
+:root[data-home="dark"]{color-scheme:dark;--bg:#0f1a17;--surface:#1b2230;--ink:#f4f1fb;--muted:#8d92a3;--line:#2b3042;--bad:#ff6b81}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;display:grid;place-items:center;padding:20px;overflow-x:hidden;
+background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 34%,var(--bg)),transparent 70%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--g2) 26%,var(--bg)),transparent 70%),var(--bg);background-attachment:fixed}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+/* page behind the dialog (blurred) */
+.ghost{position:fixed;inset:0;display:grid;place-items:center;padding:40px;font:400 34px/2 "JetBrains Mono",monospace;color:color-mix(in srgb,var(--ink) 30%,transparent);filter:blur(5px);pointer-events:none}
+.scrim{position:fixed;inset:0;background:rgba(10,14,13,.38)}
+.open-btn{position:relative;background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border:0;border-radius:999px;padding:12px 26px;font-weight:700}
+/* dialog */
+.card{position:relative;width:min(460px,100%);background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-radius:26px;padding:30px 32px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.x{text-decoration:none;position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.x:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+h1{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px;padding-right:36px}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:20px}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);margin-bottom:16px}
+.tabs button{position:relative;z-index:1;background:none;border:0;padding:10px;border-radius:999px;color:var(--muted);font-weight:500;transition:color .2s}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:color-mix(in srgb,var(--surface) 100%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.tabs[data-t="up"] .pill{transform:translateX(100%)}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social .sbtn[data-p="Google"]{grid-column:1/-1;order:1}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:none;font-weight:500}
+.sbtn:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.sbtn svg{width:19px;height:19px;flex:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.f{margin-bottom:10px}
+.inp{position:relative}
+.inp input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid transparent;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:15.5px;transition:border-color .15s,background .15s}
+.inp input::placeholder{color:var(--muted)}
+.inp input:focus{outline:none;border-color:var(--g2);background:color-mix(in srgb,var(--surface) 100%,transparent)}
+.inp input.bad{border-color:var(--bad)}
+.inp input.good{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+.inp .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;border-radius:50%;color:var(--muted);display:grid;place-items:center}
+.inp .eye:hover{color:var(--ink)}.inp .eye svg{width:19px;height:19px}
+.inp.pw input{padding-right:48px}
+.msg{font-size:12.5px;color:var(--bad);margin:5px 4px 0;min-height:0}
+.meter{display:flex;gap:5px;margin:8px 2px 0}
+.meter i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);transition:background .2s}
+.meter i.on1{background:var(--bad)}.meter i.on2{background:#e0a030}.meter i.on3{background:var(--ok)}
+.hint{font-size:12.5px;color:var(--muted);margin:5px 4px 0}
+.msg.ok{color:var(--ok)}
+.inp.mail input,.inp.otp input{padding-right:126px}
+.inp.otp input{letter-spacing:.18em}
+.inp.otp input::placeholder{letter-spacing:0}
+.sendbtn{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;color:var(--on);background:linear-gradient(90deg,var(--g1),var(--g2));white-space:nowrap}
+.sendbtn:hover:not(:disabled){filter:brightness(1.08)}
+.sendbtn:disabled{background:color-mix(in srgb,var(--ink) 22%,var(--surface));cursor:not-allowed}
+.inp input[readonly]{opacity:.85}
+.go{width:100%;margin-top:14px;padding:14px;border-radius:999px;border:0;font-weight:700;font-size:16px;background:color-mix(in srgb,var(--ink) 28%,var(--surface));color:var(--on);cursor:not-allowed;transition:background .2s,transform .15s}
+.go.ready{background:linear-gradient(90deg,var(--g1),var(--g2));cursor:pointer}
+.go.ready:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.link{display:block;margin:16px auto 0;background:none;border:0;color:var(--muted);font-size:14.5px}
+.link:hover{color:var(--ink);text-decoration:underline}
+.errbox{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 18px;box-shadow:0 12px 32px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
+@media (max-width:480px){.card{padding:26px 20px 22px}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.pill,.tabs button,.go{transition:none}}
+</style>
+</head>
+<body>
+<div class="ghost" aria-hidden="true">your bring brother young only training common voice now food its feet knew spell are national will quick</div>
+<div class="scrim"></div>
+
+<section class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="ttl">
+  <a class="x" id="close" href="{% url 'home' %}" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></a>
+  <h1 id="ttl">Welcome back</h1>
+  <p class="sub" id="sub">Sign in to save scores and appear on the leaderboard.</p>
+
+  <div class="tabs" id="tabs" data-t="in" role="tablist">
+    <span class="pill"></span>
+    <button role="tab" aria-selected="true" data-t="in">Sign in</button>
+    <button role="tab" aria-selected="false" data-t="up">Create account</button>
+  </div>
+
+  <div id="social">
+    <div class="social">
+      <button class="sbtn" type="button" data-p="Google"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+      <button class="sbtn" type="button" data-p="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.15c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</button>
+      <button class="sbtn" type="button" data-p="Facebook"><svg viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook</button>
+    </div>
+    <div class="or">or</div>
+  </div>
+
+ {% if form.errors %}<div class="errbox" role="alert">{% for field, errors in form.errors.items %}{% for e in errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}</div>{% endif %}
+
+  <form id="fin" method="post" action="{% url 'login' %}" novalidate>
+    {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="f"><div class="inp"><input id="i_id" name="username" {% if view == "in" %}value="{{ form.username.value|default_if_none:'' }}"{% endif %} placeholder="Username or email" autocomplete="username" aria-label="Username or email"></div></div>
+    <div class="f"><div class="inp pw"><input id="i_pw" name="password" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><button class="eye" type="button" aria-label="Show password"></button></div></div>
+    <button class="go" id="go_in" type="submit">Sign in</button>
+    <button class="link" id="forgot" type="button">Forgot password?</button>
+  </form>
+
+  <form id="fup" method="post" action="{% url 'signup' %}" novalidate hidden>
+    {% csrf_token %}
+    <div class="f"><div class="inp"><input id="u_name" name="username" {% if view == "up" %}value="{{ form.username.value|default_if_none:'' }}"{% endif %} placeholder="Username (3-16 letters, numbers, _)" autocomplete="username" aria-label="Username"></div><div class="msg" id="m_name"></div></div>
+    <div class="f"><div class="inp mail"><input id="u_mail" name="email" {% if view == "up" %}value="{{ form.email.value|default_if_none:'' }}"{% endif %} type="email" placeholder="Email" autocomplete="email" aria-label="Email"><button class="sendbtn" id="send" type="button" disabled>Send OTP</button></div><div class="msg" id="m_mail"></div></div>
+    <div class="f" id="otpbox" hidden><div class="inp otp"><input id="u_otp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" aria-label="OTP"><button class="sendbtn" id="vfy" type="button">Verify</button></div><div class="msg" id="m_otp"></div><div class="hint" id="h_otp"></div></div>
+    <div class="f"><div class="inp pw"><input id="u_pw" name="password1" type="password" placeholder="Password (at least 8 characters)" autocomplete="new-password" aria-label="Password"><button class="eye" type="button" aria-label="Show password"></button></div>
+      <div class="meter" id="meter"><i></i><i></i><i></i></div><div class="hint" id="m_pw">Use 8 or more characters. Mix letters, numbers and symbols for a stronger password.</div></div>
+    <button class="go" id="go_up" type="submit">Create account</button>
+  </form>
+
+  <form id="ffg" method="post" action="{% url 'password_reset' %}" novalidate hidden>
+    {% csrf_token %}
+    <div class="f"><div class="inp"><input id="r_mail" name="email" type="email" placeholder="Email" autocomplete="email" aria-label="Email"></div><div class="msg" id="m_r"></div></div>
+    <button class="go" id="go_r" type="submit">Send reset link</button>
+    <button class="link" id="back" type="button">Back to sign in</button>
+  </form>
+</section>
+<div class="toast" id="toast" hidden></div>
+
+{{ view|json_script:"view-data" }}
+{{ verified|default:""|json_script:"verified-data" }}
+<script>
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0112 5c7 0 11 7 11 7a18 18 0 01-3.2 4M6.6 6.6A18 18 0 001 12s4 7 11 7a10.9 10.9 0 005.4-1.4M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+var VIEW = "in";
+var TEXT = { in: ["Welcome back", "Sign in to save scores and appear on the leaderboard."], up: ["Create your account", "Join the leaderboard and track your progress."], fg: ["Reset password", "Enter your email and we’ll send you a reset link."] };
+
+function view(v){
+  VIEW = v;
+  $("fin").hidden = v !== "in"; $("fup").hidden = v !== "up"; $("ffg").hidden = v !== "fg";
+  $("social").hidden = v === "fg"; $("tabs").hidden = v === "fg";
+  $("ttl").textContent = TEXT[v][0]; $("sub").textContent = TEXT[v][1];
+  if (v !== "fg"){ $("tabs").dataset.t = v; document.querySelectorAll("#tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.t === v); }); }
+  check();
+}
+document.querySelectorAll("#tabs button").forEach(function(b){ b.onclick = function(){ view(b.dataset.t); }; });
+$("forgot").onclick = function(){ view("fg"); $("r_mail").focus(); };
+$("back").onclick = function(){ view("in"); };
+
+/* show / hide password */
+document.querySelectorAll(".eye").forEach(function(b){
+  b.innerHTML = EYE;
+  b.onclick = function(){ var i = b.parentNode.querySelector("input"), s = i.type === "password"; i.type = s ? "text" : "password"; b.innerHTML = s ? EYE_OFF : EYE; b.setAttribute("aria-label", s ? "Hide password" : "Show password"); };
+});
+
+/* validation */
+var RE_NAME = /^[A-Za-z0-9_]{3,16}$/, RE_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function mark(el, ok, empty){ el.classList.toggle("bad", !ok && !empty); el.classList.toggle("good", ok && !empty); }
+function strength(p){ var s = 0; if (p.length >= 8) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p) || /\d/.test(p) && /[a-zA-Z]/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p) && p.length >= 10) s++; return p.length < 8 ? Math.min(s, 1) : Math.max(s, 1); }
+function check(){
+  if (VIEW === "in"){ var ok = $("i_id").value.trim().length > 0 && $("i_pw").value.length > 0; $("go_in").classList.toggle("ready", ok); return ok; }
+  if (VIEW === "fg"){ var m = RE_MAIL.test($("r_mail").value.trim()); mark($("r_mail"), m, !$("r_mail").value); $("m_r").textContent = !m && $("r_mail").value ? "Enter a valid email address." : ""; $("go_r").classList.toggle("ready", m); return m; }
+  var n = RE_NAME.test($("u_name").value), e = RE_MAIL.test($("u_mail").value.trim()), p = $("u_pw").value.length >= 8;
+  mark($("u_name"), n, !$("u_name").value); $("m_name").textContent = $("u_name").value && !n ? "3 to 16 characters: letters, numbers or _ only." : "";
+  mark($("u_mail"), e, !$("u_mail").value); $("m_mail").textContent = VERIFIED ? "\u2713 Email verified" : ($("u_mail").value && !e ? "Enter a valid email address." : ""); $("m_mail").className = VERIFIED ? "msg ok" : "msg";
+  $("send").disabled = VERIFIED || cd > 0 || !e;
+  mark($("u_pw"), p, !$("u_pw").value);
+  var st = $("u_pw").value ? strength($("u_pw").value) : 0;
+  document.querySelectorAll("#meter i").forEach(function(i, k){ i.className = k < st ? "on" + st : ""; });
+  $("m_pw").textContent = !$("u_pw").value ? "Use 8 or more characters. Mix letters, numbers and symbols for a stronger password." : (!p ? "At least 8 characters needed." : ["", "Fair. Add capitals, numbers or symbols.", "Good password.", "Strong password."][st]);
+  var ok2 = n && e && VERIFIED && p; $("go_up").classList.toggle("ready", ok2); return ok2;
+}
+["i_id", "i_pw", "u_name", "u_mail", "u_pw", "r_mail"].forEach(function(id){ $(id).addEventListener("input", check); });
+
+/* email OTP verification (OTP server banata aur email karta hai) */
+var SENT = false, SENT_MAIL = "", VERIFIED = false, cdT = null, cd = 0, busy = false;
+function mail(){ return $("u_mail").value.trim().toLowerCase(); }
+function tick(){ $("send").textContent = VERIFIED ? "Verified \u2713" : (busy ? "Sending..." : cd > 0 ? "Resend in " + cd + "s" : (SENT ? "Resend OTP" : "Send OTP")); check(); }
+function resetOtp(){ SENT = false; SENT_MAIL = ""; VERIFIED = false; cd = 0; clearInterval(cdT); $("otpbox").hidden = true; $("u_otp").value = ""; $("m_otp").textContent = ""; $("u_mail").readOnly = false; tick(); }
+function post(url, data){
+  var body = new URLSearchParams(data);
+  return fetch(url, { method: "POST", headers: { "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value }, body: body })
+    .then(function(r){ return r.json(); }).catch(function(){ return { ok: false, error: "Something went wrong. Try again." }; });
+}
+$("send").onclick = function(){
+  var m = mail(); if (!RE_MAIL.test(m) || busy) return;
+  busy = true; tick();
+  post("{% url 'send_otp' %}", { email: m }).then(function(d){
+    busy = false;
+    if (!d.ok){ tick(); toast(d.error); return; }
+    SENT = true; SENT_MAIL = m; $("otpbox").hidden = false; $("u_otp").value = ""; $("m_otp").textContent = ""; $("u_otp").focus();
+    $("h_otp").textContent = "We sent a 6-digit code to " + m + ". Check your inbox (and spam).";
+    cd = 30; clearInterval(cdT); cdT = setInterval(function(){ cd--; if (cd <= 0) clearInterval(cdT); tick(); }, 1000); tick();
+  });
+};
+$("vfy").onclick = function(){
+  var c = $("u_otp").value.trim();
+  if (!/^\d{6}$/.test(c)){ $("m_otp").textContent = "Enter the 6-digit code."; return; }
+  post("{% url 'verify_otp' %}", { email: mail(), code: c }).then(function(d){
+    if (!d.ok){ $("m_otp").textContent = d.error; return; }
+    VERIFIED = true; cd = 0; clearInterval(cdT); $("otpbox").hidden = true; $("u_mail").readOnly = true; tick();
+  });
+};
+$("u_otp").addEventListener("input", function(){ this.value = this.value.replace(/\D/g, ""); $("m_otp").textContent = ""; });
+$("u_otp").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); $("vfy").click(); } });
+$("u_mail").addEventListener("input", function(){ if ((SENT || VERIFIED) && mail() !== SENT_MAIL) resetOtp(); });
+
+/* actions */
+var tt;
+function toast(t){ var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(function(){ e.hidden = true; }, 3800); }
+["fin", "fup", "ffg"].forEach(function(id){ $(id).addEventListener("submit", function(e){ if (!check()) e.preventDefault(); }); });
+document.querySelectorAll(".sbtn").forEach(function(b){ b.onclick = function(){ toast(b.dataset.p + " sign in is coming soon."); }; });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") location.href = $("close").href; });
+try { TF.apply(TF.load()); } catch (e) {}
+var known = JSON.parse($("verified-data").textContent);
+if (known && mail() === known){ VERIFIED = true; SENT_MAIL = known; $("u_mail").readOnly = true; }
+view(JSON.parse($("view-data").textContent) || "in");
+tick();
+})();
+</script>
+</body>
+</html>

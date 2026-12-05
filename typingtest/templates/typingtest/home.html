@@ -6,8 +6,11 @@
 <title>TypeZee</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Outfit:wght@500;700;800&family=Noto+Sans+Devanagari&family=Noto+Naskh+Arabic&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<link rel="stylesheet" href="{% static 'typingtest/tailwind.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script>try{if(TF.load().theme==="auto")document.documentElement.setAttribute("data-home","dark")}catch(e){}</script>
 <style>
 :root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
@@ -343,10 +346,12 @@ function finish(timeUp){
   if (!loggedIn){ msg.textContent = "Log in to save your score."; return; }
   msg.textContent = "Saving…";
   fetch(SAVE_URL, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    body: JSON.stringify({ wpm: s.wpm, accuracy: s.acc, duration: DUR, language: LANG, keys: LANG === "English" ? R.KS : {} }) })
+    body: JSON.stringify({ wpm: s.wpm, accuracy: s.acc, duration: DUR, language: LANG,
+      raw: RES.raw, consistency: RES.cons, chars: RES.chars,
+      keys: LANG === "English" ? R.KS : {} }) })
     .then(function(r){ msg.textContent = r.ok ? "Score saved ✓" : "Score could not be saved."; })
     .catch(function(){ msg.textContent = "Score could not be saved."; });
-}
+}    
 
 /* ---------- result page ---------- */
 function clock(sec){ sec = Math.round(sec); return [sec / 3600, sec / 60 % 60, sec % 60].map(function(n){ return ("0" + Math.floor(n)).slice(-2); }).join(":"); }

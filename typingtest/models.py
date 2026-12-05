@@ -20,6 +20,10 @@ class Result(models.Model):
     duration = models.PositiveIntegerField()
     language = models.CharField(max_length=20, default="English")   # <-- nayi line
     created = models.DateTimeField(auto_now_add=True)
+    raw = models.PositiveIntegerField(null=True, blank=True)
+    consistency = models.PositiveIntegerField(null=True, blank=True)
+    chars = models.CharField(max_length=30, blank=True, default="")
+
 
 class KeyStat(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -54,3 +58,8 @@ class RoomPlayer(models.Model):
 
     class Meta:
         unique_together = ("room", "user")
+
+class Region(models.Model):
+    user = models.OneToOneField("auth.User", on_delete=models.CASCADE, related_name="region")
+    country = models.CharField(max_length=40)
+    state = models.CharField(max_length=40)

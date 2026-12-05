@@ -1,231 +1,191 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Record – TypeZee</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<title>Profile - TypeZee</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>
+<script>try{if(TF.load().theme==="auto")document.documentElement.setAttribute("data-home","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
 :root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.4;pointer-events:none;z-index:0}
-.b1{background:var(--g1);top:-18vmax;left:-12vmax}
-.b2{background:var(--g2);bottom:-20vmax;right:-14vmax}
-.wrap{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:12px 16px 16px}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
-.glass{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px}
-.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 8px 18px;border-radius:999px;flex-wrap:wrap;margin-bottom:12px}
-.logo{font-weight:700;font-size:19px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
-.logo span{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
-.nav a,.nav .lo{color:var(--muted);text-decoration:none;font-weight:500;padding:6px 11px;border-radius:999px;font-size:14px;background:none;border:0}
-.nav a:hover,.nav .lo:hover{color:var(--ink)}
-.nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
-.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
-.card{padding:14px 18px}
-.span2{grid-column:span 2}
-h2{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.stats{display:flex;gap:10px 34px;align-items:center;flex-wrap:wrap;padding:12px 22px}
-.stats .who{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-right:auto}
-.stats b{display:block;font-size:30px;line-height:1;font-weight:700}
-.stats small{color:var(--muted);font-size:12px}
-.stats .g b{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.chartbox{position:relative;height:160px;margin-bottom:10px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:70px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.bars i{flex:1;background:linear-gradient(180deg,var(--g2),var(--g1));border-radius:3px 3px 0 0;min-height:3px}
-.empty{color:var(--muted);font-size:14px;margin:6px 0 10px}
-.empty a{color:var(--g2)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--muted);font-weight:500;text-align:left;font-size:12px}
-td,th{padding:6px 4px;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:0}
-.sh{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.sh .n{font-size:40px;font-weight:700;line-height:1}
-.sh small{color:var(--muted);display:block;font-size:12px}
-.st{margin-left:auto;font-size:13px;background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:12px;padding:6px 12px;max-width:210px}
-.st.risk{color:#E07B00;font-weight:700}
-.week{display:flex;gap:6px;margin:10px 0}
-.day{flex:1;text-align:center;font-size:11px;color:var(--muted)}
-.day i{display:grid;place-items:center;height:30px;width:30px;border-radius:50%;border:2px solid var(--line);margin:0 auto 2px;font-style:normal;font-size:13px}
-.day.on i{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on);border-color:transparent}
-.day.today i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--g2)}
-.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto}
-.c{width:clamp(11px,2vw,17px);aspect-ratio:1;border-radius:4px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line)}
-.c.l1{background:color-mix(in srgb,var(--g1) 40%,var(--bg))}
-.c.l2{background:color-mix(in srgb,var(--g1) 70%,var(--bg))}
-.c.l3{background:var(--g1)}
-.c.fut{opacity:.35;border-style:dashed}
-.kb{display:flex;flex-direction:column;align-items:center;gap:5px}
-.kr{display:flex;gap:5px}
-.k{width:clamp(26px,5vw,40px);height:clamp(30px,5vw,40px);border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--bad) calc(var(--h,0)*1%),var(--surface));color:var(--ink);font:700 14px ui-monospace,monospace;text-transform:uppercase;padding:0}
-.k.low{color:var(--muted);font-weight:400}
-.k[aria-pressed="true"]{outline:3px solid var(--g2);outline-offset:1px}
-.info{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:20px}
-.info b{color:var(--ink)}
-.w{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
-.w b{width:22px;font-family:ui-monospace,monospace}
-.w .bar{flex:1;height:7px;border-radius:99px;background:var(--line);overflow:hidden}
-.w .bar i{display:block;height:100%;background:var(--bad)}
-.w span{width:38px;text-align:right;color:var(--muted)}
-.btn{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border:0;border-radius:999px;padding:9px 20px;font-weight:700;font-size:14px;margin-top:10px}
-@media (max-width:900px){ .grid{grid-template-columns:1fr} .span2{grid-column:auto} }
+:root[data-home="dark"]{color-scheme:dark;--bg:#0f1a17;--surface:#1b2230;--ink:#f4f1fb;--muted:#7c7f8c;--line:#2b3042;--bad:#ff5d6c}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{--acc:var(--g1);--acc2:var(--g2);--sub:color-mix(in srgb,var(--ink) 65%,var(--bg));--card:color-mix(in srgb,var(--surface) 75%,transparent);--soft:color-mix(in srgb,var(--ink) 12%,var(--surface));min-height:100vh;color:var(--ink);font-family:'Outfit',system-ui,sans-serif;
+background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 38%,var(--bg)),transparent 70%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--g2) 28%,var(--bg)),transparent 70%),var(--bg);background-attachment:fixed}
+.pf{max-width:1200px;margin:0 auto;padding:20px 16px 32px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.pf h2{font-size:14px;color:var(--sub);margin-bottom:14px;text-transform:uppercase}
+.sm{font-size:13px;color:var(--sub)}
+.flex{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.who{flex:1 1 260px}.nums{flex:2 1 420px}
+.av{width:72px;height:72px;border-radius:50%;background:var(--acc2);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;text-transform:uppercase}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--acc2)}
+.big{display:block;font-size:34px;font-weight:800}
+.pink{color:var(--acc2)}.violet{color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
+.btns .btn{flex:1 1 130px}
+.btn.on{background:var(--acc2);color:var(--on);font-weight:700}
+.week{display:flex;justify-content:space-between;text-align:center;margin:14px 0}
+.dot{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);margin-bottom:4px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.done{background:var(--acc2);border-color:var(--acc2);color:var(--on)}
+.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+.heat i{border-radius:4px;background:var(--soft)}.heat i.done{background:var(--acc2)}
+.kr{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
+.key{flex:1;min-width:0;max-width:34px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;text-transform:uppercase;background:color-mix(in srgb,var(--bad) var(--h),var(--soft))}
+.wk{display:flex;align-items:center;gap:12px;margin:10px 0;text-transform:uppercase}.wk b{width:16px}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:680px;border-collapse:collapse;text-align:left;font:14px 'Roboto Mono',monospace}
+th{color:var(--sub);font-weight:400}th,td{padding:12px 8px;border-bottom:1px solid var(--line)}
+.graph{position:relative;height:240px}
+.up{position:fixed;right:20px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--acc2);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:24px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+footer{display:flex;justify-content:space-between;gap:12px;padding:10px 28px 12px;font:400 13px 'Roboto Mono',monospace;color:color-mix(in srgb,var(--ink) 58%,var(--bg))}
+footer div{display:flex;gap:20px;flex-wrap:wrap}
+footer a,footer button{color:inherit;text-decoration:none;background:none;border:0;font:inherit;padding:0;cursor:pointer}
+footer a:hover,footer button:hover{color:var(--ink)}
+.up{bottom:56px}
+@media (max-width:760px){footer{flex-direction:column;gap:4px;font-size:11px;padding:10px 14px}footer div{gap:10px}}
 </style>
 </head>
-<body>
-<div class="blob b1"></div><div class="blob b2"></div>
-{% include "typingtest/_nav.html" with active="record" %}
-<div class="wrap">
-
-  <div class="grid">
-    <div class="card glass stats span2">
-      <div class="who">{{ user.username }}</div>
-      <div><b>{{ summary.total }}</b><small>tests</small></div>
-      <div><b>{{ summary.best }}</b><small>best WPM</small></div>
-      <div><b>{{ summary.avg }}</b><small>average WPM</small></div>
-      <div><b>{{ summary.acc }}%</b><small>avg accuracy</small></div>
-      <div class="g"><b>🔥 {{ streak.current }}</b><small>day streak</small></div>
-      <div class="g"><b>{{ streak.best }}</b><small>longest streak</small></div>
-    </div>
-
-    <div class="card glass">
-      {% if bars %}
-      <h2>Last {{ bars|length }} tests</h2>
-      <div class="chartbox"><canvas id="wpmChart" role="img" aria-label="WPM of your last tests"></canvas></div>
-      <h2 style="margin-top:6px">Recent results</h2>
-      <table>
-        <thead><tr><th>Date</th><th>WPM</th><th>Accuracy</th><th>Time</th></tr></thead>
-        <tbody>
-          {% for r in history %}
-          <tr><td>{{ r.created|date:"d M, H:i" }}</td><td>{{ r.wpm }}</td><td>{{ r.accuracy }}%</td><td>{{ r.duration }}s</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      {% else %}
-      <h2>Recent results</h2>
-      <p class="empty">No tests yet. <a href="{% url 'home' %}">Take your first test</a>.</p>
-      {% endif %}
-    </div>
-
-    <div class="card glass">
-      <h2>Daily streak</h2>
-      <div class="sh">
-        <div class="n">{{ streak.current }}</div>
-        <div><small>days in a row</small></div>
-        <div class="st{% if streak.current and not streak.done_today %} risk{% endif %}">
-          {% if streak.done_today %}You've finished today's test. See you tomorrow!
-          {% elif streak.current %}Today's test is still pending. Take one to keep your streak.
-          {% else %}Take a test today to start a new streak.{% endif %}
-        </div>
-      </div>
-      <div class="week">
-        {% for d in streak.week %}<div class="day{% if d.on %} on{% endif %}{% if d.today %} today{% endif %}"><i>{% if d.on %}✓{% endif %}</i>{{ d.name }}</div>{% endfor %}
-      </div>
-      <h2 style="margin-top:12px">Last 12 weeks</h2>
-      <div class="cal">
-        {% for c in streak.cal %}<div class="c{% if c.n >= 3 %} l3{% elif c.n == 2 %} l2{% elif c.n == 1 %} l1{% endif %}{% if c.future %} fut{% endif %}" title="{{ c.date }}: {{ c.n }} test{{ c.n|pluralize }}"></div>{% endfor %}
-      </div>
-    </div>
-
-    <div class="card glass">
-      <h2>Weak keys</h2>
-      <div class="kb" id="kb"></div>
-      <div class="info" id="info">Click a key for details. Redder keys are missed more often.</div>
-    </div>
-
-    <div class="card glass">
-      <h2>Your 5 weakest keys</h2>
-      <div id="wk5"></div>
-      <p class="empty" id="wmsg">Only keys typed at least 10 times are counted.</p>
-      <button class="btn" id="practice" style="display:none">Practice weak keys</button>
-    </div>
+<body id="top">
+{% include "typingtest/_nav.html" with active="profile" %}
+<div class="pf">
+ <section class="card flex">
+  <div class="who">
+   <div class="flex" style="gap:16px;margin-bottom:14px">
+    <div class="av">{{ user.username|first }}</div>
+    <div><h1>{{ user.username }}</h1><div class="sm">Joined {{ user.date_joined|date:"d M Y" }}</div></div>
+   </div>
+   <div class="flex sm" style="gap:10px;flex-wrap:nowrap">Level {{ level }}<div class="bar"><i style="width:{{ xp }}%"></i></div>{{ xp }}/100</div>
   </div>
+  <div class="flex nums">
+   <div><b class="big">{{ total }}</b><span class="sm">tests completed</span></div>
+   <div><b class="big">{{ time_all }}</b><span class="sm">time typing</span></div>
+   <div><b class="big">{{ best }}</b><span class="sm">best WPM</span></div>
+   <div><b class="big">{{ avg }}</b><span class="sm">average WPM</span></div>
+   <div><b class="big">{{ acc }}%</b><span class="sm">avg accuracy</span></div>
+   <div><b class="big pink"><i class="fa-solid fa-fire"></i> {{ streak.current }}</b><span class="sm">day streak</span></div>
+   <div><b class="big violet">{{ streak.longest }}</b><span class="sm">longest streak</span></div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Best by time</h2>
+  <div class="four">
+   {% for b in bests %}<div><div class="sm">{{ b.sec }} sec</div><b class="big pink">{% if b.r %}{{ b.r.wpm }}{% else %}–{% endif %}</b><div class="sm">{% if b.r %}{{ b.r.accuracy }}%{% else %}–{% endif %}</div></div>{% endfor %}
+  </div>
+ </section>
+
+ <section id="filters">
+  <h2><i class="fa-solid fa-filter"></i> Filters</h2>
+  <div class="btns">
+   {% for k, label, d in ranges %}<a class="btn{% if k == range %} on{% endif %}" href="?range={{ k }}#filters">{{ label }}</a>{% endfor %}
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Last 20 tests</h2>
+  <div class="graph"><canvas id="chart"></canvas></div>
+ </section>
+
+ <section class="card">
+  <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:30px">
+   <b style="font-size:clamp(48px,7vw,76px);font-weight:800;line-height:1;color:var(--acc2)">{{ words_typed }}</b>
+   <span style="font-size:clamp(20px,2.6vw,28px)">typing words</span>
+  </div>
+  <div class="grid">
+   <div><span class="sm">tests completed</span><b class="big">{{ count }}</b></div>
+   <div><span class="sm">time typing</span><b class="big">{{ time }}</b></div>
+   {% for name, value in stats %}<div><span class="sm">{{ name }}</span><b class="big">{{ value }}</b></div>{% endfor %}
+  </div>
+  <p style="text-align:right;margin-top:20px"><a class="btn" href="?range={{ range }}&export=csv"><i class="fa-solid fa-file-csv"></i> Export CSV</a></p>
+ </section>
+
+ <div class="two">
+  <section class="card">
+   <h2>Daily streak</h2>
+   <b class="big">{{ streak.current }} <span class="sm">days in a row</span></b>
+   <div class="week">{% for d in streak.week %}<div class="sm"><div class="dot{% if d.done %} done{% endif %}">{% if d.done %}✓{% endif %}</div>{{ d.name }}</div>{% endfor %}</div>
+   <h2>Last 12 weeks</h2>
+   <div class="heat">{% for c in streak.cells %}<i class="{% if c.done %}done{% endif %}" title="{{ c.date|date:'d M' }}"></i>{% endfor %}</div>
+  </section>
+  <section class="card">
+   <h2>Weak keys</h2>
+   {% for row in keyboard %}<div class="kr">{% for x in row %}<div class="key" style="--h:{{ x.heat }}%" title="{{ x.pct }}% galat">{{ x.k }}</div>{% endfor %}</div>{% endfor %}
+   {% for x in weak %}<div class="wk"><b>{{ x.k }}</b><div class="bar"><i style="width:{{ x.heat }}%"></i></div><span class="sm">{{ x.pct }}%</span></div>{% empty %}<p class="sm">Abhi koi weak key nahi.</p>{% endfor %}
+   {% if weak %}<button class="btn on" id="drill">Practice weak keys</button>{% endif %}
+  </section>
+ </div>
+
+ <section class="card" id="results">
+  <h2>Recent results</h2>
+  <div class="scroll">
+   <table>
+    <tr><th>date</th><th>wpm</th><th>raw</th><th>accuracy</th><th>consistency</th><th>chars</th><th>mode</th></tr>
+    {% for r in history %}<tr><td>{{ r.created|date:"d M, H:i" }}</td><td>{{ r.wpm }}</td><td>{{ r.raw|default_if_none:"–" }}</td><td>{{ r.accuracy }}%</td><td>{% if r.consistency is None %}–{% else %}{{ r.consistency }}%{% endif %}</td><td>{{ r.chars|default:"–" }}</td><td>time {{ r.duration }}</td></tr>
+    {% empty %}<tr><td colspan="7">Is range mein koi test nahi.</td></tr>{% endfor %}
+   </table>
+  </div>
+  {% if more %}<p style="margin-top:14px"><a class="btn" style="width:100%" href="?range={{ range }}&n={{ next_n }}#results">load more</a></p>{% endif %}
+ </section>
+
+
 </div>
+<footer>
+ <div>
+  <a href="#"><i class="fa-solid fa-envelope"></i> contact</a><a href="#"><i class="fa-solid fa-headset"></i> support</a><a href="#"><i class="fa-brands fa-github"></i> github</a><a href="#"><i class="fa-brands fa-discord"></i> discord</a><a href="#"><i class="fa-brands fa-x-twitter"></i> twitter</a><a href="#">terms</a><a href="#">security</a><a href="#">privacy</a>
+ </div>
+ <div><button type="button" id="vibe"><i class="fa-solid fa-palette"></i> vibe</button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
+</footer>
+<a class="up" href="#top" aria-label="Upar jayein"><i class="fa-solid fa-angles-up"></i></a>
 
-{{ key_stats|json_script:"key-data" }}
+{{ chart|json_script:"chart-data" }}
+{{ weak|json_script:"weak-data" }}
 <script>
-(function(){
-var $ = function(i){ return document.getElementById(i); };
-
-var D = JSON.parse($("key-data").textContent);
-function st(c){ return D[c] || [0, 0, ""]; }
-function rate(c){ var d = st(c); return d[0] ? d[1] / d[0] : 0; }
-function el(t, x){ var e = document.createElement(t); e.textContent = x; return e; }
-var kb = $("kb"), info = $("info"), maxRate = 0;
-"abcdefghijklmnopqrstuvwxyz".split("").forEach(function(c){ if (st(c)[0] >= 10) maxRate = Math.max(maxRate, rate(c)); });
-maxRate = maxRate || 1;
-
-function pick(c, btn){
-  document.querySelectorAll(".k").forEach(function(b){ b.setAttribute("aria-pressed", b === btn); });
-  var d = st(c); info.textContent = "";
-  if (!d[0]){ info.textContent = "No data for this key yet."; return; }
-  info.append(el("b", c.toUpperCase()), ": typed " + d[0] + " times, " + d[1] + " errors (" + Math.round((1 - rate(c)) * 100) + "% correct).");
-  if (d[2]) info.append(" Often mistyped as ", el("b", d[2].toUpperCase()), ".");
-}
-["qwertyuiop", "asdfghjkl", "zxcvbnm"].forEach(function(r){
-  var row = document.createElement("div"); row.className = "kr";
-  r.split("").forEach(function(c){
-    var b = document.createElement("button"); b.className = "k"; b.textContent = c; b.setAttribute("aria-label", "Key " + c);
-    if (st(c)[0] < 10) b.classList.add("low"); else b.style.setProperty("--h", Math.round(rate(c) / maxRate * 85));
-    b.onclick = function(){ pick(c, b); };
-    row.appendChild(b);
-  });
-  kb.appendChild(row);
-});
-
-var weak = Object.keys(D).filter(function(c){ return /^[a-z]$/.test(c) && D[c][0] >= 10 && D[c][1] > 0; })
-  .sort(function(a, b){ return rate(b) - rate(a); }).slice(0, 5);
-if (weak.length){
-  $("wmsg").style.display = "none"; $("practice").style.display = "inline-block";
-  weak.forEach(function(c){
-    var w = document.createElement("div"), pc = Math.round(rate(c) * 100);
-    var br = document.createElement("div"), i = document.createElement("i");
-    w.className = "w"; br.className = "bar"; i.style.width = Math.min(100, pc * 2.4) + "%"; br.appendChild(i);
-    w.append(el("b", c.toUpperCase()), br, el("span", pc + "%"));
-    $("wk5").appendChild(w);
-  });
-} else {
-  $("wmsg").textContent = "Not enough data yet. Take a few more English tests and your weakest keys will appear here.";
-}
-
-var WORDS = "people part group big just work being know good great hand open back place both begin problem number point bright magic blob dog dig beg bag job joy jump jug kept keep pop pot top toy type happy happen paper pepper copy hope upper pump prove price pretty graph green grab bring bridge water very value move live give have never over even every voice above brave cover vivid time like make take come some them then this that with from what when where which would could should light night right sound found round small still those under again after often first world".split(" ");
-$("practice").onclick = function(){
-  var ws = WORDS.filter(function(w){ return weak.some(function(k){ return w.indexOf(k) > -1; }); }), o = [];
-  if (!ws.length) ws = WORDS;
-  for (var i = 0; i < 40; i++) o.push(ws[Math.floor(Math.random() * ws.length)]);
-  try { localStorage.setItem("tf-drill", o.join(" ")); } catch (e) {}
-  window.location.href = "{% url 'home' %}";
-};
-})();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script>
-/* WPM line chart (Chart.js) */
-(function(){
-  var cv = document.getElementById("wpmChart"); if (!cv || !window.Chart) return;
-  var labels = [{% for b in bars %}"{{ b.date|date:'d M' }}"{% if not forloop.last %},{% endif %}{% endfor %}];
-  var wpm = [{% for b in bars %}{{ b.wpm }}{% if not forloop.last %},{% endif %}{% endfor %}];
-  var cs = getComputedStyle(document.documentElement);
-  function v(n, d){ return (cs.getPropertyValue(n) || "").trim() || d; }
-  var g1 = v("--g1", "#7C3AED"), g2 = v("--g2", "#EC4899"), muted = v("--muted", "#6A7C74"), line = v("--line", "#D5E0DA");
-  var fill = /^#[0-9a-f]{6}$/i.test(g1) ? g1 + "33" : "rgba(124,58,237,.2)";
-  new Chart(cv, {
+var D = JSON.parse(document.getElementById("chart-data").textContent);
+function color(v){ var e = document.createElement("i"); e.style.color = v; document.body.appendChild(e); var c = getComputedStyle(e).color; e.remove(); return c; }
+var CH = null;
+function draw(){
+  if (!window.Chart) return;
+  if (CH) CH.destroy();
+  var line = color("var(--acc2)"), dot = color("var(--acc)"), text = color("var(--sub)"), grid = color("color-mix(in srgb,var(--ink) 12%,transparent)");
+  CH = new Chart(document.getElementById("chart"), {
     type: "line",
-    data: { labels: labels, datasets: [{ data: wpm, borderColor: g1, backgroundColor: fill, pointBackgroundColor: g2, pointBorderColor: g2, pointRadius: 3, borderWidth: 2.5, tension: .35, fill: true }] },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: function(c){ return c.parsed.y + " WPM"; } } } },
-      scales: {
-        x: { grid: { display: false }, ticks: { color: muted, maxTicksLimit: 6 } },
-        y: { beginAtZero: true, grid: { color: line }, ticks: { color: muted, precision: 0 } }
-      }
-    }
+    data: { labels: D.labels, datasets: [{ data: D.wpm, borderColor: line, backgroundColor: color("color-mix(in srgb,var(--acc2) 20%,transparent)"), pointBackgroundColor: dot, fill: true, tension: .35 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { ticks: { color: text }, grid: { color: grid } }, y: { beginAtZero: true, ticks: { color: text }, grid: { color: grid } } } }
   });
+}
+try { TF.apply(TF.load()); } catch (e) {}
+draw();
+(function(){
+  var b = document.getElementById("vibe");
+  try {
+    var P = TF.load(); b.lastChild.textContent = " " + (P.accent ? "custom" : P.vibe) + " vibe";
+    b.onclick = function(){ var k = Object.keys(TF.vibes); P = TF.load(); P.vibe = k[(k.indexOf(P.vibe) + 1) % k.length]; P.accent = null; TF.save(P); TF.apply(P); b.lastChild.textContent = " " + P.vibe + " vibe"; if (typeof draw === "function") draw(); };
+  } catch (e) {}
 })();
+window.addEventListener("tf-settings", function(){ try { var p = TF.load(); document.documentElement.toggleAttribute("data-home", false); if (p.theme === "auto") document.documentElement.setAttribute("data-home", "dark"); TF.apply(p); } catch (e) {} draw(); });
+var btn = document.getElementById("drill");
+if (btn) btn.onclick = function () {
+  var keys = JSON.parse(document.getElementById("weak-data").textContent).map(function (x) { return x.k; });
+  var words = "the quick great think work week know back like check place book make some well good right change large school sing give page which could black green world".split(" ")
+    .filter(function (w) { return keys.some(function (k) { return w.indexOf(k) > -1; }); });
+  if (!words.length) words = keys;
+  var out = [];
+  for (var i = 0; i < 60; i++) out.push(words[Math.floor(Math.random() * words.length)]);
+  try { localStorage.setItem("tf-drill", out.join(" ")); } catch (e) {}
+  location.href = "{% url 'home' %}";
+};
 </script>
 </body>
 </html>
