@@ -31,12 +31,12 @@ def leaderboard(request):
             qs = qs.filter(created__gte=now.replace(hour=0, minute=0, second=0, microsecond=0))
 
     users = {}
-    fields = ("user_id", "user__username", "wpm", "accuracy", "raw", "duration")
+    fields = ("user_id", "user__username", "user__first_name", "wpm", "accuracy", "raw", "duration")
     for r in qs.order_by("-wpm", "-accuracy").values(*fields).iterator():
         u = users.get(r["user_id"])
         if u is None:   # pehla result = is user ka best
             u = users[r["user_id"]] = {
-                "id": r["user_id"], "name": r["user__username"],
+                "id": r["user_id"], "name": r["user__first_name"] or r["user__username"],
                 "wpm": r["wpm"], "acc": r["accuracy"], "raw": r["raw"], "xp": 0, "sec": 0, "acc_sum": 0, "n": 0}
         u["xp"] += 10           # har test = 10 XP
         u["sec"] += r["duration"]

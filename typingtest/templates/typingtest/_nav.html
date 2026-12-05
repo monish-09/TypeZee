@@ -52,7 +52,7 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
       {% if user.is_authenticated %}
         <a href="{% url 'profile' %}"{% if active == 'record' %} class="on"{% endif %}>Record</a>
         <a href="{% url 'profile' %}"><i class="fa-solid fa-fire" style="color:#ff7a18"></i> {{ nav_streak }}</a>
-        <a href="{% url 'profile' %}" class="me">{{ user.username }}</a>
+        <a href="{% url 'profile' %}" class="me">{{ user.first_name|default:user.username }}</a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="lo">Logout</button></form>
       {% else %}
         <a href="{% url 'login' %}">Login</a>
