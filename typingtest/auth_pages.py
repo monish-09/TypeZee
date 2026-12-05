@@ -9,6 +9,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import RegexValidator, validate_email
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
@@ -16,19 +17,35 @@ from django.utils.crypto import salted_hmac, constant_time_compare
 from django.views.decorators.http import require_POST
 from django import forms
 
-OTP_LIFE = 600      # 10 minute
-RESEND_GAP = 30     # second
+OTP_LIFE = 600      # 10 minutes
+RESEND_GAP = 30     # seconds
 
 
 class LoginForm(AuthenticationForm):
-    """Username ya email, dono se login."""
-    def clean_username(self):
-        value = self.cleaned_data["username"].strip()
-        if "@" in value:
-            found = list(User.objects.filter(email__iexact=value)[:2])
-            if len(found) == 1:
-                return found[0].username
-        return value
+    """Sign in with email or name."""
+    def clean(self):
+        value = self.cleaned_data.get("username", "").strip()
+        password = self.cleaned_data.get("password")
+        if value and password:
+            if "@" in value:
+                found = User.objects.filter(email__iexact=value)
+            else:
+                found = User.objects.filter(Q(username__iexact=value) | Q(first_name__iexact=value))
+            matches = [user for user in found[:20] if user.check_password(password)]
+            if len(matches) > 1:
+                raise ValidationError("Several accounts use this name. Please sign in with your email.")
+            if matches:
+                self.cleaned_data["username"] = matches[0].username
+        return super().clean()
+
+
+def unique_username(name):
+    """Django needs a unique username, so add a number if the name is taken."""
+    username, number = name, 1
+    while User.objects.filter(username__iexact=username).exists():
+        username = f"{name}_{number}"
+        number += 1
+    return username
 
 
 class Login(LoginView):
@@ -43,26 +60,20 @@ class SignupForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ("username", "email")
+        fields = ("email",)      # username is not checked for uniqueness
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        del self.fields["password2"]      # prototype mein ek hi password box hai
-
-    def clean_username(self):
-        name = self.cleaned_data["username"]
-        if User.objects.filter(username__iexact=name).exists():
-            raise ValidationError("This username is already taken.")
-        return name
+        del self.fields["password2"]      # the form has only one password box
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
         if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError("An account with this email already exists.")
+            raise ValidationError("This email already exists. Please use a different email.")
         return email
 
     def _post_clean(self):
-        # UserCreationForm password2 dhoondhta hai, isliye password1 yahan check hota hai
+        # UserCreationForm expects password2, so password1 is validated here
         forms.ModelForm._post_clean(self)
         password = self.cleaned_data.get("password1")
         if password:
@@ -73,7 +84,9 @@ class SignupForm(UserCreationForm):
                 self.add_error("password1", error)
 
     def save(self, commit=True):
-        user = User(username=self.cleaned_data["username"], email=self.cleaned_data["email"])
+        name = self.cleaned_data["username"]
+        user = User(username=unique_username(name), first_name=name,
+                    email=self.cleaned_data["email"])
         user.set_password(self.cleaned_data["password1"])
         if commit:
             user.save()
@@ -110,8 +123,8 @@ def send_otp(request):
     except ValidationError:
         return fail("Enter a valid email address.")
     if User.objects.filter(email__iexact=email).exists():
-        return fail("An account with this email already exists.")
-    # Render proxy ke peeche REMOTE_ADDR user ka IP nahi hota
+        return fail("This email already exists. Please use a different email.")
+    # behind Render's proxy, REMOTE_ADDR is not the user's IP
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
     ip = forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
     sent = cache.get_or_set(f"otp-ip:{ip}", 0, 3600)
