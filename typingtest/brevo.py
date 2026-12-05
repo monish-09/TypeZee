@@ -17,6 +17,9 @@ class BrevoBackend(BaseEmailBackend):
                 "subject": m.subject,
                 "textContent": m.body,
             }
+            for content, mimetype in getattr(m, "alternatives", []):
+                if mimetype == "text/html":
+                    data["htmlContent"] = content
             request = urllib.request.Request(
                 "https://api.brevo.com/v3/smtp/email",
                 data=json.dumps(data).encode(),
