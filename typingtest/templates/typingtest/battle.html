@@ -92,7 +92,7 @@ function online(users){
   if (!list.length){ var p = document.createElement("p"); p.className = "soon"; p.style.marginTop = "0"; p.textContent = "Nobody else is in the lobby right now. Ask a friend to open the Battle page."; box.appendChild(p); return; }
   list.forEach(function(u){
     var d = document.createElement("div"), a = document.createElement("div"), w = document.createElement("div"), n = document.createElement("div"), m = document.createElement("div"), r = document.createElement("div"), b = document.createElement("button");
-    d.className = "pl glass"; a.className = "av"; a.textContent = u.u[0].toUpperCase(); n.className = "n"; n.textContent = u.u;
+    d.className = "pl glass"; a.className = "av"; a.textContent = (u.name || u.u)[0].toUpperCase(); n.className = "n"; n.textContent = u.name || u.u;
     m.className = "m"; m.innerHTML = '<span class="dot"></span>'; m.append("Online" + (u.best ? " · best " + u.best + " WPM" : ""));
     w.append(n, m); r.className = "r"; b.className = "btn sm"; b.textContent = "Challenge"; b.onclick = function(){ send({ action: "challenge", to: u.u }); };
     r.appendChild(b); d.append(a, w, r); box.appendChild(d);

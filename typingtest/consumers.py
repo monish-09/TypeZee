@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from channels.db import database_sync_to_async as dbs
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from django.contrib.auth import get_user_model
 from django.db.models import Max
 from django.utils import timezone
 
@@ -292,7 +293,8 @@ class LobbyConsumer(AsyncJsonWebsocketConsumer):
         names = [v["name"] for v in ONLINE.values()]
         best = dict(Result.objects.filter(user__username__in=names)
                     .values_list("user__username").annotate(b=Max("wpm")))
-        return [{"u": n, "best": best.get(n, 0)} for n in names]
+        labels = {u.username: label(u) for u in get_user_model().objects.filter(username__in=names)}
+        return [{"u": n, "name": labels.get(n, n), "best": best.get(n, 0)} for n in names]
 
     @dbs
     def make_room(self, host_id, guest_id, lang):
