@@ -51,6 +51,8 @@ var $ = function(i){ return document.getElementById(i); };
 var CODE = JSON.parse($("code-d").textContent), ME = JSON.parse($("me-d").textContent), LOBBY = "{% url 'battle' %}";
 var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/battle/" + CODE + "/");
 var S = { players: [], host: "", duration: 30, language: "English" }, R = {}, T = $("text"), inp = $("inp");
+var NAMES = {};
+function nm(u){ return NAMES[u] || u; }
 
 /* sound: uses the same settings you chose on the home page */
 var SND = { style: "Mechanical", on: true, vol: 0.5 };
@@ -93,6 +95,7 @@ function send(o){ if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
 ws.onclose = function(){ if (!R.over) $("wait").textContent = "Connection lost. Refresh the page to rejoin."; };
 ws.onmessage = function(e){
   var m = JSON.parse(e.data);
+  if (m.labels) Object.assign(NAMES, m.labels);
   if (m.t === "room") room(m); else if (m.t === "start") start(m); else if (m.t === "progress") prog(m);
   else if (m.t === "result") result(m); else if (m.t === "closed"){ alert("The host closed this room."); location.href = LOBBY; }
 };
@@ -112,7 +115,7 @@ function room(m){
   S = m; var L = $("pls"); L.innerHTML = "";
   m.players.forEach(function(n){
     var d = document.createElement("div"), a = document.createElement("div"), s = document.createElement("span");
-    d.className = "pl glass"; a.className = "av"; a.textContent = n[0].toUpperCase(); s.className = "n"; s.textContent = n + (n === ME ? " (you)" : "");
+    d.className = "pl glass"; a.className = "av"; a.textContent = nm(n)[0].toUpperCase(); s.className = "n"; s.textContent = nm(n) + (n === ME ? " (you)" : "");
     d.append(a, s);
     if (n === m.host){ var t = document.createElement("span"); t.className = "chip"; t.textContent = "Host"; d.appendChild(t); }
     L.appendChild(d);
@@ -147,7 +150,7 @@ function begin(){
   var L = $("lanes"); L.innerHTML = ""; R.rows = {};
   R.names.forEach(function(n){
     var d = document.createElement("div"); d.className = "lane" + (n === ME ? " me" : "");
-    d.innerHTML = '<span class="nm"></span><div class="track"><i></i></div><span class="w">0</span>'; d.firstChild.textContent = n;
+    d.innerHTML = '<span class="nm"></span><div class="track"><i></i></div><span class="w">0</span>'; d.firstChild.textContent = nm(n);
     L.appendChild(d); R.rows[n] = d;
   });
   R.run = true; R.lastN = 0; beep(880, 0.4); show("race"); inp.focus({ preventScroll: true }); fm(); R.iv = setInterval(tick, 250);
@@ -188,11 +191,11 @@ function result(m){
   R.over = true; R.run = false; clearInterval(R.iv);
   var w = m.players[0].u === ME;
   $("rt").innerHTML = w ? "<em>Victory</em> 🏆" : "Defeat";
-  $("rs").textContent = w ? "You out-typed everyone in the room." : m.players[0].u + " won this round.";
+  $("rs").textContent = w ? "You out-typed everyone in the room." : nm(m.players[0].u) + " won this round.";
   var L = $("rl"), med = ["🥇", "🥈", "🥉"]; L.innerHTML = "";
   m.players.forEach(function(p, i){
     var d = document.createElement("div"); d.className = "rk" + (p.u === ME ? " me" : "");
-    [med[i] || i + 1, p.u, p.wpm + " WPM", p.acc + "%"].forEach(function(x){ var s = document.createElement("span"); s.textContent = x; d.appendChild(s); });
+    [med[i] || i + 1, nm(p.u), p.wpm + " WPM", p.acc + "%"].forEach(function(x){ var s = document.createElement("span"); s.textContent = x; d.appendChild(s); });
     L.appendChild(d);
   });
   show("result");

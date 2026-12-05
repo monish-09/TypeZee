@@ -26,6 +26,11 @@ def ms(dt):
     return int(dt.timestamp() * 1000)
 
 
+def label(user):
+    """Name shown on screen. The username stays the unique id."""
+    return user.first_name or user.username
+
+
 class BattleConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
         self.user = self.scope["user"]
@@ -96,8 +101,9 @@ class BattleConsumer(AsyncJsonWebsocketConsumer):
         room = Room.objects.filter(code=self.code).select_related("host").first()
         if not room:
             return None
-        names = [p.user.username for p in room.players.select_related("user").order_by("joined")]
-        return {"t": "room", "host": room.host.username, "language": room.language,
+        users = [p.user for p in room.players.select_related("user").order_by("joined")]
+        names = [u.username for u in users]
+        return {"t": "room", "labels": {u.username: label(u) for u in users}, "host": room.host.username, "language": room.language,
                 "duration": room.duration, "status": room.status, "players": names,
                 "quick": room.quick, "here": len(CONNECTED.get(self.code, ()))}
 
@@ -131,8 +137,9 @@ class BattleConsumer(AsyncJsonWebsocketConsumer):
         room.start_at = timezone.now() + timedelta(seconds=COUNTDOWN)
         room.status = "running"
         room.save()
-        names = [p.user.username for p in room.players.select_related("user").order_by("joined")]
-        return {"t": "start", "text": room.text, "start_at": ms(room.start_at),
+        users = [p.user for p in room.players.select_related("user").order_by("joined")]
+        names = [u.username for u in users]
+        return {"t": "start", "labels": {u.username: label(u) for u in users}, "text": room.text, "start_at": ms(room.start_at),
                 "server_now": ms(timezone.now()), "duration": room.duration,
                 "language": room.language, "players": names}
 
@@ -196,15 +203,16 @@ class BattleConsumer(AsyncJsonWebsocketConsumer):
         # Only one caller can flip running -> finished, so results are saved once.
         if Room.objects.filter(pk=room.pk, status="running").update(status="finished") != 1:
             return None
-        rows = []
+        rows, labels = [], {}
         for p in room.players.select_related("user"):
             wpm = min(MAX_WPM, round(p.pos / 5 / (room.duration / 60)))
+            labels[p.user.username] = label(p.user)
             rows.append({"u": p.user.username, "wpm": wpm, "acc": p.acc})
             if wpm > 0:
                 Result.objects.create(user=p.user, wpm=wpm, accuracy=p.acc,
                                       duration=room.duration, language=room.language)
         rows.sort(key=lambda r: (-r["wpm"], -r["acc"]))
-        return {"t": "result", "players": rows}
+        return {"t": "result", "players": rows, "labels": labels}
 
 
 
@@ -276,7 +284,7 @@ class LobbyConsumer(AsyncJsonWebsocketConsumer):
             if tid is None or tid == self.uid:
                 return await self.send_json({"t": "error", "msg": "That player is no longer online."})
             code = await self.make_room(self.uid, None, lang)
-            await self.to_user(tid, {"t": "invite", "from": self.user.username, "code": code, "language": lang})
+            await self.to_user(tid, {"t": "invite", "from": label(self.user), "code": code, "language": lang})
             await self.send_json({"t": "go", "code": code})
 
     @dbs

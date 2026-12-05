@@ -62,8 +62,8 @@ footer a:hover,footer button:hover{color:var(--ink)}
  <section class="card flex">
   <div class="who">
    <div class="flex" style="gap:16px;margin-bottom:14px">
-    <div class="av">{{ user.username|first }}</div>
-    <div><h1>{{ user.username }}</h1><div class="sm">Joined {{ user.date_joined|date:"d M Y" }}</div></div>
+    <div class="av">{{ user.first_name|default:user.username|first }}</div>
+    <div><h1>{{ user.first_name|default:user.username }}</h1><div class="sm">Joined {{ user.date_joined|date:"d M Y" }}</div></div>
    </div>
    <div class="flex sm" style="gap:10px;flex-wrap:nowrap">Level {{ level }}<div class="bar"><i style="width:{{ xp }}%"></i></div>{{ xp }}/100</div>
   </div>
@@ -120,8 +120,8 @@ footer a:hover,footer button:hover{color:var(--ink)}
   </section>
   <section class="card">
    <h2>Weak keys</h2>
-   {% for row in keyboard %}<div class="kr">{% for x in row %}<div class="key" style="--h:{{ x.heat }}%" title="{{ x.pct }}% galat">{{ x.k }}</div>{% endfor %}</div>{% endfor %}
-   {% for x in weak %}<div class="wk"><b>{{ x.k }}</b><div class="bar"><i style="width:{{ x.heat }}%"></i></div><span class="sm">{{ x.pct }}%</span></div>{% empty %}<p class="sm">Abhi koi weak key nahi.</p>{% endfor %}
+   {% for row in keyboard %}<div class="kr">{% for x in row %}<div class="key" style="--h:{{ x.heat }}%" title="{{ x.pct }}% errors">{{ x.k }}</div>{% endfor %}</div>{% endfor %}
+   {% for x in weak %}<div class="wk"><b>{{ x.k }}</b><div class="bar"><i style="width:{{ x.heat }}%"></i></div><span class="sm">{{ x.pct }}%</span></div>{% empty %}<p class="sm">No weak keys yet.</p>{% endfor %}
    {% if weak %}<button class="btn on" id="drill">Practice weak keys</button>{% endif %}
   </section>
  </div>
@@ -132,7 +132,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
    <table>
     <tr><th>date</th><th>wpm</th><th>raw</th><th>accuracy</th><th>consistency</th><th>chars</th><th>mode</th></tr>
     {% for r in history %}<tr><td>{{ r.created|date:"d M, H:i" }}</td><td>{{ r.wpm }}</td><td>{{ r.raw|default_if_none:"–" }}</td><td>{{ r.accuracy }}%</td><td>{% if r.consistency is None %}–{% else %}{{ r.consistency }}%{% endif %}</td><td>{{ r.chars|default:"–" }}</td><td>time {{ r.duration }}</td></tr>
-    {% empty %}<tr><td colspan="7">Is range mein koi test nahi.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="7">No tests in this range.</td></tr>{% endfor %}
    </table>
   </div>
   {% if more %}<p style="margin-top:14px"><a class="btn" style="width:100%" href="?range={{ range }}&n={{ next_n }}#results">load more</a></p>{% endif %}
@@ -146,7 +146,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
  </div>
  <div><button type="button" id="vibe"><i class="fa-solid fa-palette"></i> vibe</button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
 </footer>
-<a class="up" href="#top" aria-label="Upar jayein"><i class="fa-solid fa-angles-up"></i></a>
+<a class="up" href="#top" aria-label="Back to top"><i class="fa-solid fa-angles-up"></i></a>
 
 {{ chart|json_script:"chart-data" }}
 {{ weak|json_script:"weak-data" }}
