@@ -128,7 +128,7 @@ h1{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px;paddin
 </section>
 <div class="toast" id="toast" hidden></div>
 {% get_providers as sp %}
-{% for p in sp %}<form id="sf_{{ p.id }}" method="post" action="{% provider_login_url p.id process='login' %}" hidden>{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}</form>{% endfor %}
+{% for p in sp %}<form id="sf_{{ p.app.provider_id|default:p.id }}" method="post" action="{% provider_login_url p process='login' %}" hidden>{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}</form>{% endfor %}
 
 {{ view|json_script:"view-data" }}
 {{ verified|default:""|json_script:"verified-data" }}
@@ -214,7 +214,7 @@ $("u_mail").addEventListener("input", function(){ if ((SENT || VERIFIED) && mail
 var tt;
 function toast(t){ var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(function(){ e.hidden = true; }, 3800); }
 ["fin", "fup", "ffg"].forEach(function(id){ $(id).addEventListener("submit", function(e){ if (!check()) e.preventDefault(); }); });
-var ENABLED = [{% for p in sp %}"{{ p.id }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+var ENABLED = [{% for p in sp %}"{{ p.app.provider_id|default:p.id }}"{% if not forloop.last %},{% endif %}{% endfor %}];
 document.querySelectorAll(".sbtn").forEach(function(b){ b.onclick = function(){
   var id = b.dataset.p.toLowerCase();
   var f = document.getElementById("sf_" + id);
