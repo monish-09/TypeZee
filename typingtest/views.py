@@ -7,6 +7,8 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Result, Lesson, KeyStat, Room, RoomPlayer, MAX_PLAYERS
+from django.utils import timezone
+from .streak import streak_data
 
 LANGS = ("English", "Hindi", "Urdu")
 
@@ -82,6 +84,8 @@ def save_result(request):
         v = d.get(name)
         return v if isinstance(v, int) and 0 <= v <= limit else None
 
+    first_today = not Result.objects.filter(
+        user=request.user, created__date=timezone.localdate()).exists()
     Result.objects.create(user=request.user, wpm=wpm, accuracy=acc,
                           duration=dur, language=lang,
                           raw=number("raw", 1000),
@@ -89,7 +93,11 @@ def save_result(request):
                           chars=str(d.get("chars", ""))[:30])
     if lang == "English":
         record_keys(request.user, d.get("keys"))
-    return JsonResponse({"ok": True})
+    out = {"ok": True}
+    if first_today:
+        out["streak_up"] = True
+        out["streak"] = streak_data(request.user)["current"]
+    return JsonResponse(out)
 
 # ---------------- Battle (multiplayer rooms) ----------------
 

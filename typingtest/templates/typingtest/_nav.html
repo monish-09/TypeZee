@@ -135,4 +135,52 @@ $("tzSize").value = P.size;
 $("tzSize").oninput = function(){ P.size = +this.value; pSave(); };
 $("tzOptBtn").onclick = function(){ var o = $("tzOptP").hidden; $("tzOptP").hidden = !o; this.setAttribute("aria-expanded", o); $("tzChev").textContent = o ? "▴" : "▾"; };
 })();
+</script><style>
+.tz-streak{position:fixed;top:12px;left:50%;z-index:60;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.1);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;box-shadow:0 14px 40px rgba(0,0,0,.25);font-family:"Space Grotesk",system-ui,sans-serif;cursor:pointer}
+.tz-streak.show{transform:translate(-50%,0)}
+.tz-streak h3{margin:0;font:700 18px "Space Grotesk",system-ui,sans-serif;display:flex;align-items:center;gap:8px}
+.tz-streak h3 i{color:#ff7a18}
+.tz-streak p{margin:4px 0 12px;font-size:13px;color:var(--muted)}
+.tz-sbar{position:relative;display:flex;justify-content:space-between;align-items:center}
+.tz-sbar:before{content:"";position:absolute;left:12px;right:12px;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:var(--line)}
+.tz-sbar i{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-style:normal;background:var(--line);color:var(--muted)}
+.tz-sbar i.done{background:#ff8a2a;color:#fff}
+.tz-sbar i.now{background:#ffb02e;color:#fff;box-shadow:0 0 0 5px rgba(255,138,42,.28);animation:tzp 1.2s ease-in-out infinite}
+@keyframes tzp{50%{box-shadow:0 0 0 9px rgba(255,138,42,.08)}}
+@media (prefers-reduced-motion:reduce){.tz-streak{transition:none}.tz-sbar i.now{animation:none}}
+</style>
+<div class="tz-streak" id="tzStreak" role="status" aria-live="polite">
+  <h3><i class="fa-solid fa-fire"></i><span id="tzSN">1</span> day streak</h3>
+  <p>Consistent practice makes you type faster!</p>
+  <div class="tz-sbar" id="tzSB"></div>
+</div>
+<script>
+(function(){
+var box = document.getElementById("tzStreak"), timer;
+function show(n){
+  document.getElementById("tzSN").textContent = n;
+  var pos = ((n - 1) % 7) + 1, h = "";
+  for (var i = 1; i <= 7; i++){
+    h += i < pos ? '<i class="done"><b class="fa-solid fa-check"></b></i>'
+       : i === pos ? '<i class="now"><b class="fa-solid fa-sun"></b></i>' : '<i></i>';
+  }
+  document.getElementById("tzSB").innerHTML = h;
+  box.classList.add("show");
+  clearTimeout(timer);
+  timer = setTimeout(function(){ box.classList.remove("show"); }, 6000);
+}
+box.onclick = function(){ box.classList.remove("show"); };
+window.tzStreak = show;
+/* watches save_result replies; shows the banner when streak_up comes back */
+var of = window.fetch;
+if (of) window.fetch = function(u, o){
+  var p = of.apply(this, arguments);
+  if (o && o.method && o.method.toUpperCase() === "POST"){
+    p.then(function(r){ return r.clone().json(); })
+     .then(function(j){ if (j && j.streak_up) show(j.streak); })
+     .catch(function(){});
+  }
+  return p;
+};
+})();
 </script>
