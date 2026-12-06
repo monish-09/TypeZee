@@ -15,9 +15,10 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
-from typingtest import auth_pages
 from django.contrib.auth import views as auth_views
+from django.urls import path, include
+from django.views.generic import TemplateView
+from typingtest import auth_pages
 
 urlpatterns = [
     path("accounts/login/", auth_pages.Login.as_view(), name="login"),
@@ -28,6 +29,8 @@ urlpatterns = [
         ),
         name="password_reset",
     ),
+    path("privacy/", TemplateView.as_view(template_name="registration/privacy.html"), name="privacy"),
+    path("terms/", TemplateView.as_view(template_name="registration/terms.html"), name="terms"),
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("typingtest.urls")),
