@@ -81,13 +81,19 @@ if GITHUB_ID and GITHUB_SECRET:
 LINKEDIN_ID = os.environ.get("LINKEDIN_CLIENT_ID", "")
 LINKEDIN_SECRET = os.environ.get("LINKEDIN_CLIENT_SECRET", "")
 if LINKEDIN_ID and LINKEDIN_SECRET:
-    INSTALLED_APPS.append("allauth.socialaccount.providers.linkedin_oauth2")
-    SOCIALACCOUNT_PROVIDERS["linkedin_oauth2"] = {
-        "APP": {"client_id": LINKEDIN_ID, "secret": LINKEDIN_SECRET, "key": ""},
-        "SCOPE": ["openid", "profile", "email"],
+    INSTALLED_APPS.append("allauth.socialaccount.providers.openid_connect")
+    SOCIALACCOUNT_PROVIDERS["openid_connect"] = {
+        "APPS": [{
+            "provider_id": "linkedin",
+            "name": "LinkedIn",
+            "client_id": LINKEDIN_ID,
+            "secret": LINKEDIN_SECRET,
+            "settings": {
+                "server_url": "https://www.linkedin.com/oauth",
+                "token_auth_method": "client_secret_post",
+            },
+        }],
     }
-
-
 
 SITE_ID = 1
 AUTHENTICATION_BACKENDS = [
