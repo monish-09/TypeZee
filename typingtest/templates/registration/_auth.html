@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static socialaccount %}<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -127,6 +127,8 @@ h1{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px;paddin
   </form>
 </section>
 <div class="toast" id="toast" hidden></div>
+{% get_providers as sp %}
+{% for p in sp %}<form id="sf_{{ p.id }}" method="post" action="{% provider_login_url p.id process='login' %}" hidden>{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}</form>{% endfor %}
 
 {{ view|json_script:"view-data" }}
 {{ verified|default:""|json_script:"verified-data" }}
@@ -212,7 +214,11 @@ $("u_mail").addEventListener("input", function(){ if ((SENT || VERIFIED) && mail
 var tt;
 function toast(t){ var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(function(){ e.hidden = true; }, 3800); }
 ["fin", "fup", "ffg"].forEach(function(id){ $(id).addEventListener("submit", function(e){ if (!check()) e.preventDefault(); }); });
-document.querySelectorAll(".sbtn").forEach(function(b){ b.onclick = function(){ toast(b.dataset.p + " sign in is coming soon."); }; });
+var ENABLED = [{% for p in sp %}"{{ p.id }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+document.querySelectorAll(".sbtn").forEach(function(b){ b.onclick = function(){
+  var f = document.getElementById("sf_" + b.dataset.p.toLowerCase());
+  if (f && ENABLED.indexOf(b.dataset.p.toLowerCase()) > -1) f.submit(); else toast(b.dataset.p + " sign in is coming soon.");
+}; });
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") location.href = $("close").href; });
 try { TF.apply(TF.load()); } catch (e) {}
 var known = JSON.parse($("verified-data").textContent);
