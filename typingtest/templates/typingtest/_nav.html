@@ -71,8 +71,9 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
     <button class="tz-item" id="tzOptBtn" type="button" aria-expanded="false"><span><i class="fa-solid fa-gear"></i></span>Options<small class="tz-chev" id="tzChev">▾</small></button>
     <div class="tz-optp" id="tzOptP" hidden>
       <h4>Sound</h4><div class="tz-row" id="tzSnd"></div>
-      <h4>Click style</h4><div class="tz-row" id="tzSty"></div>
+      <h4>Sound style</h4><div class="tz-row" id="tzSty"></div>
       <h4>Volume</h4><input type="range" id="tzVol" min="0" max="100" aria-label="Volume">
+      <h4>View</h4><div class="tz-row" id="tzView"></div>
       <h4>Typing</h4><div class="tz-row" id="tzTyp"></div>
       <h4>Caret</h4><div class="tz-row" id="tzCar"></div>
       <h4>Text size</h4><input type="range" id="tzSize" min="16" max="30" aria-label="Text size">
@@ -126,7 +127,16 @@ function toggle(id, label, on, cb){
   $(id).appendChild(c);
 }
 chips("tzSnd", [{ l: "On", v: true }, { l: "Off", v: false }], snd.on, function(v){ snd.on = v; sSave(); });
-chips("tzSty", ["Mechanical", "Soft", "Typewriter"].map(function(x){ return { l: x, v: x }; }), snd.style, function(v){ snd.style = v; sSave(); });
+chips("tzSty", ["Soft", "Tick", "Click", "Bubble", "Mechanical", "Typewriter"].map(function(x){ return { l: x, v: x }; }), snd.style, function(v){ snd.style = v; snd.on = true; sSave(); });
+function viewGet(){ try { return localStorage.getItem("tz-view") === "word" ? "word" : "lines"; } catch (e) { return "lines"; } }
+chips("tzView", [{ l: "Lines", v: "lines" }, { l: "Word", v: "word" }], viewGet(), function(v){ try { localStorage.setItem("tz-view", v); } catch (e) {} fire(); });
+/* keep the menu in step when the buttons on the typing page change these */
+function mark(id, test){ $(id).querySelectorAll(".tz-chip").forEach(function(c){ c.setAttribute("aria-pressed", test(c.textContent)); }); }
+window.addEventListener("tf-settings", function(){
+  var q = sget(); if (q.style) snd.style = q.style; if (typeof q.on === "boolean") snd.on = q.on; if (typeof q.vol === "number") snd.vol = q.vol;
+  mark("tzSnd", function(t){ return (t === "On") === snd.on; }); mark("tzSty", function(t){ return t === snd.style; });
+  mark("tzView", function(t){ return t.toLowerCase() === viewGet(); }); $("tzVol").value = Math.round(snd.vol * 100);
+});
 $("tzVol").value = Math.round(snd.vol * 100);
 $("tzVol").oninput = function(){ snd.vol = this.value / 100; sSave(); };
 toggle("tzTyp", "Stop on error", P.stop, function(v){ P.stop = v; pSave(); });

@@ -597,10 +597,12 @@ $("sn").onclick = function(){
   else if (i === SNDS.length - 1){ SND.on = false; }
   else SND.style = SNDS[i + 1];
   saveSnd(); sndLabel(); click(false); inp.focus({ preventScroll: true });
+  window.dispatchEvent(new Event("tf-settings"));
 };
 $("lw").onclick = function(){
   WM = !WM; try { localStorage.setItem("tz-view", WM ? "word" : "lines"); } catch (e) {}
   viewReset(); place(); inp.focus({ preventScroll: true });
+  window.dispatchEvent(new Event("tf-settings"));
 };
 sndLabel();
 
@@ -610,7 +612,7 @@ $("vibe").onclick = function(){ var ks = Object.keys(TF.vibes); P.vibe = ks[(ks.
 vlabel();
 
 /* settings changed from the side menu Options */
-window.addEventListener("tf-settings", function(){ P = TF.load(); loadSnd(); sndLabel(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
+window.addEventListener("tf-settings", function(){ P = TF.load(); loadSnd(); sndLabel(); try { WM = localStorage.getItem("tz-view") === "word"; } catch (e) {} viewReset(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
 
 sync(); reset(); armIdle();
 </script>
