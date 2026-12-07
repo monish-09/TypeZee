@@ -31,6 +31,7 @@ urlpatterns = [
     ),
     path("privacy/", TemplateView.as_view(template_name="registration/privacy.html"), name="privacy"),
     path("terms/", TemplateView.as_view(template_name="registration/terms.html"), name="terms"),
+    path("security/", TemplateView.as_view(template_name="typingtest/security.html"), name="security"),
     path("social/", include("allauth.urls")),
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),

@@ -1,0 +1,76 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security - TypeZee</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<script>try{if(TF.load().theme==="auto")document.documentElement.setAttribute("data-home","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
+:root[data-home="dark"]{color-scheme:dark;--bg:#0f1a17;--surface:#1b2230;--ink:#f4f1fb;--muted:#7c7f8c;--line:#2b3042;--bad:#ff5d6c}
+*{box-sizing:border-box;margin:0}
+body{--acc:var(--g1);--acc2:var(--g2);--sub:color-mix(in srgb,var(--ink) 65%,var(--bg));--card:color-mix(in srgb,var(--surface) 75%,transparent);min-height:100vh;color:var(--ink);font-family:'Outfit',system-ui,sans-serif;
+background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 38%,var(--bg)),transparent 70%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--g2) 28%,var(--bg)),transparent 70%),var(--bg);background-attachment:fixed}
+.pg{max-width:820px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--sub);font-size:17px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.card h2{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.card h2 i{color:var(--acc2);width:22px;text-align:center}
+.card p,.card li{color:var(--sub);font-size:16px;line-height:1.65}
+.card ul{padding-left:20px}
+.card a{color:var(--acc2)}
+.btn{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--on);text-decoration:none;font-weight:700}
+.upd{font:400 13px 'Roboto Mono',monospace;color:var(--sub)}
+</style>
+</head>
+<body>
+{% include "typingtest/_nav.html" with active="security" %}
+<div class="pg">
+ <h1>Security at <span>TypeZee</span></h1>
+ <p class="lead">TypeZee is a typing practice site. We keep very little about you, and we protect what we keep. Here is how it works in plain words.</p>
+
+ <section class="card">
+  <h2><i class="fa-solid fa-key"></i> Your password</h2>
+  <p>Passwords are never stored as plain text. They are stored as a one-way hash, so nobody on the team can read your password. If you forget it, you reset it with an email link; we cannot look it up for you.</p>
+ </section>
+
+ <section class="card">
+  <h2><i class="fa-solid fa-envelope-circle-check"></i> Email verification</h2>
+  <p>When you sign up we send a one-time code to your email to confirm that the address is yours. We limit how often codes can be requested to stop misuse.</p>
+ </section>
+
+ <section class="card">
+  <h2><i class="fa-solid fa-right-to-bracket"></i> Sign in with Google, GitHub or LinkedIn</h2>
+  <p>If you use one of these, you log in on that company's own page. We never see your password there. We only receive your name and email address, to create your TypeZee account.</p>
+ </section>
+
+ <section class="card">
+  <h2><i class="fa-solid fa-lock"></i> Secure connection</h2>
+  <p>TypeZee is served over HTTPS, so what you send between your browser and the site is encrypted while it travels.</p>
+ </section>
+
+ <section class="card">
+  <h2><i class="fa-solid fa-database"></i> What we keep</h2>
+  <ul>
+   <li>Your name and email address.</li>
+   <li>Your typing results, such as speed, accuracy and streak.</li>
+  </ul>
+  <p style="margin-top:8px">We do not sell your data. More details are in our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms</a>.</p>
+ </section>
+
+ <section class="card">
+  <h2><i class="fa-solid fa-bug"></i> Found a security problem?</h2>
+  <p>Please tell us before sharing it publicly, and include the steps to reproduce it. We will read every report and fix real issues as fast as we can. No online service can promise perfect security, but we take it seriously.</p>
+ </section>
+
+ <a class="btn" href="mailto:typezeeworld@gmail.com?subject=TypeZee%20security%20report"><i class="fa-solid fa-envelope"></i> Report an issue</a>
+ <div class="upd">Last updated: 7 December 2026</div>
+</div>
+</body>
+</html>
