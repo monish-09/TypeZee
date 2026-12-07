@@ -34,7 +34,8 @@ h1 span{color:var(--acc)}
 .mt button.on{color:var(--acc2)}
 .mt button:disabled{opacity:.35;cursor:not-allowed}
 .mt svg{width:12px;height:12px;fill:currentColor;flex:none}
-.mt.opt1{width:243px;justify-content:center}
+.mt.opt1{min-width:243px;justify-content:center}
+.mt .sep{width:1px;height:16px;background:var(--line);margin:0 4px;flex:none}
 .mt.modes{width:430px;justify-content:center;gap:8px}
 .mt.opt3{min-width:223px;justify-content:center;gap:3px}
 .row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:24px;margin-top:clamp(12px,3vh,30px);flex:none}
@@ -67,9 +68,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:cent
 .words.blur .focus{display:flex}
 .words.blur+.restart{opacity:.6}
 .c.ok{color:var(--ink)}
-.c.bad{color:var(--bad)}
+.c.bad{color:var(--bad);text-decoration:underline wavy var(--bad);text-decoration-thickness:2px;text-underline-offset:.2em;text-decoration-skip-ink:none}
+.c.sp.bad{text-decoration:none}
 .c.sp.bad{background:color-mix(in srgb,var(--bad) 32%,transparent);border-radius:3px}
-.caret{position:absolute;width:3px;height:1.3em;background:var(--acc2);transition:left .09s,top .09s,width .09s;border-radius:2px;pointer-events:none}
+.caret{position:absolute;width:3px;height:1.3em;background:var(--acc2);transition:left .09s,top .09s,width .09s;border-radius:2px;pointer-events:none;box-shadow:0 0 10px var(--acc2),0 0 3px var(--acc2)}
+.words.wm{--lh:calc(clamp(90px,14vh,140px)*var(--sc,1));height:var(--lh);font-size:calc(clamp(46px,7vh,78px)*var(--sc,1));text-align:center!important;overflow:visible}
+.words.wm .inner{white-space:pre}
 .caret.block{opacity:.4}
 .caret.idle{animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
@@ -117,7 +121,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
   <div class="stats"><div><strong id="t">30</strong>sec</div><div><strong id="wpm">0</strong>WPM</div><div><strong id="acc">100%</strong>accuracy</div></div>
  </div>
  <div class="row" id="optrow">
-  <div class="mt opt1"><button id="pn"><b>@</b>punctuation</button><button id="nm"><b>#</b>numbers</button></div>
+  <div class="mt opt1"><button id="pn"><b>@</b>punctuation</button><button id="nm"><b>#</b>numbers</button><i class="sep"></i><button id="sn" title="Typing sound (click to change)"><b>&#9834;</b><span id="snl">soft</span></button><button id="lw" title="Show lines or one word at a time"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.5h16v3H4zm0 5.5h16v3H4z"/></svg><span id="lwl">lines</span></button></div>
   <div class="mt modes" id="modes">
    <button data-m="time"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4 2.3-.8 1.3L11 13V7z"/></svg>time</button>
    <button data-m="words"><svg viewBox="0 0 24 24"><path d="M9.5 4h5l6 16h-3.2l-1.2-3.4H7.9L6.7 20H3.5zm2.5 3.3L9 14.6h6z"/></svg>words</button>
@@ -215,9 +219,17 @@ function noise(f, q, d, p){
   var g = c.createGain(); env(g, t, d, p * SND.vol); s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t);
 }
 function snd(fn){ if (!SND.on || !SND.vol) return; try { fn(); } catch (e) {} }
+function bubble(sp){
+  var c = ac(), t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = (sp ? 380 : 520) + Math.random() * 120;
+  o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.2, t + 0.07);
+  env(g, t, 0.09, 0.55 * SND.vol); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.11);
+}
 function click(sp){ snd(function(){
   if (SND.style === "Mechanical"){ noise(sp ? 1400 : 2600, 1.2, 0.04, 0.9); tone("sine", sp ? 160 : 220, 0.05, 0.5); }
   else if (SND.style === "Soft"){ tone("triangle", sp ? 420 : 640, 0.05, 0.35); }
+  else if (SND.style === "Tick"){ noise(sp ? 3200 : 4600, 2, 0.02, 0.8); tone("sine", sp ? 1500 : 2200, 0.015, 0.12); }
+  else if (SND.style === "Click"){ noise(sp ? 2200 : 3400, 1.4, 0.03, 0.9); tone("square", sp ? 240 : 320, 0.03, 0.18); }
+  else if (SND.style === "Bubble"){ bubble(sp); }
   else { noise(sp ? 900 : 1500, 0.8, 0.06, 1); tone("square", sp ? 90 : 130, 0.04, 0.25); }
 }); }
 function wrongS(){ snd(function(){ tone("sawtooth", 120, 0.12, 0.25); }); }
@@ -261,11 +273,32 @@ function build(){
   R.off = 0; R.n = 0; R.prev = 0; R.last = 0; inner.style.transform = "";
   inner.dir = LANG === "Urdu" ? "rtl" : "ltr";
   box.classList.remove("Hindi", "Urdu"); if (LANG !== "English") box.classList.add(LANG);
+  viewReset();
+}
+/* ---------- lines / one-word view ---------- */
+var WM = false; try { WM = localStorage.getItem("tz-view") === "word"; } catch (e) {}
+function viewReset(){
+  box.classList.toggle("wm", WM);
+  for (var i = 0; i < R.sp.length; i++) R.sp[i].style.display = WM ? "none" : "";
+  R.vs = R.ve = -1;
+  $("lwl").textContent = WM ? "word" : "lines"; $("lw").classList.toggle("on", WM);
+}
+function showWord(){
+  var t = R.text, n = Math.min(R.n, t.length - 1), ws = n > 0 ? t.lastIndexOf(" ", n - 1) + 1 : 0, we = t.indexOf(" ", ws), i;
+  if (we < 0) we = t.length - 1;
+  if (R.vs === ws && R.ve === we) return;
+  if (R.vs >= 0) for (i = R.vs; i <= R.ve; i++) R.sp[i].style.display = "none";
+  for (i = ws; i <= we; i++) R.sp[i].style.display = "";
+  var fresh = R.vs !== -1; R.vs = ws; R.ve = we;
+  if (fresh && inner.animate && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches))
+    inner.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140 });
 }
 function layout(){ box.style.setProperty("--sc", P.size / 22); }
+var PZ = false, pzT;
 function place(){
+  if (WM) showWord();
   var n = Math.min(R.n, R.sp.length - 1), s = R.sp[n]; if (!s) return;
-  var lh = box.clientHeight / 3, row = Math.floor((s.offsetTop + 2) / lh), rtl = LANG === "Urdu", end = R.n >= R.sp.length;
+  var lh = parseFloat(getComputedStyle(box).lineHeight) || box.clientHeight / 3, row = Math.floor((s.offsetTop + 2) / lh), rtl = LANG === "Urdu", end = R.n >= R.sp.length;
   var x = (rtl !== end) ? s.offsetLeft + s.offsetWidth : s.offsetLeft;
   while (row * lh - R.off >= 2 * lh - 1) R.off += lh;
   while (row * lh - R.off < 0 && R.off > 0) R.off -= lh;
@@ -274,7 +307,7 @@ function place(){
   if (m === "block"){ st.width = w + "px"; st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = (rtl ? x - w : x) + "px"; }
   else if (m === "underline"){ st.width = w + "px"; st.height = "3px"; st.top = row * lh + (lh + fs * 1.1) / 2 + "px"; st.left = (rtl ? x - w : x) + "px"; }
   else { st.width = "3px"; st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = (rtl ? x - 3 : x) + "px"; }
-  caret.className = "caret" + (m === "block" ? " block" : "") + (R.run ? "" : " idle");
+  caret.className = "caret" + (m === "block" ? " block" : "") + (R.run && !PZ ? "" : " idle");
 }
 function paint(){
   var v = inp.value, n = v.length, a = Math.max(0, Math.min(R.prev, n) - 1), b = Math.min(R.sp.length - 1, Math.max(R.prev, n));
@@ -485,6 +518,7 @@ inp.addEventListener("input", function(){
   R.last = n;
   if (!R.run && n > 0) startRun();
   if (R.run) LOG.push({ t: (Date.now() - R.t0) / 1000, v: inp.value, key: key, ok: good });
+  PZ = false; clearTimeout(pzT); pzT = setTimeout(function(){ PZ = true; caret.classList.add("idle"); }, 500); /* blink when typing pauses */
   paint(); stats(); nk();
   if (n >= R.text.length) finish();
 });
@@ -553,13 +587,30 @@ else {
   document.addEventListener("click", function(){ $("lm").classList.remove("show"); });
 }
 
+/* sound + view buttons in the options row */
+var SNDS = ["Soft", "Tick", "Click", "Bubble", "Mechanical", "Typewriter"];
+function saveSnd(){ try { localStorage.setItem("tf-sound", JSON.stringify({ style: SND.style, on: SND.on, vol: SND.vol })); } catch (e) {} }
+function sndLabel(){ $("snl").textContent = SND.on ? SND.style.toLowerCase() : "off"; $("sn").classList.toggle("on", SND.on); }
+$("sn").onclick = function(){
+  var i = SNDS.indexOf(SND.style);
+  if (!SND.on){ SND.on = true; SND.style = SNDS[0]; }
+  else if (i === SNDS.length - 1){ SND.on = false; }
+  else SND.style = SNDS[i + 1];
+  saveSnd(); sndLabel(); click(false); inp.focus({ preventScroll: true });
+};
+$("lw").onclick = function(){
+  WM = !WM; try { localStorage.setItem("tz-view", WM ? "word" : "lines"); } catch (e) {}
+  viewReset(); place(); inp.focus({ preventScroll: true });
+};
+sndLabel();
+
 /* vibe button in the footer: cycles the gradient colours */
 function vlabel(){ $("vibe").innerHTML = '<i class="fa-solid fa-palette"></i> ' + (P.accent ? "custom" : P.vibe) + " vibe"; }
 $("vibe").onclick = function(){ var ks = Object.keys(TF.vibes); P.vibe = ks[(ks.indexOf(P.vibe) + 1) % ks.length]; P.accent = null; TF.save(P); TF.apply(P); vlabel(); place(); if (R.done) draw(); };
 vlabel();
 
 /* settings changed from the side menu Options */
-window.addEventListener("tf-settings", function(){ P = TF.load(); loadSnd(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
+window.addEventListener("tf-settings", function(){ P = TF.load(); loadSnd(); sndLabel(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
 
 sync(); reset(); armIdle();
 </script>
