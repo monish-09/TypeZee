@@ -14,6 +14,9 @@
 .navwrap .nav nav a.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .navwrap .nav nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
 .navwrap .nav form{display:inline;margin:0}
+.navwrap .nav nav a.tz-acc{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:15px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.navwrap .nav nav a.tz-acc:hover{box-shadow:0 0 0 2px var(--g2)}
+.navwrap .nav nav a.tz-av{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on);font:700 15px "Space Grotesk",system-ui,sans-serif;box-shadow:none}
 /* side menu: glass, opens from the left, page blurs behind it */
 .tz-scrim{position:fixed;inset:0;z-index:15;background:rgba(10,14,13,.35);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
 .tz-scrim.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .25s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -48,15 +51,13 @@ a.tz-item:hover,button.tz-item:hover{color:var(--ink);background:color-mix(in sr
       <a href="{% url 'lessons' %}"{% if active == 'lessons' %} class="on"{% endif %}>Lessons</a>
       <a href="{% url 'leaderboard' %}"{% if active == 'leaderboard' %} class="on"{% endif %}>Leaderboard</a>
       <a href="{% url 'battle' %}"{% if active == 'battle' %} class="on"{% endif %}>Battle <i class="fa-solid fa-bolt"></i></a>
+      <a href="{% url 'exam' %}"{% if active == 'exam' %} class="on"{% endif %}>Exam</a>
       <a href="{% url 'themes' %}"{% if active == 'themes' %} class="on"{% endif %}>Themes</a>
       {% if user.is_authenticated %}
-        <a href="{% url 'profile' %}"{% if active == 'record' %} class="on"{% endif %}>Record</a>
-        <a href="{% url 'profile' %}"><i class="fa-solid fa-fire" style="color:#ff7a18"></i> {{ nav_streak }}</a>
-        <a href="{% url 'profile' %}" class="me">{{ user.first_name|default:user.username }}</a>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="lo">Logout</button></form>
+        {% firstof user.first_name user.username as tzname %}
+        <a href="{% url 'profile' %}" class="tz-acc tz-av" aria-label="My profile" title="My profile">{{ tzname|first|upper }}</a>
       {% else %}
-        <a href="{% url 'login' %}">Login</a>
-        <a href="{% url 'signup' %}" class="me">Sign up</a>
+        <a href="{% url 'login' %}" class="tz-acc" aria-label="Login or sign up" title="Login / Sign up"><i class="fa-regular fa-user"></i></a>
       {% endif %}
     </nav>
   </div>

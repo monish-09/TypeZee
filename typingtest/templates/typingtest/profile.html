@@ -53,6 +53,10 @@ footer div{display:flex;gap:20px;flex-wrap:wrap}
 footer a,footer button{color:inherit;text-decoration:none;background:none;border:0;font:inherit;padding:0;cursor:pointer}
 footer a:hover,footer button:hover{color:var(--ink)}
 .up{bottom:56px}
+.pf > section.card.flex{position:relative;padding-bottom:56px}
+.lo-form{position:absolute;right:16px;bottom:14px;margin:0}
+.lo-btn{min-height:34px;padding:0 14px;font-size:13px;border-radius:10px}
+@media (max-width:760px){.lo-form{position:static;margin-left:auto}.pf > section.card.flex{padding-bottom:20px}}
 @media (max-width:760px){footer{flex-direction:column;gap:4px;font-size:11px;padding:10px 14px}footer div{gap:10px}}
 </style>
 </head>
@@ -65,7 +69,8 @@ footer a:hover,footer button:hover{color:var(--ink)}
     <div class="av">{{ user.first_name|default:user.username|first }}</div>
     <div><h1>{{ user.first_name|default:user.username }}</h1><div class="sm">Joined {{ user.date_joined|date:"d M Y" }}</div></div>
    </div>
-   <div class="flex sm" style="gap:10px;flex-wrap:nowrap">Level {{ level }}<div class="bar"><i style="width:{{ xp }}%"></i></div>{{ xp }}/100</div>
+   <div class="flex sm" style="gap:10px;flex-wrap:nowrap">Level {{ level }}
+    <div class="bar"><i style="width:{{ xp }}%"></i></div>{{ xp }}/100</div>
   </div>
   <div class="flex nums">
    <div><b class="big">{{ total }}</b><span class="sm">tests completed</span></div>
@@ -76,6 +81,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
    <div><b class="big pink"><i class="fa-solid fa-fire"></i> {{ streak.current }}</b><span class="sm">day streak</span></div>
    <div><b class="big violet">{{ streak.longest }}</b><span class="sm">longest streak</span></div>
   </div>
+  <form method="post" action="{% url 'logout' %}" class="lo-form">{% csrf_token %}<button type="submit" class="btn lo-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button></form>
  </section>
 
  <section class="card">
