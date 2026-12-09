@@ -79,6 +79,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:cent
 @keyframes bl{50%{opacity:0}}
 .restart{margin-top:clamp(16px,4.2vh,46px);color:var(--sub);font-size:22px;background:none;border:0;padding:8px;border-radius:8px}
 .restart:hover{color:var(--ink)}
+.strict{display:flex;gap:4px;margin-top:2px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--surface) 62%,transparent);font:400 12px 'Roboto Mono',monospace}
+.strict button{border:0;background:none;color:var(--sub);padding:7px 14px;border-radius:7px;line-height:1}
+.strict button:hover{color:var(--ink)}
+.strict button[aria-pressed="true"]{background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--on);font-weight:700}
+.words.err .caret{background:var(--bad);box-shadow:0 0 12px var(--bad)}
 .hints{text-align:center;font:400 12.5px/2.1 'Roboto Mono',monospace;color:var(--sub);flex:none;margin-bottom:clamp(4px,1.6vh,18px)}
 kbd{background:var(--kbd);color:var(--ink);border-radius:4px;padding:2px 6px;font:inherit;font-size:11px;margin:0 3px}
 #nk b{background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--on);border-radius:6px;padding:1px 8px}
@@ -138,6 +143,10 @@ footer a:hover,footer button:hover{color:var(--ink)}
   <div class="words" id="box"><div class="inner" id="inner"></div>
    <div class="focus"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-6.2 1.4L16 20l-3 1.3-3.2-6.5L5 19z"/></svg>Click here or press any key to focus</div></div>
   <button class="restart" id="rs" title="Restart test" aria-label="Restart test"><i class="fa-solid fa-rotate-right"></i></button>
+  <div class="strict" id="strict" role="group" aria-label="What happens when you make a mistake">
+   <button type="button" data-s="0" title="Mistakes are marked, you keep going">normal</button>
+   <button type="button" data-s="1" title="The cursor waits until you type the right letter">stop on error</button>
+  </div>
  </main>
  <section class="res" id="res" aria-label="Test result">
   <div class="rtop">
@@ -295,7 +304,8 @@ function showWord(){
     inner.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140 });
 }
 function layout(){ box.style.setProperty("--sc", P.size / 22); }
-var PZ = false, pzT;
+var PZ = false, pzT, BLK = -1; /* BLK = letter the cursor is stuck on (stop on error) */
+function clearBlk(){ if (BLK >= 0 && R.sp[BLK]) R.sp[BLK].classList.remove("bad"); BLK = -1; }
 function place(){
   if (WM) showWord();
   var n = Math.min(R.n, R.sp.length - 1), s = R.sp[n]; if (!s) return;
@@ -308,7 +318,7 @@ function place(){
   if (m === "block"){ st.width = w + "px"; st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = (rtl ? x - w : x) + "px"; }
   else if (m === "underline"){ st.width = w + "px"; st.height = "3px"; st.top = row * lh + (lh + fs * 1.1) / 2 + "px"; st.left = (rtl ? x - w : x) + "px"; }
   else { st.width = "3px"; st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = (rtl ? x - 3 : x) + "px"; }
-  caret.className = "caret" + (m === "block" ? " block" : "") + (R.run && !PZ ? "" : " idle");
+  caret.className = "caret" + (m === "block" ? " block" : "") + (R.run && !PZ && BLK < 0 ? "" : " idle");
 }
 function paint(){
   var v = inp.value, n = v.length, a = Math.max(0, Math.min(R.prev, n) - 1), b = Math.min(R.sp.length - 1, Math.max(R.prev, n));
@@ -497,7 +507,7 @@ $("aSave").onclick = saveImage;
 
 /* ---------- reset ---------- */
 function reset(same){
-  clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.left = DUR; inp.value = "";
+  clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.left = DUR; inp.value = ""; BLK = -1;
   LOG = []; RES = null; stopPlay(); $("hist").hidden = true; if (CH){ CH.destroy(); CH = null; }
   document.querySelector(".app").classList.remove("done");
   R.text = typeof same === "string" ? same : gen(); build();
@@ -508,19 +518,21 @@ function reset(same){
 /* ---------- typing ---------- */
 inp.addEventListener("input", function(){
   if (R.done) return;
+  clearBlk();
   var v = inp.value, n = v.length, key = false, good = true;
   if (n > R.last){
     key = true; good = v[n - 1] === R.text[n - 1];
     R.keys++; if (good) R.hit++;
     var c = v[n - 1], e = R.text[n - 1];
     if (LANG === "English" && /^[a-z]$/.test(e)){ var k = R.KS[e] || (R.KS[e] = { a: 0, e: 0, c: {} }); k.a++; if (c !== e){ k.e++; k.c[c] = (k.c[c] || 0) + 1; } }
-    if (c === e) click(c === " "); else { wrongS(); if (P.stop){ R.rem++; inp.value = v.slice(0, n - 1); n--; } }
+    if (c === e) click(c === " "); else { wrongS(); if (P.stop){ R.rem++; inp.value = v.slice(0, n - 1); n--; BLK = n; } }
   } else if (n < R.last) click(true);
   R.last = n;
   if (!R.run && n > 0) startRun();
   if (R.run) LOG.push({ t: (Date.now() - R.t0) / 1000, v: inp.value, key: key, ok: good });
   PZ = false; clearTimeout(pzT); pzT = setTimeout(function(){ PZ = true; caret.classList.add("idle"); }, 500); /* blink when typing pauses */
   paint(); stats(); nk();
+  if (BLK >= 0 && R.sp[BLK]) R.sp[BLK].classList.add("bad");
   if (n >= R.text.length) finish();
 });
 var tabbed = false, idleT;
@@ -607,13 +619,20 @@ $("lw").onclick = function(){
 };
 sndLabel();
 
+/* normal / stop on error switch under the reload button */
+function strictSync(){ document.querySelectorAll("#strict button").forEach(function(b){ b.setAttribute("aria-pressed", (b.dataset.s === "1") === !!P.stop); }); }
+document.querySelectorAll("#strict button").forEach(function(b){
+  b.onclick = function(){ P.stop = b.dataset.s === "1"; TF.save(P); strictSync(); window.dispatchEvent(new Event("tf-settings")); inp.focus({ preventScroll: true }); };
+});
+strictSync();
+
 /* vibe button in the footer: cycles the gradient colours */
 function vlabel(){ $("vibe").innerHTML = '<i class="fa-solid fa-palette"></i> ' + (P.accent ? "custom" : P.vibe) + " vibe"; }
 $("vibe").onclick = function(){ var ks = Object.keys(TF.vibes); P.vibe = ks[(ks.indexOf(P.vibe) + 1) % ks.length]; P.accent = null; TF.save(P); TF.apply(P); vlabel(); place(); if (R.done) draw(); };
 vlabel();
 
 /* settings changed from the side menu Options */
-window.addEventListener("tf-settings", function(){ P = TF.load(); loadSnd(); sndLabel(); try { WM = localStorage.getItem("tz-view") === "word"; } catch (e) {} viewReset(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
+window.addEventListener("tf-settings", function(){ P = TF.load(); strictSync(); loadSnd(); sndLabel(); try { WM = localStorage.getItem("tz-view") === "word"; } catch (e) {} viewReset(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
 
 sync(); reset(); armIdle();
 </script>
