@@ -253,7 +253,7 @@ var box = $("box"), inner = $("inner"), inp = $("inp");
 var caret = document.createElement("div"); caret.className = "caret"; inner.appendChild(caret);
 var R = { text: "", sp: [], n: 0, prev: 0, last: 0, run: false, done: false, t0: 0, left: 0, off: 0, rem: 0, KS: {} }, tick = null;
 var STD = [15, 30, 60, 120];
-var LOG = [], RES = null, CH = null, playT = null, SESSION = 0, weak = [];
+var LL = 0, LOG = [], RES = null, CH = null, playT = null, SESSION = 0, weak = [];
 
 function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
 function gen(){
@@ -261,7 +261,13 @@ function gen(){
   if (DRILL && LANG === "English" && MODE === "time"){ var d = DRILL; DRILL = null; return d; }
   if (MODE === "custom" && CUSTOM) return CUSTOM;
   if (MODE === "quote") return rnd(Q);
-  var w = WL[LANG], n = MODE === "words" ? NW : Math.max(DUR * 4, 60), o = [], en = LANG === "English", i;
+  GROW = MODE === "time";
+  return genText(MODE === "words" ? NW : GROW ? Math.min(Math.max(DUR * 4, 60), 240) : Math.max(DUR * 4, 60));
+}
+/* long tests: start with a small text and add more as you type, so the page stays light */
+var GROW = false;
+function genText(n){
+  var w = WL[LANG], o = [], en = LANG === "English", i;
   for (i = 0; i < n; i++){
     var x = rnd(w);
     if (en && NUMS && Math.random() < .15) x = String(Math.floor(Math.random() * 900 + 10));
@@ -276,7 +282,7 @@ function gen(){
 /* ---------- text and caret ---------- */
 function build(){
   while (inner.firstChild !== caret && inner.firstChild) inner.removeChild(inner.firstChild);
-  R.sp = [];
+  R.sp = []; R.W = R.text.split(" "); R.st = { p: [0], t: [0] };
   var f = document.createDocumentFragment();
   for (var i = 0; i < R.text.length; i++){ var s = document.createElement("span"); s.className = "c" + (R.text[i] === " " ? " sp" : ""); s.textContent = R.text[i]; f.appendChild(s); R.sp.push(s); }
   inner.insertBefore(f, caret);
@@ -284,6 +290,14 @@ function build(){
   inner.dir = LANG === "Urdu" ? "rtl" : "ltr";
   box.classList.remove("Hindi", "Urdu"); if (LANG !== "English") box.classList.add(LANG);
   viewReset();
+}
+function grow(){
+  if (!GROW || R.done || R.text.length - R.n > 600) return;
+  var add = genText(120), f = document.createDocumentFragment(), i, base = R.text.length + 1;
+  R.text += " " + add; R.W = R.W.concat(add.split(" "));
+  for (i = base - 1; i < R.text.length; i++){ var s = document.createElement("span"); s.className = "c" + (R.text[i] === " " ? " sp" : ""); s.textContent = R.text[i]; f.appendChild(s); R.sp.push(s); }
+  inner.insertBefore(f, caret);
+  if (WM) for (i = base - 1; i < R.text.length; i++) R.sp[i].style.display = "none";
 }
 /* ---------- lines / one-word view ---------- */
 var WM = false; try { WM = localStorage.getItem("tz-view") === "word"; } catch (e) {}
@@ -303,18 +317,24 @@ function showWord(){
   if (fresh && inner.animate && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches))
     inner.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140 });
 }
-function layout(){ box.style.setProperty("--sc", P.size / 22); }
+function layout(){ box.style.setProperty("--sc", P.size / 22); MC = null; }
 var PZ = false, pzT, BLK = -1; /* BLK = letter the cursor is stuck on (stop on error) */
 function clearBlk(){ if (BLK >= 0 && R.sp[BLK]) R.sp[BLK].classList.remove("bad"); BLK = -1; }
+var MK = "", MC = null;
+function metrics(){ /* font size / line height only change on resize or settings, so measure once, not on every key */
+  var k = P.size + "|" + innerWidth + "|" + LANG + "|" + WM;
+  if (k !== MK || !MC){ var cs = getComputedStyle(box); MC = { lh: parseFloat(cs.lineHeight) || box.clientHeight / 3, fs: parseFloat(cs.fontSize) }; MK = k; }
+  return MC;
+}
 function place(){
   if (WM) showWord();
   var n = Math.min(R.n, R.sp.length - 1), s = R.sp[n]; if (!s) return;
-  var lh = parseFloat(getComputedStyle(box).lineHeight) || box.clientHeight / 3, row = Math.floor((s.offsetTop + 2) / lh), rtl = LANG === "Urdu", end = R.n >= R.sp.length;
+  var M = metrics(), lh = M.lh, row = Math.floor((s.offsetTop + 2) / lh), rtl = LANG === "Urdu", end = R.n >= R.sp.length;
   var x = (rtl !== end) ? s.offsetLeft + s.offsetWidth : s.offsetLeft;
   while (row * lh - R.off >= 2 * lh - 1) R.off += lh;
   while (row * lh - R.off < 0 && R.off > 0) R.off -= lh;
   inner.style.transform = R.off ? "translateY(-" + R.off + "px)" : "";
-  var fs = parseFloat(getComputedStyle(box).fontSize), w = Math.max(s.offsetWidth, fs * .55), m = P.caret, st = caret.style;
+  var fs = M.fs, w = Math.max(s.offsetWidth, fs * .55), m = P.caret, st = caret.style;
   if (m === "block"){ st.width = w + "px"; st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = (rtl ? x - w : x) + "px"; }
   else if (m === "underline"){ st.width = w + "px"; st.height = "3px"; st.top = row * lh + (lh + fs * 1.1) / 2 + "px"; st.left = (rtl ? x - w : x) + "px"; }
   else { st.width = "3px"; st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = (rtl ? x - 3 : x) + "px"; }
@@ -334,15 +354,19 @@ function nk(){
 
 /* ---------- stats and finish ---------- */
 /* like Monkeytype: only fully correct words count (plus their space); the unfinished last word counts if correct so far */
-function wc(v){
-  var total = 0, pos = 0, w = R.text.split(" ");
-  for (var i = 0; i < w.length && pos < v.length; i++){
-    var got = v.slice(pos, pos + w[i].length);
+function wc(v, st){
+  /* st = saved progress (completed words), so each keypress only looks at the new part, not the whole text */
+  st = st || R.st; var w = R.W, p = st.p, t = st.t, i, pos, total, got;
+  while (p.length > 1 && p[p.length - 1] > v.length){ p.pop(); t.pop(); }
+  i = p.length - 1; pos = p[i]; total = t[i];
+  for (; i < w.length && pos < v.length; i++){
+    got = v.slice(pos, pos + w[i].length);
     if (w[i].indexOf(got) === 0){
       if (got.length < w[i].length) total += got.length;
       else { total += got.length; if (v[pos + got.length] === " ") total++; }
     }
     pos += w[i].length + 1;
+    if (pos <= v.length){ p.push(pos); t.push(total); }
   }
   return total;
 }
@@ -401,11 +425,13 @@ function finish(timeUp){
 function clock(sec){ sec = Math.round(sec); return [sec / 3600, sec / 60 % 60, sec % 60].map(function(n){ return ("0" + Math.floor(n)).slice(-2); }).join(":"); }
 function analyse(T){
   var n = Math.max(1, Math.round(T)), o = { T: T, labels: [], wpm: [], raw: [], burst: [], err: [] };
-  var j = 0, v = "", prevEnd = 0;
+  var j = 0, v = "", prevEnd = 0, a = [];
   for (var i = 1; i <= n; i++){
     var end = i === n ? T : i, keys = 0, bad = 0;
-    while (j < LOG.length && (LOG[j].t <= end || i === n)){ v = LOG[j].v; if (LOG[j].key){ keys++; if (!LOG[j].ok) bad++; } j++; }
-    var good = wc(v);
+    var moved = false;
+    while (j < LOG.length && (LOG[j].t <= end || i === n)){ var L = LOG[j]; if (a.length > L.n) a.length = L.n; if (L.add) for (var q = 0; q < L.add.length; q++) a.push(L.add[q]); moved = true; if (L.key){ keys++; if (!L.ok) bad++; } j++; }
+    if (moved) v = a.join("");
+    var good = wc(v, { p: [0], t: [0] });
     var m = Math.max(end, 1) / 60;
     o.labels.push(i); o.wpm.push(Math.round(good / 5 / m)); o.raw.push(Math.round(v.length / 5 / m));
     o.burst.push(Math.round(keys * 12 / Math.max(end - prevEnd, .5))); o.err.push(bad || null);
@@ -472,10 +498,10 @@ function paintHist(v){
 function stopPlay(){ clearTimeout(playT); playT = null; }
 function replay(){
   stopPlay(); $("hist").hidden = false; paintHist("");
-  var i = 0, last = 0;
+  var i = 0, last = 0, rv = [];
   (function step(){
     if (i >= LOG.length) return;
-    playT = setTimeout(function(){ paintHist(LOG[i].v); last = LOG[i].t; i++; step(); }, Math.max(0, (LOG[i].t - last) * 1000));
+    playT = setTimeout(function(){ var L = LOG[i]; if (rv.length > L.n) rv.length = L.n; if (L.add) for (var q = 0; q < L.add.length; q++) rv.push(L.add[q]); paintHist(rv.join("")); last = LOG[i].t; i++; step(); }, Math.max(0, (LOG[i].t - last) * 1000));
   })();
   $("hist").scrollIntoView({ block: "nearest" });
 }
@@ -508,9 +534,9 @@ $("aSave").onclick = saveImage;
 /* ---------- reset ---------- */
 function reset(same){
   clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.left = DUR; inp.value = ""; BLK = -1;
-  LOG = []; RES = null; stopPlay(); $("hist").hidden = true; if (CH){ CH.destroy(); CH = null; }
+  LOG = []; LL = 0; RES = null; stopPlay(); $("hist").hidden = true; if (CH){ CH.destroy(); CH = null; }
   document.querySelector(".app").classList.remove("done");
-  R.text = typeof same === "string" ? same : gen(); build();
+  GROW = false; R.text = typeof same === "string" ? same : gen(); build();
   $("t").textContent = MODE === "time" ? DUR : 0; $("wpm").textContent = 0; $("acc").textContent = "100%";
   layout(); nk(); place(); inp.focus({ preventScroll: true });
 }
@@ -529,9 +555,11 @@ inp.addEventListener("input", function(){
   } else if (n < R.last) click(true);
   R.last = n;
   if (!R.run && n > 0) startRun();
-  if (R.run) LOG.push({ t: (Date.now() - R.t0) / 1000, v: inp.value, key: key, ok: good });
+  var cur = inp.value;
+  if (R.run){ LOG.push({ t: (Date.now() - R.t0) / 1000, n: cur.length, add: cur.length > LL ? cur.slice(LL) : "", key: key, ok: good }); }
+  LL = cur.length;
   PZ = false; clearTimeout(pzT); pzT = setTimeout(function(){ PZ = true; caret.classList.add("idle"); }, 500); /* blink when typing pauses */
-  paint(); stats(); nk();
+  grow(); paint(); stats(); nk();
   if (BLK >= 0 && R.sp[BLK]) R.sp[BLK].classList.add("bad");
   if (n >= R.text.length) finish();
 });
@@ -566,8 +594,8 @@ function pills(){
   if (MODE === "time"){
     STD.forEach(function(s){ el.appendChild(pillBtn(s, s === DUR, function(){ DUR = s; DRILL = null; pills(); reset(); })); });
     var c = pillBtn("⚒", STD.indexOf(DUR) < 0, function(){
-      var v = parseInt(prompt("Seconds (5 to 300). Custom times are practice only and are not saved.", DUR), 10);
-      if (v >= 5 && v <= 300){ DUR = v; DRILL = null; pills(); reset(); }
+      var v = parseInt(prompt("Seconds (5 to 900). Custom times are practice only and are not saved.", DUR), 10);
+      if (v >= 5 && v <= 900){ DUR = v; DRILL = null; pills(); reset(); }
     });
     c.title = "custom time"; c.style.marginLeft = "8px"; el.appendChild(c);
   } else if (MODE === "words"){
