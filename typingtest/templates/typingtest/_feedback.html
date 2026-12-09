@@ -1,0 +1,93 @@
+<style>
+#fbm[hidden]{display:none}
+#fbm{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.fb-card{position:relative;width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:24px 22px 22px;box-shadow:0 24px 70px rgba(0,0,0,.45);font-family:'Outfit',system-ui,sans-serif}
+.fb-card:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.fb-card h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.fb-card h2 i{color:var(--g2)}
+.fb-card p.fb-sub{margin:0 0 16px;font-size:14px;color:color-mix(in srgb,var(--ink) 65%,var(--surface))}
+.fb-x{position:absolute;right:14px;top:16px;width:34px;height:34px;border-radius:50%;border:0;background:none;color:color-mix(in srgb,var(--ink) 65%,var(--surface));font-size:17px;cursor:pointer}
+.fb-x:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.fb-kinds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.fb-kinds button{border:1px solid var(--line);background:none;color:color-mix(in srgb,var(--ink) 70%,var(--surface));border-radius:999px;padding:7px 14px;font:500 14px 'Outfit',system-ui,sans-serif;cursor:pointer}
+.fb-kinds button:hover{color:var(--ink)}
+.fb-kinds button[aria-pressed="true"]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);border-color:transparent;font-weight:700}
+.fb-card label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 60%,var(--surface));margin:0 0 5px}
+.fb-card input,.fb-card textarea{width:100%;background:color-mix(in srgb,var(--ink) 6%,var(--surface));color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:400 15px 'Outfit',system-ui,sans-serif;margin-bottom:12px}
+.fb-card textarea{min-height:110px;resize:vertical}
+.fb-card input:focus,.fb-card textarea:focus{outline:2px solid var(--g2);outline-offset:1px;border-color:transparent}
+.fb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.fb-row{grid-template-columns:1fr}}
+.fb-count{margin:-8px 2px 12px;text-align:right;font-size:12px;color:color-mix(in srgb,var(--ink) 55%,var(--surface))}
+.fb-trap{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-send{width:100%;border:0;border-radius:999px;padding:13px 20px;background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font:700 16px 'Outfit',system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}
+.fb-send:disabled{opacity:.6;cursor:wait}
+.fb-err{min-height:20px;margin:0 0 8px;font-size:14px;color:var(--bad,#ff5d6c)}
+.fb-done{text-align:center;padding:18px 4px 6px}
+.fb-done i{font-size:48px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fb-done h3{font-size:22px;margin:12px 0 6px}
+.fb-done p{margin:0 0 16px;color:color-mix(in srgb,var(--ink) 65%,var(--surface))}
+</style>
+<div id="fbm" hidden role="dialog" aria-modal="true" aria-labelledby="fbh">
+ <div class="fb-card">
+  <button class="fb-x" id="fbx" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  <form id="fbf" novalidate>
+   <h2 id="fbh"><i class="fa-solid fa-comment-dots"></i> Send feedback</h2>
+   <p class="fb-sub">Tell us what you like, what is broken, or what we should add.</p>
+   <div class="fb-kinds" id="fbk">
+    <button type="button" data-k="idea" aria-pressed="true">💡 Idea</button>
+    <button type="button" data-k="bug" aria-pressed="false">🐞 Problem</button>
+    <button type="button" data-k="love" aria-pressed="false">❤️ Love it</button>
+    <button type="button" data-k="other" aria-pressed="false">💬 Other</button>
+   </div>
+   <div class="fb-row">
+    <div><label for="fbn">Name (optional)</label><input id="fbn" maxlength="60" autocomplete="name" value="{% if user.is_authenticated %}{{ user.first_name|default:user.username }}{% endif %}"></div>
+    <div><label for="fbe">Email (optional)</label><input id="fbe" type="email" maxlength="120" autocomplete="email" placeholder="so we can reply" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}"></div>
+   </div>
+   <label for="fbt">Your message</label>
+   <textarea id="fbt" maxlength="1500" placeholder="Write here..."></textarea>
+   <div class="fb-count"><span id="fbc">0</span>/1500</div>
+   <input class="fb-trap" id="fbw" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <div class="fb-err" id="fbr" role="alert"></div>
+   <button class="fb-send" id="fbs" type="submit"><i class="fa-solid fa-paper-plane"></i> Send feedback</button>
+  </form>
+  <div class="fb-done" id="fbd" hidden>
+   <i class="fa-solid fa-circle-check"></i>
+   <h3>Thank you!</h3>
+   <p>Your feedback reached us. We read every message.</p>
+   <button class="fb-send" id="fbo" type="button">Close</button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+var $ = function(i){ return document.getElementById(i); };
+var m = $("fbm"), f = $("fbf"), kind = "idea", opener = null;
+function open(e){ if (e) e.preventDefault(); opener = document.activeElement; $("fbd").hidden = true; f.hidden = false; $("fbr").textContent = ""; m.hidden = false; setTimeout(function(){ $("fbt").focus(); }, 30); }
+function close(){ m.hidden = true; if (opener && opener.focus) try { opener.focus(); } catch (e) {} }
+document.querySelectorAll("[data-feedback]").forEach(function(a){ a.addEventListener("click", open); });
+$("fbx").onclick = $("fbo").onclick = close;
+m.addEventListener("mousedown", function(e){ if (e.target === m) close(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !m.hidden){ e.stopPropagation(); close(); } }, true);
+$("fbk").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return; kind = b.dataset.k;
+  this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+});
+$("fbt").addEventListener("input", function(){ $("fbc").textContent = this.value.length; });
+f.addEventListener("submit", function(e){
+  e.preventDefault();
+  var msg = $("fbt").value.trim(), err = $("fbr"), s = $("fbs");
+  if (msg.length < 5){ err.textContent = "Please write a little more (at least 5 characters)."; $("fbt").focus(); return; }
+  err.textContent = ""; s.disabled = true;
+  fetch("{% url 'feedback' %}", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+    body: JSON.stringify({ kind: kind, name: $("fbn").value, email: $("fbe").value, message: msg, website: $("fbw").value }) })
+  .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+  .then(function(x){
+    s.disabled = false;
+    if (x.ok){ $("fbt").value = ""; $("fbc").textContent = "0"; f.hidden = true; $("fbd").hidden = false; }
+    else err.textContent = x.j.error || "Could not send. Please try again.";
+  })
+  .catch(function(){ s.disabled = false; err.textContent = "No internet or server problem. Please try again."; });
+});
+})();
+</script>

@@ -1,6 +1,9 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
+from .models import Feedback
+
+
 
 from .models import Result, Lesson, KeyStat, Room, RoomPlayer
 
@@ -47,3 +50,14 @@ class RoomAdmin(admin.ModelAdmin):
 class RoomPlayerAdmin(admin.ModelAdmin):
     list_display = ("room", "user")
     search_fields = ("user__username",)
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ("created", "kind", "name", "email", "short")
+    list_filter = ("kind",)
+    search_fields = ("name", "email", "message")
+    readonly_fields = ("user", "name", "email", "kind", "message", "created")
+
+    def short(self, obj):
+        return obj.message[:60]

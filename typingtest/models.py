@@ -63,3 +63,12 @@ class Region(models.Model):
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE, related_name="region")
     country = models.CharField(max_length=40)
     state = models.CharField(max_length=40)
+
+
+class Feedback(models.Model):
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    name = models.CharField(max_length=60, blank=True)
+    email = models.CharField(max_length=120, blank=True)
+    kind = models.CharField(max_length=10, default="other")
+    message = models.TextField()
+    created = models.DateTimeField(auto_now_add=True)

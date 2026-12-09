@@ -172,6 +172,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
    <!-- FOOTER LINKS: change each href="#" below to your real link (the id says which one it is) -->
    <a href="mailto:typezeeworld@gmail.com" id="f-contact"><i class="fa-solid fa-envelope"></i> contact</a>
    <a href="mailto:typezeeworld@gmail.com" id="f-support"><i class="fa-solid fa-headset"></i> support</a>
+   <a href="#" id="f-feedback" data-feedback><i class="fa-solid fa-comment-dots"></i> feedback</a>
    <a href="https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ" id="f-youtube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> youtube</a>
    <a href="https://www.instagram.com/typezeeworld" id="f-instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> instagram</a>
    <a href="https://x.com/TypeZeeWorld" id="f-twitter" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> twitter</a>
@@ -526,7 +527,7 @@ var tabbed = false, idleT;
 function setFocus(on){ box.classList.toggle("blur", !on); }
 function armIdle(){ clearTimeout(idleT); idleT = setTimeout(function(){ if (!R.done) setFocus(false); }, 60000); }
 document.addEventListener("keydown", function(e){
-  var t = e.target; if (t && t.closest && (t.closest("#tzDrawer") || t.id === "ct")) return;
+  var t = e.target; if (t && t.closest && (t.closest("#tzDrawer") || t.closest("#fbm") || t.id === "ct")) return;
   setFocus(true); armIdle();
   if (R.done){
     var onCtl = t && t.closest && t.closest("button,a");
@@ -616,5 +617,6 @@ window.addEventListener("tf-settings", function(){ P = TF.load(); loadSnd(); snd
 
 sync(); reset(); armIdle();
 </script>
+{% include "typingtest/_feedback.html" %}
 </body>
 </html>

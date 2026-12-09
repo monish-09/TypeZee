@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path, include
 from django.views.generic import TemplateView
-from typingtest import auth_pages
+from typingtest import auth_pages, feedback
 
 urlpatterns = [
     path("accounts/login/", auth_pages.Login.as_view(), name="login"),
@@ -32,6 +32,7 @@ urlpatterns = [
     path("privacy/", TemplateView.as_view(template_name="registration/privacy.html"), name="privacy"),
     path("terms/", TemplateView.as_view(template_name="registration/terms.html"), name="terms"),
     path("security/", TemplateView.as_view(template_name="typingtest/security.html"), name="security"),
+    path("feedback/", feedback.submit, name="feedback"),
     path("social/", include("allauth.urls")),
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
