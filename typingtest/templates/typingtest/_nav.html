@@ -196,3 +196,27 @@ if (of) window.fetch = function(u, o){
 };
 })();
 </script>
+<script>
+/* Google Analytics: pehli asli harkat (mouse, touch, scroll, key) ke baad hi load hota hai, taaki bots kam gine jayein */
+(function () {
+  var ID = "G-DKD7SP15FC";
+  if (navigator.webdriver) return;
+  var events = ["pointermove", "pointerdown", "keydown", "touchstart", "scroll"];
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", ID);
+  }
+  events.forEach(function (e) {
+    window.addEventListener(e, start, { passive: true });
+  });
+})();
+</script>
