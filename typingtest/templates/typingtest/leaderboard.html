@@ -132,7 +132,15 @@ footer a:hover,footer button:hover{color:var(--ink)}
 </div>
 <footer>
  <div>
-  <a href="#"><i class="fa-solid fa-envelope"></i> contact</a><a href="#"><i class="fa-solid fa-headset"></i> support</a><a href="#"><i class="fa-brands fa-github"></i> github</a><a href="#"><i class="fa-brands fa-discord"></i> discord</a><a href="#"><i class="fa-brands fa-x-twitter"></i> twitter</a><a href="/terms/">terms</a><a href="/security/">security</a><a href="/privacy/">privacy</a>
+  <a href="mailto:typezeeworld@gmail.com" id="f-contact"><i class="fa-solid fa-envelope"></i> contact</a>
+  <a href="mailto:typezeeworld@gmail.com" id="f-support"><i class="fa-solid fa-headset"></i> support</a>
+  <a href="#" id="f-feedback" data-feedback><i class="fa-solid fa-comment-dots"></i> feedback</a>
+  <a href="https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ" id="f-youtube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> youtube</a>
+  <a href="https://www.instagram.com/typezeeworld" id="f-instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> instagram</a>
+  <a href="https://x.com/TypeZeeWorld" id="f-twitter" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> twitter</a>
+  <a href="/terms/" id="f-terms">terms</a>
+  <a href="/security/" id="f-security">security</a>
+  <a href="/privacy/" id="f-privacy">privacy</a>
  </div>
  <div><button type="button" id="vibe"><i class="fa-solid fa-palette"></i> vibe</button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
 </footer>
@@ -146,7 +154,7 @@ try { TF.apply(TF.load()); } catch (e) {}
     b.onclick = function(){ var k = Object.keys(TF.vibes); P = TF.load(); P.vibe = k[(k.indexOf(P.vibe) + 1) % k.length]; P.accent = null; TF.save(P); TF.apply(P); b.lastChild.textContent = " " + P.vibe + " vibe"; };
   } catch (e) {}
 })();
-document.addEventListener("keydown", function(e){ if (e.key === "Escape") location.href = "{% url 'home' %}"; });
+document.addEventListener("keydown", function(e){ if (e.target.closest && e.target.closest("#fbm, #tzDrawer")) return; if (e.key === "Escape") location.href = "{% url 'home' %}"; });
 window.addEventListener("tf-settings", function(){ location.reload(); });
 // sahi time type hote hi leaderboard khul jaye (Enter ki zarurat nahi)
 (function(){
@@ -158,5 +166,6 @@ window.addEventListener("tf-settings", function(){ location.reload(); });
   });
 })();
 </script>
+{% include "typingtest/_feedback.html" %}
 </body>
 </html>
