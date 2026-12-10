@@ -133,6 +133,7 @@ chips("tzView", [{ l: "Lines", v: "lines" }, { l: "Word", v: "word" }], viewGet(
 /* keep the menu in step when the buttons on the typing page change these */
 function mark(id, test){ $(id).querySelectorAll(".tz-chip").forEach(function(c){ c.setAttribute("aria-pressed", test(c.textContent)); }); }
 window.addEventListener("tf-settings", function(){
+  P = TF.load(); mark("tzTyp", function(t){ return t === "Stop on error" ? !!P.stop : t === "Next-key hint" ? !!P.vk : false; });
   var q = sget(); if (q.style) snd.style = q.style; if (typeof q.on === "boolean") snd.on = q.on; if (typeof q.vol === "number") snd.vol = q.vol;
   mark("tzSnd", function(t){ return (t === "On") === snd.on; }); mark("tzSty", function(t){ return t === snd.style; });
   mark("tzView", function(t){ return t.toLowerCase() === viewGet(); }); $("tzVol").value = Math.round(snd.vol * 100);

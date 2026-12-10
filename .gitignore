@@ -6,3 +6,6 @@ db.sqlite3
 staticfiles/
 node_modules/
 tailwindcss-windows-x64.exe
+backup*.json
+
+backup*.json
