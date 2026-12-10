@@ -7,6 +7,7 @@ from django.utils import timezone
 from .models import Result
 
 LANGS = ("English", "Hindi", "Urdu")
+TIMES = ("15", "30", "60", "120")   # save_result bhi yahi durations save karta hai
 
 
 def pick(value, allowed, default):
@@ -17,7 +18,9 @@ def leaderboard(request):
     g = request.GET
     period = pick(g.get("period"), ("all", "weekly", "daily"), "all")
     lang = pick(g.get("lang"), LANGS, "English") if period == "daily" else "English"
-    seconds = int(pick(g.get("time"), ("15", "60"), "15"))
+    typed = g.get("time", "").strip()     # search box ya Time buttons se
+    seconds = int(pick(typed, TIMES, "15"))
+    bad_time = typed != "" and typed not in TIMES
     sort = pick(g.get("sort"), ("score", "acc"), "score")
     xp_mode = period == "weekly"
 
@@ -70,12 +73,14 @@ def leaderboard(request):
     def url(**changes):
         q = g.copy()
         q.pop("page", None)
+        if bad_time:
+            q.pop("time", None)
         for k, v in changes.items():
             q[k] = v
         return "?" + q.urlencode()
 
     def chips(key, current, options):
-        return [{"label": label, "icon": icon, "on": value == current, "url": url(**{key: value})}
+        return [{"key": key, "label": label, "icon": icon, "on": value == current, "url": url(**{key: value})}
                 for value, label, icon in options]
 
     groups = [chips("period", period, [("all", "All-time", "fa-globe"), ("weekly", "Weekly XP", "fa-calendar"),
@@ -91,7 +96,12 @@ def leaderboard(request):
 
     top = by_score[:3] if sort == "score" else ranked[:3]
 
+    # search form submit hone par baaki filters (period, sort, lang) bane rahein
+    keep = [(k, v) for k, v in g.items() if k not in ("time", "page")]
+
     return render(request, "typingtest/leaderboard.html", {
+        "seconds": seconds, "times": TIMES, "keep": keep, "xp_mode": xp_mode,
+        "bad_time": typed[:10] if bad_time else "",
         "page": page,
         "me": me, "my_page": my_page, "groups": groups, "title": title,
         "unit": "XP" if xp_mode else "WPM", "col3": "Time typed" if xp_mode else "Raw WPM",

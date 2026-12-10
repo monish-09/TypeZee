@@ -63,6 +63,10 @@ td .pic{width:30px;height:30px;font-size:13px;border:0;display:inline-flex;margi
 .lb{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
 .side{display:flex;flex-direction:column;gap:12px}.side .card{display:flex;flex-direction:column;gap:6px;padding:12px}
 .side .btn{justify-content:flex-start;padding:0 14px}
+.find{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.find div{display:flex;gap:6px}
+.find input{flex:1;width:0;min-width:0;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--acc2);background:var(--surface);color:var(--ink);font:inherit}
+.side .find .btn{justify-content:center;padding:0 12px;background:var(--acc2);color:var(--on)}
 .main{display:flex;flex-direction:column;gap:14px;min-width:0}
 tr.me{background:color-mix(in srgb,var(--acc2) 22%,transparent)}
 .pager{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
@@ -91,11 +95,18 @@ footer a:hover,footer button:hover{color:var(--ink)}
 
  <div class="head">
   <h1><i class="fa-solid fa-trophy hi"></i> {{ title }}</h1>
+  {% if not xp_mode %}<div class="pill">Showing: <b>Time {{ seconds }}</b></div>{% endif %}
  </div>
 
  <div class="lb">
   <div class="side">
-   {% for group in groups %}<div class="card">{% for o in group %}<a class="btn{% if o.on %} on{% endif %}" href="{{ o.url }}"><i class="fa-solid {{ o.icon }}"></i> {{ o.label }}</a>{% endfor %}</div>{% endfor %}
+   {% for group in groups %}<div class="card">{% if group.0.key == "time" %}
+    <form class="find" method="get" action="{% url 'leaderboard' %}" id="find">
+     {% for k, v in keep %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+     <label class="sm" for="time">Search time (sec)</label>
+     <div><input id="time" name="time" type="text" inputmode="numeric" maxlength="3" placeholder="{{ times|join:', ' }}" autocomplete="off"><button class="btn" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button></div>
+     {% if bad_time %}<div class="sm" role="alert">"{{ bad_time }}" ka test nahi hai. Try {{ times|join:", " }}.</div>{% endif %}
+    </form>{% endif %}{% for o in group %}<a class="btn{% if o.on %} on{% endif %}" href="{{ o.url }}"><i class="fa-solid {{ o.icon }}"></i> {{ o.label }}</a>{% endfor %}</div>{% endfor %}
   </div>
   <div class="main">
    <div class="card scroll">
@@ -126,9 +137,6 @@ footer a:hover,footer button:hover{color:var(--ink)}
  <div><button type="button" id="vibe"><i class="fa-solid fa-palette"></i> vibe</button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
 </footer>
 <a class="up" href="#top" aria-label="Back to top"><i class="fa-solid fa-angles-up"></i></a>
-
-</div>
-<a class="up" href="#top" aria-label="Back to top"><i class="fa-solid fa-angles-up"></i></a>
 <script>
 try { TF.apply(TF.load()); } catch (e) {}
 (function(){
@@ -140,6 +148,15 @@ try { TF.apply(TF.load()); } catch (e) {}
 })();
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") location.href = "{% url 'home' %}"; });
 window.addEventListener("tf-settings", function(){ location.reload(); });
+// sahi time type hote hi leaderboard khul jaye (Enter ki zarurat nahi)
+(function(){
+  var f = document.getElementById("find");
+  if (!f) return;
+  f.time.addEventListener("input", function(){
+    f.time.value = f.time.value.replace(/\D/g, "");
+    if (["15", "30", "60", "120"].indexOf(f.time.value) > -1) f.submit();
+  });
+})();
 </script>
 </body>
 </html>
