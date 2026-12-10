@@ -213,7 +213,7 @@ if (of) window.fetch = function(u, o){
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
     gtag("js", new Date());
-    gtag("config", ID);
+    gtag("config", ID, { user_properties: { login_status: "{% if user.is_authenticated %}login{% else %}guest{% endif %}" } });
   }
   events.forEach(function (e) {
     window.addEventListener(e, start, { passive: true });
