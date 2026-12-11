@@ -282,7 +282,8 @@ function setHint(e){
   $("chart").dataset.ok="";
 }
 
-function show(v){["list","run","done"].forEach(x=>$(x).classList.toggle("hide",x!==v))}
+function show(v){["list","run","done"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+  const f=document.querySelector(".tzf");if(f)f.hidden=v==="run"}   // exam ke beech footer chhupa rahe
 function mmss(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 
 function renderList(){
@@ -370,5 +371,6 @@ $("back").onclick=()=>show("list");
 $("again").onclick=()=>start(ex);
 renderList();
 </script>
+{% include "typingtest/_footer.html" %}
 </body>
 </html>

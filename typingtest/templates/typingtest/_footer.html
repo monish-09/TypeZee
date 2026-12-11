@@ -1,0 +1,40 @@
+<style>
+/* chhote page par bhi footer sabse neeche rahe */
+body{display:flex;flex-direction:column;min-height:100vh;margin:0}
+body>.wrap{width:100%;box-sizing:border-box}
+.tzf{position:relative;z-index:1;margin-top:auto;display:flex;justify-content:space-between;gap:12px;padding:14px 28px 14px;font:400 13px "Roboto Mono",ui-monospace,monospace;color:color-mix(in srgb,var(--ink) 58%,var(--bg))}
+.tzf[hidden]{display:none}
+.tzf div{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.tzf a,.tzf button{color:inherit;text-decoration:none;background:none;border:0;font:inherit;padding:0;cursor:pointer}
+.tzf a:hover,.tzf button:hover{color:var(--ink)}
+@media (max-width:820px){.tzf{flex-direction:column;gap:6px;font-size:11px;padding:12px 14px}.tzf div{gap:10px}}
+</style>
+<footer class="tzf">
+ <div>
+  <a href="mailto:typezeeworld@gmail.com"><i class="fa-solid fa-envelope"></i> contact</a>
+  <a href="mailto:typezeeworld@gmail.com"><i class="fa-solid fa-headset"></i> support</a>
+  <a href="#" data-feedback><i class="fa-solid fa-comment-dots"></i> feedback</a>
+  <a href="https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> youtube</a>
+  <a href="https://www.instagram.com/typezeeworld" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> instagram</a>
+  <a href="https://x.com/TypeZeeWorld" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> twitter</a>
+  <a href="/terms/">terms</a>
+  <a href="/security/">security</a>
+  <a href="/privacy/">privacy</a>
+ </div>
+ <div><button type="button" id="tzfVibe"><i class="fa-solid fa-palette"></i> <span>vibe</span></button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
+</footer>
+<script>
+(function(){
+  var b = document.getElementById("tzfVibe");
+  if (!window.TF) return;
+  function label(){ var P = TF.load(); b.querySelector("span").textContent = (P.accent ? "custom" : P.vibe) + " vibe"; }
+  b.onclick = function(){
+    var P = TF.load(), k = Object.keys(TF.vibes);
+    P.vibe = k[(k.indexOf(P.vibe) + 1) % k.length]; P.accent = null;
+    TF.save(P); TF.apply(P); window.dispatchEvent(new Event("tf-settings"));
+  };
+  window.addEventListener("tf-settings", label);
+  label();
+})();
+</script>
+{% include "typingtest/_feedback.html" %}

@@ -158,8 +158,10 @@ $("size").oninput = function(){ S.size = +this.value; commit(); };
 $("vol").oninput = function(){ soundVol(this.value / 100); mark(); };
 $("stop").onclick = function(){ S.stop = !S.stop; commit(); };
 $("vk").onclick = function(){ S.vk = !S.vk; commit(); };
+window.addEventListener("tf-settings", function(){ S = TF.load(); mark(); });
 mark();
 })();
 </script>
+{% include "typingtest/_footer.html" %}
 </body>
 </html>
