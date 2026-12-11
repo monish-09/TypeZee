@@ -1,0 +1,88 @@
+<!-- TypeZee premium: har nayi tab ka intro aur hover effects.
+     Saare rang theme se aate hain. Hatana ho to home.html se is file ki include line hata do. -->
+<style>
+/* ---------- intro (sirf pehli visit) ---------- */
+#tzIntro{display:none}
+html.tz-intro #tzIntro{display:flex;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;cursor:pointer;
+ background:radial-gradient(700px circle at 50% 45%,color-mix(in srgb,var(--g1) 24%,var(--bg)),var(--bg) 75%);
+ animation:tzClose .8s cubic-bezier(.65,0,.25,1) 1.7s forwards}
+.tzi-keys{display:flex;gap:min(10px,1.6vw);animation:tzAway .45s cubic-bezier(.5,0,.8,.4) 1.5s forwards}
+.tzi-keys span{animation:tzIn .3s cubic-bezier(.2,.9,.3,1.35) calc(var(--i)*50ms) backwards}
+.tzi-keys b{display:flex;align-items:center;justify-content:center;width:min(68px,11vw);height:min(74px,12.5vw);border-radius:min(18px,3vw);
+ background:var(--surface);color:var(--ink);font:800 min(40px,6.4vw) 'Outfit',system-ui,sans-serif;
+ box-shadow:0 7px 0 var(--line),0 14px 28px rgba(0,0,0,.12);animation:tzPress .35s ease calc(.3s + var(--i)*130ms)}
+@keyframes tzIn{from{opacity:0;transform:translateY(18px) scale(.85)}}
+@keyframes tzPress{45%{transform:translateY(6px);color:var(--on,#fff);background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 1px 0 var(--g2),0 0 32px color-mix(in srgb,var(--g1) 60%,transparent)}}
+@keyframes tzAway{to{opacity:0;transform:translateY(-70px) scale(.9)}}
+@keyframes tzClose{from{clip-path:circle(150% at 6% 7%)}to{clip-path:circle(0% at 6% 7%);visibility:hidden}}
+@keyframes tzRise{from{opacity:0;transform:translateY(16px)}}
+html.tz-intro .navwrap .nav,html.tz-intro .app>.top,html.tz-intro .app>.row,html.tz-intro .app>main,html.tz-intro .app>.hints,html.tz-intro .app>footer{animation:tzRise .45s cubic-bezier(.2,.8,.2,1) backwards}
+html.tz-intro .navwrap .nav{animation-delay:1.95s}
+html.tz-intro .app>.top{animation-delay:2s}
+html.tz-intro .app>.row{animation-delay:2.05s}
+html.tz-intro .app>main{animation-delay:2.1s}
+html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
+
+/* ---------- hover (sirf mouse wale device par) ---------- */
+.tzw{display:inline-block;font-style:normal}
+@media (hover:hover){
+ .navwrap .nav .burger,.navwrap .nav .logo,.navwrap .nav nav a,.tzw,.stats div,.mt,.mt button,.lbtn,.restart,.strict,.strict button,kbd,.app footer a,.app footer button{transition:transform .22s cubic-bezier(.2,.9,.3,1.4),box-shadow .25s,background-color .2s,color .2s,letter-spacing .25s,text-shadow .25s}
+ .navwrap .nav .burger:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--g2) 30%,transparent)}
+ .navwrap .nav .logo{display:inline-block}
+ .navwrap .nav .logo:hover{letter-spacing:.03em}
+ .navwrap .nav nav a:not(.tz-acc){position:relative}
+ .navwrap .nav nav a:not(.tz-acc)::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--g1),var(--g2));transform:scaleX(0);transition:transform .28s}
+ .navwrap .nav nav a:not(.tz-acc):hover{background:color-mix(in srgb,var(--surface) 80%,transparent);transform:translateY(-2px)}
+ .navwrap .nav nav a:not(.tz-acc):hover::after{transform:scaleX(1)}
+ .navwrap .nav nav a.tz-acc:hover{transform:scale(1.1)}
+ .tzw:hover{transform:translateY(-6px);text-shadow:0 12px 22px color-mix(in srgb,var(--g1) 40%,transparent)}
+ .stats div:hover{transform:translateY(-5px)}
+ .mt:hover,.strict:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--g1) 35%,transparent),0 12px 30px color-mix(in srgb,var(--g2) 20%,transparent);background:var(--surface)}
+ .mt button:hover:not(:disabled),.strict button[aria-pressed="false"]:hover{background:color-mix(in srgb,var(--g1) 16%,transparent);color:var(--ink);transform:translateY(-2px)}
+ .mt button:active:not(:disabled),.strict button:active{transform:scale(.94)}
+ .lbtn:hover{background:color-mix(in srgb,var(--surface) 80%,transparent);transform:translateY(-2px)}
+ .restart:hover{transform:rotate(180deg) scale(1.18);color:var(--g2)}
+ kbd:hover{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on,#fff);box-shadow:0 4px 12px color-mix(in srgb,var(--g2) 35%,transparent)}
+ .app footer a,.app footer button{position:relative}
+ .app footer a:hover,.app footer button:hover{transform:translateY(-3px)}
+ .app footer a::after,.app footer button::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:linear-gradient(90deg,var(--g1),var(--g2));transform:scaleX(0);transform-origin:left;transition:transform .25s}
+ .app footer a:hover::after,.app footer button:hover::after{transform:scaleX(1)}
+}
+</style>
+<div id="tzIntro" aria-hidden="true"><div class="tzi-keys">
+ <span style="--i:0"><b style="--i:0">T</b></span><span style="--i:1"><b style="--i:1">y</b></span><span style="--i:2"><b style="--i:2">p</b></span><span style="--i:3"><b style="--i:3">e</b></span><span style="--i:4"><b style="--i:4">Z</b></span><span style="--i:5"><b style="--i:5">e</b></span><span style="--i:6"><b style="--i:6">e</b></span>
+</div></div>
+<script>
+(function(){
+  var root = document.documentElement, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* intro har nayi tab (ya naye browser window) mein chalta hai; usi tab mein refresh ya doosre page se wapas aane par nahi */
+  var K = "tz-intro-seen", first = true;
+  try { if (sessionStorage.getItem(K)) first = false; else sessionStorage.setItem(K, "1"); } catch (e) {}
+  if (first && !reduce){
+    var box = document.getElementById("tzIntro"), t1, t2;
+    var done = function(){ clearTimeout(t1); clearTimeout(t2); root.classList.remove("tz-intro"); document.removeEventListener("keydown", done); };
+    root.classList.add("tz-intro");
+    t1 = setTimeout(function(){ box.remove(); }, 2550);
+    t2 = setTimeout(done, 2700);
+    box.onclick = done;
+    document.addEventListener("keydown", done);
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    /* heading ke har shabd par hover */
+    var h = document.querySelector(".app h1");
+    if (h){
+      var walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), nodes = [];
+      while (walk.nextNode()) nodes.push(walk.currentNode);
+      nodes.forEach(function(n){
+        var f = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function(w){
+          if (!w.trim()){ f.appendChild(document.createTextNode(w)); return; }
+          var i = document.createElement("i"); i.className = "tzw"; i.textContent = w; f.appendChild(i);
+        });
+        n.parentNode.replaceChild(f, n);
+      });
+    }
+  });
+})();
+</script>
