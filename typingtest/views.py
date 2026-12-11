@@ -18,11 +18,13 @@ def home(request):
                   {"lesson": None, "lesson_text": None, "lesson_lang": None})
 
 
+@login_required
 def lessons(request):
     items = Lesson.objects.order_by("language", "title")
     return render(request, "typingtest/lessons.html", {"lessons": items})
 
 
+@login_required
 def lesson_detail(request, pk):
     lesson = get_object_or_404(Lesson, pk=pk)
     clean_text = " ".join(lesson.text.split())
@@ -160,5 +162,6 @@ def guide(request):
 
 # ---------------- exam (typeZee) ----------------
 
+@login_required
 def exam(request):
     return render(request, "typingtest/exam.html")

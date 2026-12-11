@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.utils import timezone
@@ -14,6 +15,7 @@ def pick(value, allowed, default):
     return value if value in allowed else default
 
 
+@login_required
 def leaderboard(request):
     g = request.GET
     period = pick(g.get("period"), ("all", "weekly", "daily"), "all")
