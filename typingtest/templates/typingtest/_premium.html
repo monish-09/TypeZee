@@ -1,4 +1,4 @@
-<!-- TypeZee premium: har nayi tab ka intro aur hover effects.
+<!-- TypeZee premium: har nayi tab ka intro aur hover effects (poori site).
      Saare rang theme se aate hain. Hatana ho to home.html se is file ki include line hata do. -->
 <style>
 /* ---------- intro (sirf pehli visit) ---------- */
@@ -37,6 +37,9 @@ html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
  .navwrap .nav nav a.tz-acc:hover{transform:scale(1.1)}
  .tzw:hover{transform:translateY(-6px);text-shadow:0 12px 22px color-mix(in srgb,var(--g1) 40%,transparent)}
  .stats div:hover{transform:translateY(-5px)}
+ .tzw,.stats div{position:relative}
+ .tzw::after,.stats div::after{content:"";position:absolute;left:6%;right:6%;bottom:-2px;height:16px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,var(--g2),color-mix(in srgb,var(--g1) 60%,transparent) 65%,transparent);filter:blur(8px);opacity:0;transform:scaleX(.4);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1)}
+ .tzw:hover::after,.stats div:hover::after{opacity:1;transform:scaleX(1)}
  .mt:hover,.strict:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--g1) 35%,transparent),0 12px 30px color-mix(in srgb,var(--g2) 20%,transparent);background:var(--surface)}
  .mt button:hover:not(:disabled),.strict button[aria-pressed="false"]:hover{background:color-mix(in srgb,var(--g1) 16%,transparent);color:var(--ink);transform:translateY(-2px)}
  .mt button:active:not(:disabled),.strict button:active{transform:scale(.94)}
@@ -47,6 +50,16 @@ html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
  .app footer a:hover,.app footer button:hover{transform:translateY(-3px)}
  .app footer a::after,.app footer button::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:linear-gradient(90deg,var(--g1),var(--g2));transform:scaleX(0);transform-origin:left;transition:transform .25s}
  .app footer a:hover::after,.app footer button:hover::after{transform:scaleX(1)}
+ /* side menu */
+ .tz-x,.tz-item,.tz-chip{transition:transform .22s cubic-bezier(.2,.9,.3,1.4),box-shadow .25s,background-color .2s,color .2s}
+ .tz-x:hover{transform:rotate(90deg);box-shadow:0 0 0 2px var(--g2)}
+ a.tz-item:hover{transform:translateX(5px)}
+ .tz-item.on:hover{box-shadow:0 8px 22px color-mix(in srgb,var(--g2) 35%,transparent)}
+ .tz-chip:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--g1) 18%,transparent);transform:translateY(-2px)}
+ .tz-sw .tz-chip:hover:not([aria-pressed="true"]){background:none;transform:none}
+ .tz-sw .tz-chip:hover::after{box-shadow:0 0 0 2px var(--g2)}
+ .tz-chip:active{transform:scale(.95)}
+ .tz-drawer .tz-logo:hover{letter-spacing:.03em}
 }
 </style>
 <div id="tzIntro" aria-hidden="true"><div class="tzi-keys">
@@ -55,7 +68,7 @@ html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
 <script>
 (function(){
   var root = document.documentElement, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* intro har nayi tab (ya naye browser window) mein chalta hai; usi tab mein refresh ya doosre page se wapas aane par nahi */
+  /* intro har nayi tab mein chalta hai; usi tab mein refresh ya doosre page se wapas aane par nahi */
   var K = "tz-intro-seen", first = true;
   try { if (sessionStorage.getItem(K)) first = false; else sessionStorage.setItem(K, "1"); } catch (e) {}
   if (first && !reduce){
