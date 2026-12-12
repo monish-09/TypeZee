@@ -17,6 +17,8 @@ html.tz-intro #tzIntro{display:flex;position:fixed;inset:0;z-index:100;align-ite
 @keyframes tzClose{from{clip-path:circle(150% at 6% 7%)}to{clip-path:circle(0% at 6% 7%);visibility:hidden}}
 @keyframes tzRise{from{opacity:0;transform:translateY(16px)}}
 html.tz-intro .navwrap .nav,html.tz-intro .app>.top,html.tz-intro .app>.row,html.tz-intro .app>main,html.tz-intro .app>.hints,html.tz-intro .app>footer{animation:tzRise .45s cubic-bezier(.2,.8,.2,1) backwards}
+/* page poora load hone tak animation ruki rehti hai, taaki pehli baar bhi smooth chale */
+html.tz-intro:not(.tz-go) #tzIntro,html.tz-intro:not(.tz-go) #tzIntro *,html.tz-intro:not(.tz-go) .navwrap .nav,html.tz-intro:not(.tz-go) .app>.top,html.tz-intro:not(.tz-go) .app>.row,html.tz-intro:not(.tz-go) .app>main,html.tz-intro:not(.tz-go) .app>.hints,html.tz-intro:not(.tz-go) .app>footer{animation-play-state:paused!important}
 html.tz-intro .navwrap .nav{animation-delay:1.95s}
 html.tz-intro .app>.top{animation-delay:2s}
 html.tz-intro .app>.row{animation-delay:2.05s}
@@ -72,13 +74,23 @@ html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
   var K = "tz-intro-seen", first = true;
   try { if (sessionStorage.getItem(K)) first = false; else sessionStorage.setItem(K, "1"); } catch (e) {}
   if (first && !reduce){
-    var box = document.getElementById("tzIntro"), t1, t2;
-    var done = function(){ clearTimeout(t1); clearTimeout(t2); root.classList.remove("tz-intro"); document.removeEventListener("keydown", done); };
+    var box = document.getElementById("tzIntro"), t1, t2, started = false;
+    var done = function(){ started = true; clearTimeout(t1); clearTimeout(t2); root.classList.remove("tz-intro"); if (box) box.remove(); document.removeEventListener("keydown", done); };
+    var go = function(){
+      if (started) return; started = true;
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        root.classList.add("tz-go");
+        t1 = setTimeout(function(){ box.remove(); }, 2550);
+        t2 = setTimeout(done, 2700);
+      }); });
+    };
     root.classList.add("tz-intro");
-    t1 = setTimeout(function(){ box.remove(); }, 2550);
-    t2 = setTimeout(done, 2700);
     box.onclick = done;
     document.addEventListener("keydown", done);
+    /* load + fonts ke baad shuru; net bahut slow ho to 4 second baad bhi shuru */
+    var ready = function(){ if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go(); };
+    if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
+    setTimeout(go, 4000);
   }
 
   document.addEventListener("DOMContentLoaded", function(){
