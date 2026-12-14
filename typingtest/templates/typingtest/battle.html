@@ -9,6 +9,11 @@
 <script src="{% static 'typingtest/theme.js' %}"></script>
 <style>:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}</style>
 <link rel="stylesheet" href="{% static 'typingtest/battle.css' %}">
+<style>
+.modes .card{transition:transform .18s ease,box-shadow .18s ease}
+.modes .card:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(0,0,0,.28)}
+@media (prefers-reduced-motion:reduce){.modes .card{transition:none}.modes .card:hover{transform:none}}
+</style>
 </head>
 <body>
 <div class="blob"></div><div class="blob b2"></div>
@@ -16,12 +21,9 @@
 <div class="wrap">
 
   <h1>Battle <em>arena</em></h1>
-  <p class="sub">Race real people on the same text. Highest WPM wins.</p>
+  <p class="sub">Race real people on the same English text. Highest WPM wins.</p>
   {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
   <div class="msg" id="flash" hidden></div>
-
-  <h2 style="margin-top:0">Battle language</h2>
-  <div class="row" id="lg" style="justify-content:flex-start;margin-bottom:20px"></div>
 
   <div class="modes">
     <div class="card glass">
@@ -57,17 +59,9 @@
 <script>
 (function(){
 var $ = function(i){ return document.getElementById(i); };
+/* Battle is English only */
 var ME = JSON.parse($("me-d").textContent), ROOM = "{% url 'battle' %}", LANG = "English", searching = false, invite = null;
 var QS = $("qs").textContent;
-
-function langRow(){
-  var c = $("lg"); c.innerHTML = "";
-  ["English", "Hindi", "Urdu"].forEach(function(l){
-    var b = document.createElement("button"); b.className = "chip"; b.textContent = l; b.setAttribute("aria-pressed", l === LANG);
-    b.onclick = function(){ if (searching) return; LANG = l; langRow(); }; c.appendChild(b);
-  });
-}
-langRow();
 
 var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/lobby/");
 function send(o){ o.language = LANG; if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
@@ -77,9 +71,9 @@ ws.onmessage = function(e){
   var m = JSON.parse(e.data);
   if (m.t === "online") online(m.users);
   else if (m.t === "go") location.href = ROOM + m.code + "/";
-  else if (m.t === "searching"){ searching = true; $("qm").textContent = "Cancel search"; $("qs").textContent = "Searching for an opponent… (" + LANG + ")"; }
+  else if (m.t === "searching"){ searching = true; $("qm").textContent = "Cancel search"; $("qs").textContent = "Searching for an opponent…"; }
   else if (m.t === "idle"){ searching = false; $("qm").textContent = "Find opponent"; $("qs").textContent = QS; }
-  else if (m.t === "invite"){ invite = m; $("tmsg").textContent = m.from + " challenged you to a " + m.language + " battle!"; $("toast").hidden = false; }
+  else if (m.t === "invite"){ invite = m; $("tmsg").textContent = m.from + " challenged you to a battle!"; $("toast").hidden = false; }
   else if (m.t === "error") flash(m.msg);
 };
 $("qm").onclick = function(){ send({ action: searching ? "cancel" : "find" }); };

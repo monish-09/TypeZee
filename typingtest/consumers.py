@@ -13,7 +13,7 @@ from .words import make_text
 
 COUNTDOWN = 4
 MAX_WPM = 300
-LANGS = ("English", "Hindi", "Urdu")
+LANGS = ("English",)  # Battle is English only
 DURS = (15, 30, 60)
 CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -157,10 +157,11 @@ class BattleConsumer(AsyncJsonWebsocketConsumer):
         return max(0, min(pos, len(room.text), int(MAX_WPM * 5 / 60 * t) + 10))
 
     def _player(self):
-        room = Room.objects.filter(code=self.code).first()
-        if not room:
+        """Room and this player's row in ONE query (progress arrives many times a second)."""
+        p = RoomPlayer.objects.select_related("room").filter(room__code=self.code, user=self.user).first()
+        if not p:
             return None, None
-        return room, room.players.filter(user=self.user).first()
+        return p.room, p
 
     @dbs
     def progress(self, c):

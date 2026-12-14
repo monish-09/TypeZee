@@ -4,11 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Room {{ code }} – TypeZee</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari&family=Noto+Naskh+Arabic&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Roboto+Mono:wght@400;500&family=Outfit:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>
 <style>:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}</style>
 <link rel="stylesheet" href="{% static 'typingtest/battle.css' %}">
+<style>
+/* ---------- premium race screen (same look as the home page test) ---------- */
+#race,#count,#result{--racc:var(--g1);--racc2:var(--g2);--rink:var(--ink,#f4f1fb);--rbad:var(--bad,#ff5d6c);--rmuted:var(--muted,#7c7f8c);--rsub:color-mix(in srgb,var(--rink) 58%,var(--bg,#0f1a17));--rline:var(--line,#2b3042)}
+#inp{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px}
+.zpanel{background:color-mix(in srgb,var(--surface,#1b2230) 86%,transparent);border:1px solid var(--rline);border-radius:26px;padding:clamp(18px,3vw,34px);box-shadow:0 24px 60px rgba(0,0,0,.25);text-align:left}
+body.racing .blob{display:none}
+body.racing{background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 30%,var(--bg)),transparent 70%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--g2) 22%,var(--bg)),transparent 70%),var(--bg);background-attachment:fixed}
+.zhud{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:12px 44px;margin-bottom:clamp(14px,2.6vh,26px);font-family:'Outfit',system-ui,sans-serif}
+.zhud div{display:flex;align-items:baseline;gap:10px;font-size:16px;color:var(--rsub)}
+.zhud strong{font-size:clamp(34px,4.6vw,54px);font-weight:800;line-height:1;color:var(--rink);font-variant-numeric:tabular-nums}
+.zhud #tl{background:linear-gradient(90deg,var(--racc),var(--racc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#lanes{display:grid;gap:10px;margin-bottom:clamp(16px,3vh,30px)}
+.zlane{display:grid;grid-template-columns:minmax(70px,130px) 1fr 52px;gap:14px;align-items:center;font:500 13px 'Roboto Mono',monospace;color:var(--rsub)}
+.zlane .znm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zlane.me .znm,.zlane.me .zw{color:var(--rink);font-weight:700}
+.ztrack{height:9px;border-radius:99px;background:color-mix(in srgb,var(--rink) 10%,transparent);overflow:hidden}
+.ztrack i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--racc),var(--racc2));transition:width .5s linear}
+.zlane.me .ztrack i{box-shadow:0 0 12px var(--racc2)}
+.zw{text-align:right;font-variant-numeric:tabular-nums}
+.words{--lh:clamp(46px,6.6vh,64px);width:100%;height:calc(var(--lh)*3);overflow:hidden;position:relative;font-family:'Roboto Mono',monospace;font-size:clamp(20px,2.3vw,30px);line-height:var(--lh);color:var(--rmuted);text-align:left;cursor:text;contain:content}
+.words .inner{position:relative;white-space:pre-wrap;will-change:transform;transition:transform .12s,filter .2s,opacity .2s}
+.words.blur .inner{filter:blur(6px);opacity:.5}
+.words.blur .caret{display:none!important}
+.words .c.ok{color:var(--rink)}
+.words .c.bad{color:var(--rbad);text-decoration:underline wavy var(--rbad);text-decoration-thickness:2px;text-underline-offset:.2em;text-decoration-skip-ink:none}
+.words .c.sp.bad{text-decoration:none;background:color-mix(in srgb,var(--rbad) 32%,transparent);border-radius:3px}
+.caret{position:absolute;width:3px;height:1.3em;background:var(--racc2);transition:left .09s,top .09s;border-radius:2px;pointer-events:none;box-shadow:0 0 10px var(--racc2),0 0 3px var(--racc2)}
+.caret.idle{animation:zbl 1s steps(1) infinite}
+@keyframes zbl{50%{opacity:0}}
+.zfocus{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:12px;font:500 20px 'Roboto Mono',monospace;color:var(--rink);z-index:4;cursor:pointer;text-align:center}
+.words.blur .zfocus{display:flex}
+#fin{margin:16px 0 0;text-align:center;color:var(--rsub);font:500 15px 'Roboto Mono',monospace}
+/* countdown */
+.zbig{font:800 clamp(90px,16vw,170px)/1 'Outfit',system-ui,sans-serif;background:linear-gradient(90deg,var(--racc),var(--racc2));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.zbig.pop{animation:zpop .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes zpop{0%{transform:scale(1.5);opacity:0}60%{opacity:1}100%{transform:scale(1)}}
+/* result */
+.ztiles{display:flex;justify-content:center;gap:clamp(18px,5vw,64px);margin:6px 0 24px;font-family:'Outfit',system-ui,sans-serif;flex-wrap:wrap}
+.ztiles div{text-align:center;color:var(--rsub);font-size:15px}
+.ztiles strong{display:block;font-size:clamp(46px,6vw,76px);font-weight:800;line-height:1.1;background:linear-gradient(90deg,var(--racc),var(--racc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.zrk{display:grid;grid-template-columns:44px 1fr auto auto;gap:14px;align-items:center;padding:13px 18px;margin-top:8px;border-radius:14px;background:color-mix(in srgb,var(--rink) 5%,transparent);border:1px solid transparent;font:500 15px 'Roboto Mono',monospace;color:var(--rsub);text-align:left}
+.zrk.first{background:color-mix(in srgb,var(--racc) 16%,transparent)}
+.zrk.me{border-color:var(--racc2);color:var(--rink)}
+.zrk span:nth-child(3){color:var(--rink);font-weight:700}
+@media (max-width:640px){.zlane{grid-template-columns:70px 1fr 44px;gap:8px}.zrk{grid-template-columns:34px 1fr auto;font-size:13px}.zrk span:nth-child(4){display:none}}
+@media (prefers-reduced-motion:reduce){.words .inner,.caret,.ztrack i{transition:none}.caret.idle{animation:none}.zbig.pop{animation:none}}
+</style>
 </head>
 <body>
 <div class="blob"></div><div class="blob b2"></div>
@@ -21,27 +68,35 @@
     <button class="chip" id="copy">Copy ID</button>
     <h2>Players <span id="pc"></span></h2><div id="pls"></div>
     <h2>Race time</h2><div class="row" id="tm"></div>
-    <h2>Language</h2><div class="row" id="lm"></div>
     <p class="sub" id="wait">Connecting…</p>
     <div class="row"><button class="btn" id="go" hidden>Start battle</button><button class="btn ghost" id="leave">Leave</button></div>
   </div></section>
 
-  <section id="count" hidden><div class="glass panel" style="padding:40px 20px"><div class="sub" style="margin:0">Get ready</div><div class="big" id="cn">…</div></div></section>
+  <section id="count" hidden><div class="zpanel" style="padding:40px 20px;text-align:center"><div class="sub" style="margin:0">Get ready</div><div class="zbig" id="cn">…</div></div></section>
 
-  <section id="race" hidden><div class="glass panel" id="card" style="text-align:left">
-    <div class="hud"><div><b id="tl">0</b> <small>sec</small></div><div><b id="mw">0</b> <small>WPM</small></div></div>
-    <div id="lanes"></div><div id="text"></div>
-    <div class="fmsg" id="fm" hidden>Click here and start typing ⌨️</div>
-    <p class="sub" id="fin" hidden style="margin:14px 0 0">Time’s up! Waiting for everyone…</p>
+  <section id="race" hidden><div class="zpanel" id="card">
+    <div class="zhud">
+      <div><strong id="tl">0</strong>sec</div>
+      <div><strong id="mw">0</strong>WPM</div>
+      <div><strong id="ma">100%</strong>accuracy</div>
+    </div>
+    <div id="lanes"></div>
+    <div class="words" id="box">
+      <div class="inner" id="ztext"></div>
+      <div class="zfocus" id="fm">⌨️ Click here or press any key to focus</div>
+    </div>
+    <p id="fin" hidden>Time’s up! Waiting for everyone…</p>
   </div></section>
 
-  <section id="result" hidden><div class="glass panel">
-    <p class="win" id="rt"></p><p class="sub" id="rs"></p><div id="rl"></div>
+  <section id="result" hidden><div class="zpanel" style="text-align:center">
+    <p class="win" id="rt"></p><p class="sub" id="rs"></p>
+    <div class="ztiles"><div><small>wpm</small><strong id="rw">0</strong></div><div><small>accuracy</small><strong id="ra">0%</strong></div></div>
+    <div id="rl"></div>
     <div class="row" style="margin-top:22px"><a class="btn" href="{% url 'battle' %}" style="text-decoration:none">Back to lobby</a></div>
   </div></section>
 </div>
 <button class="btn sm" id="snd" hidden>🔊 Tap to enable sound</button>
-<input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type here">
+<input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here">
 
 {{ code|json_script:"code-d" }}
 {{ user.username|json_script:"me-d" }}
@@ -50,7 +105,8 @@
 var $ = function(i){ return document.getElementById(i); };
 var CODE = JSON.parse($("code-d").textContent), ME = JSON.parse($("me-d").textContent), LOBBY = "{% url 'battle' %}";
 var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/battle/" + CODE + "/");
-var S = { players: [], host: "", duration: 30, language: "English" }, R = {}, T = $("text"), inp = $("inp");
+/* Battle is English only */
+var S = { players: [], host: "", duration: 30, language: "English" }, R = {}, T = $("ztext"), box = $("box"), inp = $("inp");
 var NAMES = {};
 function nm(u){ return NAMES[u] || u; }
 
@@ -66,18 +122,29 @@ var AC = null;
 function ac(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
 function env(g, t, d, p){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(p, 0.0002), t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + d); }
 function tone(ty, f, d, p, dl){ var c = ac(), t = c.currentTime + (dl || 0), o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.value = f; env(g, t, d, p * SND.vol); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); }
+var NB = {};
+function nbuf(c, d){
+  if (!NB[d]){ var n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); for (var i = 0; i < n; i++) a[i] = Math.random() * 2 - 1; NB[d] = b; }
+  return NB[d];
+}
 function noise(f, q, d, p){
-  var c = ac(), t = c.currentTime, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0);
-  for (var i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
-  var s = c.createBufferSource(); s.buffer = b;
+  var c = ac(), t = c.currentTime, s = c.createBufferSource(); s.buffer = nbuf(c, d);
   var fl = c.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = f; fl.Q.value = q;
   var g = c.createGain(); env(g, t, d, p * SND.vol);
   s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t);
+}
+function bubble(sp){
+  var c = ac(), t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = (sp ? 380 : 520) + Math.random() * 120;
+  o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.2, t + 0.07);
+  env(g, t, 0.09, 0.55 * SND.vol); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.11);
 }
 function snd(fn){ if (!SND.on || !SND.vol) return; try { fn(); } catch (e) {} }
 function click(sp){ snd(function(){
   if (SND.style === "Mechanical"){ noise(sp ? 1400 : 2600, 1.2, 0.04, 0.9); tone("sine", sp ? 160 : 220, 0.05, 0.5); }
   else if (SND.style === "Soft"){ tone("triangle", sp ? 420 : 640, 0.05, 0.35); }
+  else if (SND.style === "Tick"){ noise(sp ? 3200 : 4600, 2, 0.02, 0.8); tone("sine", sp ? 1500 : 2200, 0.015, 0.12); }
+  else if (SND.style === "Click"){ noise(sp ? 2200 : 3400, 1.4, 0.03, 0.9); tone("square", sp ? 240 : 320, 0.03, 0.18); }
+  else if (SND.style === "Bubble"){ bubble(sp); }
   else { noise(sp ? 900 : 1500, 0.8, 0.06, 1); tone("square", sp ? 90 : 130, 0.04, 0.25); }
 }); }
 function wrongS(){ snd(function(){ tone("sawtooth", 120, 0.12, 0.25); }); }
@@ -106,12 +173,12 @@ function chips(id, list, cur, key, fmt){
   list.forEach(function(v){
     var b = document.createElement("button"); b.className = "chip"; b.textContent = fmt ? fmt(v) : v;
     b.setAttribute("aria-pressed", v === cur); b.disabled = ME !== S.host || S.quick;
-    b.onclick = function(){ var o = { action: "set", duration: S.duration, language: S.language }; o[key] = v; send(o); };
+    b.onclick = function(){ var o = { action: "set", duration: S.duration, language: "English" }; o[key] = v; send(o); };
     c.appendChild(b);
   });
 }
 function room(m){
-  if (R.run || R.over) return;
+  if (R.run || R.over || R.t0) return;
   S = m; var L = $("pls"); L.innerHTML = "";
   m.players.forEach(function(n){
     var d = document.createElement("div"), a = document.createElement("div"), s = document.createElement("span");
@@ -122,7 +189,6 @@ function room(m){
   });
   $("pc").textContent = "(" + m.players.length + " / 9)";
   chips("tm", [15, 30, 60], m.duration, "duration", function(v){ return v + "s"; });
-  chips("lm", ["English", "Hindi", "Urdu"], m.language, "language");
   var host = ME === m.host; $("go").hidden = !host || m.quick; $("go").disabled = m.players.length < 2;
   $("wait").textContent = m.quick ? (m.players.length < 2 ? "Waiting for your opponent to join…" : "Match found! Starting automatically…")
     : host ? (m.players.length < 2 ? "Share the room ID. You need at least 1 friend to start (max 8)." : "Everyone in? Start the battle.") : "Waiting for the host to start…";
@@ -132,69 +198,144 @@ $("go").onclick = function(){ send({ action: "start" }); };
 $("leave").onclick = function(){ send({ action: "leave" }); setTimeout(function(){ location.href = LOBBY; }, 150); };
 $("copy").onclick = function(){ var b = this; try { navigator.clipboard.writeText(CODE); } catch (e) {} b.textContent = "Copied!"; setTimeout(function(){ b.textContent = "Copy ID"; }, 1500); };
 
-/* countdown and race */
+/* countdown */
 function start(m){
   var off = m.server_now - Date.now();
-  R = { text: m.text, dur: m.duration, lang: m.language, t0: m.start_at - off, run: false, over: false, last: -1, names: m.players };
-  show("count");
+  R = { text: m.text, dur: m.duration, t0: m.start_at - off, run: false, over: false, last: -1, names: m.players, keys: 0, hit: 0, lastN: 0, prev: 0, off: 0, sp: [] };
+  document.body.classList.add("racing"); show("count");
   R.cd = setInterval(function(){
     var l = R.t0 - Date.now();
-    if (l > 0){ var c = Math.ceil(l / 1000); if (c !== R.shown){ R.shown = c; $("cn").textContent = c; beep(560, 0.16); } } else { clearInterval(R.cd); begin(); }
+    if (l > 0){
+      var c = Math.ceil(l / 1000);
+      if (c !== R.shown){ R.shown = c; var cn = $("cn"); cn.textContent = c; cn.classList.remove("pop"); void cn.offsetWidth; cn.classList.add("pop"); beep(560, 0.16); }
+    } else { clearInterval(R.cd); begin(); }
   }, 100);
 }
+
+/* ---------- race: same text, caret and scoring as the home page test ---------- */
+var MC = null;
+function metrics(){
+  if (!MC){ var cs = getComputedStyle(box); MC = { lh: parseFloat(cs.lineHeight) || box.clientHeight / 3, fs: parseFloat(cs.fontSize) }; }
+  return MC;
+}
+function build(){
+  T.innerHTML = ""; R.sp = []; R.off = 0; R.n = 0; R.prev = 0; MC = null;
+  R.caret = document.createElement("div"); R.caret.className = "caret"; T.appendChild(R.caret);
+  var f = document.createDocumentFragment();
+  for (var i = 0; i < R.text.length; i++){ var s = document.createElement("span"); s.className = "c" + (R.text[i] === " " ? " sp" : ""); s.textContent = R.text[i]; f.appendChild(s); R.sp.push(s); }
+  T.insertBefore(f, R.caret);
+  T.style.transform = ""; T.dir = "ltr";
+  R.W = R.text.split(" "); R.st = { p: [0], t: [0] };
+  measure();
+}
+function measure(){ /* one layout pass; typing afterwards only reads these numbers */
+  var n = R.sp.length, i; R.px = new Array(n); R.py = new Array(n); MC = null;
+  for (i = 0; i < n; i++){ R.px[i] = R.sp[i].offsetLeft; R.py[i] = R.sp[i].offsetTop; }
+  R.lw = n ? R.sp[n - 1].offsetWidth : 0;
+}
+function place(){
+  var len = R.sp.length; if (!len) return;
+  var n = Math.min(R.n, len - 1), M = metrics(), lh = M.lh, fs = M.fs, row = Math.floor((R.py[n] + 2) / lh), end = R.n >= len;
+  var x = end ? R.px[len - 1] + R.lw : R.px[n];
+  while (row * lh - R.off >= 2 * lh - 1) R.off += lh;
+  while (row * lh - R.off < 0 && R.off > 0) R.off -= lh;
+  T.style.transform = R.off ? "translateY(-" + R.off + "px)" : "";
+  var st = R.caret.style; st.width = "3px"; st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = x + "px";
+  R.caret.className = "caret" + (R.run && !R.pz ? "" : " idle");
+}
+function paint(){
+  var v = inp.value, n = v.length, a = Math.max(0, Math.min(R.prev, n) - 1), b = Math.min(R.sp.length - 1, Math.max(R.prev, n));
+  for (var i = a; i <= b; i++) R.sp[i].className = "c" + (R.text[i] === " " ? " sp" : "") + (i < n ? (v[i] === R.text[i] ? " ok" : " bad") : "");
+  R.prev = n; R.n = n; place();
+}
+/* like the home page: only fully correct words count (plus their space); the last unfinished word counts if correct so far */
+function wc(v){
+  var st = R.st, w = R.W, p = st.p, t = st.t, i, pos, total, got;
+  while (p.length > 1 && p[p.length - 1] > v.length){ p.pop(); t.pop(); }
+  i = p.length - 1; pos = p[i]; total = t[i];
+  for (; i < w.length && pos < v.length; i++){
+    got = v.slice(pos, pos + w[i].length);
+    if (w[i].indexOf(got) === 0){
+      if (got.length < w[i].length) total += got.length;
+      else { total += got.length; if (v[pos + got.length] === " ") total++; }
+    }
+    pos += w[i].length + 1;
+    if (pos <= v.length){ p.push(pos); t.push(total); }
+  }
+  return total;
+}
+function accNow(){ return R.keys ? Math.floor(R.hit / R.keys * 100) : 100; }
+function mins(){ return Math.max((Math.min(Date.now(), R.t0 + R.dur * 1000) - R.t0) / 60000, 1 / 600); }
+function myStats(){
+  var k = wc(inp.value), wpm = Math.round(k / 5 / mins()), acc = accNow();
+  $("mw").textContent = wpm; $("ma").textContent = acc + "%";
+  return { k: k, wpm: wpm, acc: acc };
+}
 function begin(){
-  var i; T.textContent = ""; R.sp = []; R.prev = 0;
-  T.className = R.lang === "English" ? "" : R.lang; T.dir = R.lang === "Urdu" ? "rtl" : "ltr";
-  for (i = 0; i < R.text.length; i++){ var s = document.createElement("span"); s.textContent = R.text[i]; T.appendChild(s); R.sp.push(s); }
-  R.sp[0].className = "cur"; T.scrollTop = 0; inp.value = ""; $("fin").hidden = true; $("mw").textContent = 0;
+  show("race"); build();
+  $("tl").textContent = R.dur; $("mw").textContent = 0; $("ma").textContent = "100%"; $("fin").hidden = true; inp.value = "";
   var L = $("lanes"); L.innerHTML = ""; R.rows = {};
   R.names.forEach(function(n){
-    var d = document.createElement("div"); d.className = "lane" + (n === ME ? " me" : "");
-    d.innerHTML = '<span class="nm"></span><div class="track"><i></i></div><span class="w">0</span>'; d.firstChild.textContent = nm(n);
+    var d = document.createElement("div"); d.className = "zlane" + (n === ME ? " me" : "");
+    d.innerHTML = '<span class="znm"></span><div class="ztrack"><i></i></div><span class="zw">0</span>'; d.firstChild.textContent = nm(n);
     L.appendChild(d); R.rows[n] = d;
   });
-  R.run = true; R.lastN = 0; beep(880, 0.4); show("race"); inp.focus({ preventScroll: true }); fm(); R.iv = setInterval(tick, 250);
+  R.run = true; R.pz = false; beep(880, 0.4);
+  paint(); inp.focus({ preventScroll: true }); fm();
+  R.iv = setInterval(tick, 200);
 }
-function ok(){ var v = inp.value, k = 0; for (var i = 0; i < v.length; i++) if (v[i] === R.text[i]) k++; return k; }
 function tick(){
   var left = Math.ceil((R.t0 + R.dur * 1000 - Date.now()) / 1000); $("tl").textContent = Math.max(0, left);
-  var k = ok(); if (k !== R.last){ R.last = k; send({ action: "progress", pos: k }); }
+  var s = myStats();
+  var now = Date.now();
+  if (s.k !== R.last && now - (R.ls || 0) >= 500){ R.last = s.k; R.ls = now; send({ action: "progress", pos: s.k }); }
+  var d = R.rows[ME]; if (d) d.querySelector("i").style.width = Math.min(100, s.k / R.text.length * 100) + "%";
   if (left <= 0) finish();
 }
 function prog(m){
   var d = R.rows && R.rows[m.u]; if (!d) return;
-  d.querySelector("i").style.width = m.pos / R.text.length * 100 + "%"; d.querySelector(".w").textContent = m.wpm;
-  if (m.u === ME) $("mw").textContent = m.wpm;
+  d.querySelector("i").style.width = Math.min(100, m.pos / R.text.length * 100) + "%"; d.querySelector(".zw").textContent = m.wpm;
 }
 inp.addEventListener("input", function(){
   if (!R.run) return;
-  var n = inp.value.length;
-  if (n > R.lastN){ if (inp.value[n - 1] === R.text[n - 1]) click(R.text[n - 1] === " "); else wrongS(); } else if (n < R.lastN) click(true);
+  var v = inp.value, n = v.length;
+  if (n > R.lastN){
+    var c = v[n - 1], e = R.text[n - 1]; R.keys++; if (c === e) R.hit++;
+    if (c === e) click(e === " "); else wrongS();
+  } else if (n < R.lastN) click(true);
   R.lastN = n;
-  var a = Math.max(0, Math.min(R.prev, n) - 1), b = Math.min(R.text.length - 1, Math.max(R.prev, n));
-  for (var i = a; i <= b; i++) R.sp[i].className = i < n ? (inp.value[i] === R.text[i] ? "ok" : "bad") : (i === n ? "cur" : "");
-  R.prev = n; var c = R.sp[Math.min(n, R.sp.length - 1)], lh = parseFloat(getComputedStyle(T).lineHeight) || 48; T.scrollTop = Math.max(0, c.offsetTop - lh);
+  R.pz = false; clearTimeout(R.pzT); R.pzT = setTimeout(function(){ R.pz = true; if (R.caret) R.caret.classList.add("idle"); }, 500);
+  paint(); myStats();
   if (n >= R.text.length) finish();
 });
 function finish(){
   if (!R.run) return; R.run = false; clearInterval(R.iv); fm(); chime();
-  var v = inp.value, k = ok(); send({ action: "done", pos: k, acc: v.length ? Math.round(k / v.length * 100) : 100 });
-  $("tl").textContent = "0"; $("fin").hidden = false;
+  var s = myStats(); R.final = s;
+  send({ action: "progress", pos: s.k });
+  send({ action: "done", pos: s.k, acc: s.acc });
+  $("fin").textContent = inp.value.length >= R.text.length ? "Finished! Waiting for everyone…" : "Time’s up! Waiting for everyone…"; if (inp.value.length < R.text.length) $("tl").textContent = "0"; $("fin").hidden = false; inp.blur();
 }
+function fm(){ box.classList.toggle("blur", !!R.run && document.activeElement !== inp); }
+inp.addEventListener("paste", function(e){ e.preventDefault(); });
+inp.addEventListener("focus", fm); inp.addEventListener("blur", function(){ setTimeout(fm, 0); });
 $("card").onclick = function(){ if (R.run) inp.focus({ preventScroll: true }); };
-function fm(){ $("fm").hidden = !R.run || document.activeElement === inp; }
-inp.addEventListener("focus", fm); inp.addEventListener("blur", fm);
-document.addEventListener("keydown", function(e){ if (R.run && !e.ctrlKey && !e.metaKey && e.key.length === 1) inp.focus({ preventScroll: true }); });
+document.addEventListener("keydown", function(e){ if (R.run && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === "Backspace")) inp.focus({ preventScroll: true }); });
+var rzT; function remeasure(){ clearTimeout(rzT); rzT = setTimeout(function(){ if (R.sp && R.sp.length && !$("race").hidden){ measure(); place(); } }, 120); }
+window.addEventListener("resize", remeasure);
+if (document.fonts) document.fonts.ready.then(remeasure);
 
 /* result */
 function result(m){
-  R.over = true; R.run = false; clearInterval(R.iv);
+  R.over = true; R.run = false; clearInterval(R.iv); document.body.classList.remove("racing");
   var w = m.players[0].u === ME;
   $("rt").innerHTML = w ? "<em>Victory</em> 🏆" : "Defeat";
   $("rs").textContent = w ? "You out-typed everyone in the room." : nm(m.players[0].u) + " won this round.";
+  var mine = null; m.players.forEach(function(p){ if (p.u === ME) mine = p; });
+  $("rw").textContent = mine ? mine.wpm : (R.final ? R.final.wpm : 0);
+  $("ra").textContent = (mine ? mine.acc : (R.final ? R.final.acc : 100)) + "%";
   var L = $("rl"), med = ["🥇", "🥈", "🥉"]; L.innerHTML = "";
   m.players.forEach(function(p, i){
-    var d = document.createElement("div"); d.className = "rk" + (p.u === ME ? " me" : "");
+    var d = document.createElement("div"); d.className = "zrk" + (p.u === ME ? " me" : "") + (i === 0 ? " first" : "");
     [med[i] || i + 1, nm(p.u), p.wpm + " WPM", p.acc + "%"].forEach(function(x){ var s = document.createElement("span"); s.textContent = x; d.appendChild(s); });
     L.appendChild(d);
   });
