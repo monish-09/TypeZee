@@ -100,7 +100,6 @@ function m(o){
   d.classList.toggle("open", o); s.classList.toggle("open", o); b.setAttribute("aria-expanded", o);
   if (o){
     var f = d.querySelector("a.tz-item"); if (f) f.focus();
-    if (window.anime && !reduce){ var it = [].slice.call(d.querySelectorAll(".tz-item, .tz-optp > *")); anime({ targets: it, translateX: [-24, 0], opacity: [0, 1], delay: anime.stagger(45), duration: 420, easing: "easeOutCubic", complete: function(){ clear(it, ["opacity", "transform"]); } }); }
   }
 }
 /* cards slide in when a page opens (Anime.js) */
