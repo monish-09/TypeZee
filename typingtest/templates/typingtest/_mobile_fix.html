@@ -27,7 +27,10 @@ a,button,summary,label,input,select,.chip,.key,.btn{touch-action:manipulation}
 }
 
 /* ---------- keyboard khula hai: sirf typing wali cheezein dikhao ---------- */
-html.tz-kb,html.tz-kb body{overscroll-behavior:none}
+html{overscroll-behavior-y:none}
+@media (pointer:coarse){html body{min-height:100svh}}   /* browser toolbar ki wajah se extra scroll nahi */
+html.tz-kb,html.tz-kb body{overscroll-behavior:none;overflow:hidden!important;height:100%!important;min-height:0!important}   /* typing ke waqt window fix */
+html.tz-kb .app>main{justify-content:flex-start;padding-top:24px}
 html.tz-kb .navwrap,html.tz-kb .app>.top h1,html.tz-kb .app>.row,html.tz-kb .app>.hints,html.tz-kb .app>footer,
 html.tz-kb .app .dd,html.tz-kb .app .lessonname,html.tz-kb .strict,
 html.tz-kb #rtitle,html.tz-kb #rsub,html.tz-kb #hint,html.tz-kb .tzf{display:none!important}
@@ -149,6 +152,16 @@ document.addEventListener("DOMContentLoaded", function(){
       enterkeyhint: id === "in" ? "enter" : "done", "data-gramm": "false", "data-lpignore": "true", "aria-autocomplete": "none" };
     for (var k in a) e.setAttribute(k, a[k]);
   });
+  /* Samsung/Gboard suggestions band: password-type field me keyboard har akshar seedha deta hai (composition nahi) */
+  var hi = $("inp");
+  if (touch && hi){
+    hi.type = "password"; hi.setAttribute("autocomplete", "off"); hi.setAttribute("name", "tz-typing-" + Math.random().toString(36).slice(2, 7));
+    /* koi bhi alag tarah ka space (NBSP waghera) normal space ban jaye; page ke apne listener se pehle chalta hai */
+    hi.addEventListener("input", function(){
+      var v = hi.value, f = v.replace(/[\u00a0\u1680\u2000-\u200b\u202f\u205f\u3000]/g, " ");
+      if (f !== v) hi.value = f;
+    }, true);
+  }
 
   /* 2) "Click here" ki jagah touch wali line */
   document.querySelectorAll(".focus,.zfocus").forEach(function(f){
