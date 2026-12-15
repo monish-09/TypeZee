@@ -28,6 +28,7 @@ a,button,summary,label,input,select,.chip,.key,.btn{touch-action:manipulation}
 
 /* ---------- keyboard khula hai: sirf typing wali cheezein dikhao ---------- */
 html{overscroll-behavior-y:none}
+html.tz-touch #inp,html.tz-touch #in{width:40px!important;height:24px!important}
 html .words.blur{overflow:hidden!important;clip-path:none!important}   /* blur ke waqt lamba text page ko lamba bana deta tha */
 #tzDbg{position:fixed;left:0;right:0;top:0;z-index:999;margin:0;padding:6px 8px;background:rgba(0,0,0,.82);color:#7CFC7C;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:none}
 @media (pointer:coarse){html body{min-height:100svh}}   /* browser toolbar ki wajah se extra scroll nahi */
@@ -153,6 +154,14 @@ document.addEventListener("DOMContentLoaded", function(){
     var a = { autocomplete: "off", autocorrect: "off", autocapitalize: "none", spellcheck: "false", inputmode: "text",
       enterkeyhint: id === "in" ? "enter" : "done", "data-gramm": "false", "data-lpignore": "true", "aria-autocomplete": "none" };
     for (var k in a) e.setAttribute(k, a[k]);
+  });
+  /* ASLI BUG: phone par cursor typing box me shuru (position 0) par chala jata tha, isliye har naya akshar aage judta tha
+     ("too kind" -> "dnik oot"). Har akshar se pehle cursor ko aakhir me rakho. */
+  ["inp", "in"].forEach(function(id){
+    var e = $(id); if (!e) return;
+    var toEnd = function(){ try { var n = e.value.length; if (e.selectionStart !== n || e.selectionEnd !== n) e.setSelectionRange(n, n); } catch (x) {} };
+    ["beforeinput", "keydown", "focus", "touchstart", "pointerdown"].forEach(function(n){ e.addEventListener(n, toEnd, true); });
+    document.addEventListener("selectionchange", function(){ if (document.activeElement === e) toEnd(); });
   });
   var hi = $("inp");
   if (touch && hi){
