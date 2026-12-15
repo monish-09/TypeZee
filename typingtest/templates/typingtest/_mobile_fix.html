@@ -1,4 +1,4 @@
-<!-- TypeZee mobile + tablet fix (Android, iPhone, iPad).
+{% load static %}<!-- TypeZee mobile + tablet fix (Android, iPhone, iPad).
      Laptop/desktop par kuch nahi badalta. Hatana ho to _nav.html se is file ki include line hata do.
      Kya karta hai:
      1) Typing: keyboard ke attributes, "Tap here to start typing", keyboard khulne par page chhota (nav chhup jata hai)
@@ -220,12 +220,14 @@ document.addEventListener("DOMContentLoaded", function(){
     new MutationObserver(barVis).observe(run, { attributes: true, attributeFilter: ["class"] });
     barVis();
   }
-  /* favicon: /favicon.ico ka 404 warning band */
-  if (!document.querySelector('link[rel~="icon"]')){
-    var ic = document.createElement("link"); ic.rel = "icon";
-    ic.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#7C3AED"/><text x="32" y="45" font-size="38" font-family="Arial" font-weight="700" text-anchor="middle" fill="#fff">T</text></svg>');
-    document.head.appendChild(ic);
-  }
+  /* favicon: aapka TypeZee logo (browser tab, bookmark, phone home screen) */
+  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(function(l){ l.remove(); });
+  [["icon", "image/x-icon", "{% static 'typingtest/favicon.ico' %}", ""],
+   ["icon", "image/png", "{% static 'typingtest/favicon-32.png' %}", "32x32"],
+   ["icon", "image/png", "{% static 'typingtest/icon-192.png' %}", "192x192"],
+   ["apple-touch-icon", "", "{% static 'typingtest/apple-touch-icon.png' %}", "180x180"]].forEach(function(x){
+    var l = document.createElement("link"); l.rel = x[0]; if (x[1]) l.type = x[1]; if (x[3]) l.sizes = x[3]; l.href = x[2]; document.head.appendChild(l);
+  });
 
   /* debug mode: site ke link ke aakhir me ?debug=1 lagao. Typing ke events screen par dikhte hain */
   if (/[?&]debug=1/.test(location.search) && $("inp")){
