@@ -28,6 +28,8 @@ a,button,summary,label,input,select,.chip,.key,.btn{touch-action:manipulation}
 
 /* ---------- keyboard khula hai: sirf typing wali cheezein dikhao ---------- */
 html{overscroll-behavior-y:none}
+html .words.blur{overflow:hidden!important;clip-path:none!important}   /* blur ke waqt lamba text page ko lamba bana deta tha */
+#tzDbg{position:fixed;left:0;right:0;top:0;z-index:999;margin:0;padding:6px 8px;background:rgba(0,0,0,.82);color:#7CFC7C;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:none}
 @media (pointer:coarse){html body{min-height:100svh}}   /* browser toolbar ki wajah se extra scroll nahi */
 html.tz-kb,html.tz-kb body{overscroll-behavior:none;overflow:hidden!important;height:100%!important;min-height:0!important}   /* typing ke waqt window fix */
 html.tz-kb .app>main{justify-content:flex-start;padding-top:24px}
@@ -152,10 +154,8 @@ document.addEventListener("DOMContentLoaded", function(){
       enterkeyhint: id === "in" ? "enter" : "done", "data-gramm": "false", "data-lpignore": "true", "aria-autocomplete": "none" };
     for (var k in a) e.setAttribute(k, a[k]);
   });
-  /* Samsung/Gboard suggestions band: password-type field me keyboard har akshar seedha deta hai (composition nahi) */
   var hi = $("inp");
   if (touch && hi){
-    hi.type = "password"; hi.setAttribute("autocomplete", "off"); hi.setAttribute("name", "tz-typing-" + Math.random().toString(36).slice(2, 7));
     /* koi bhi alag tarah ka space (NBSP waghera) normal space ban jaye; page ke apne listener se pehle chalta hai */
     hi.addEventListener("input", function(){
       var v = hi.value, f = v.replace(/[\u00a0\u1680\u2000-\u200b\u202f\u205f\u3000]/g, " ");
@@ -210,6 +210,26 @@ document.addEventListener("DOMContentLoaded", function(){
     btn.addEventListener("click", function(e){ if (e.detail === 0) tab(e); });
     new MutationObserver(barVis).observe(run, { attributes: true, attributeFilter: ["class"] });
     barVis();
+  }
+  /* favicon: /favicon.ico ka 404 warning band */
+  if (!document.querySelector('link[rel~="icon"]')){
+    var ic = document.createElement("link"); ic.rel = "icon";
+    ic.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#7C3AED"/><text x="32" y="45" font-size="38" font-family="Arial" font-weight="700" text-anchor="middle" fill="#fff">T</text></svg>');
+    document.head.appendChild(ic);
+  }
+
+  /* debug mode: site ke link ke aakhir me ?debug=1 lagao. Typing ke events screen par dikhte hain */
+  if (/[?&]debug=1/.test(location.search) && $("inp")){
+    var dbg = document.createElement("pre"); dbg.id = "tzDbg"; document.body.appendChild(dbg);
+    var lines = [], di = $("inp");
+    var add = function(t){ lines.push(t); if (lines.length > 9) lines.shift(); dbg.textContent = lines.join("\n"); };
+    ["keydown", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend"].forEach(function(n){
+      di.addEventListener(n, function(e){
+        var v = di.value, ex = "";
+        try { ex = R.text.slice(0, v.length); } catch (x) {}
+        add(n + " " + (e.inputType || e.key || "") + " d=" + JSON.stringify(e.data === undefined ? "" : e.data) + " v=" + JSON.stringify(v) + (n === "input" ? " want=" + JSON.stringify(ex) : ""));
+      }, true);
+    });
   }
   upd();
 });
