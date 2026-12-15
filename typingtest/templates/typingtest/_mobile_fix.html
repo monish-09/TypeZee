@@ -1,0 +1,211 @@
+<!-- TypeZee mobile + tablet fix (Android, iPhone, iPad).
+     Laptop/desktop par kuch nahi badalta. Hatana ho to _nav.html se is file ki include line hata do.
+     Kya karta hai:
+     1) Typing: keyboard ke attributes, "Tap here to start typing", keyboard khulne par page chhota (nav chhup jata hai)
+     2) Exam: touch keyboard par Tab button
+     3) Battle room: countdown me "Tap to open keyboard"
+     4) Layout: tablet navbar, guide video/keyboard, themes, leaderboard table, exam stats
+     5) Speed: phone par heavy blur hata diya (typing lag kam) -->
+<style>
+/* ---------- sab touch devices ---------- */
+html{-webkit-tap-highlight-color:transparent}
+a,button,summary,label,input,select,.chip,.key,.btn{touch-action:manipulation}
+.words,.pass{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (pointer:coarse){
+ input,textarea,select{font-size:16px!important}   /* iPhone input par zoom na kare */
+ .hints{display:none!important}                     /* tab > enter touch par nahi hota */
+ .focus,.zfocus{font-size:16px!important;padding:0 14px}
+}
+
+/* ---------- speed: phone par blur/glass band ---------- */
+@media (pointer:coarse),(max-width:820px){
+ .blob{filter:none!important;opacity:.28!important;background:radial-gradient(closest-side,var(--g1),transparent)!important}
+ .blob.b2{background:radial-gradient(closest-side,var(--g2),transparent)!important}
+ .glass,.card,.zpanel,.tz-streak,.fb-card,#fbm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .tz-drawer{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .tz-scrim.open{background:rgba(10,14,13,.55);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* ---------- keyboard khula hai: sirf typing wali cheezein dikhao ---------- */
+html.tz-kb,html.tz-kb body{overscroll-behavior:none}
+html.tz-kb .navwrap,html.tz-kb .app>.top h1,html.tz-kb .app>.row,html.tz-kb .app>.hints,html.tz-kb .app>footer,
+html.tz-kb .app .dd,html.tz-kb .app .lessonname,html.tz-kb .strict,
+html.tz-kb #rtitle,html.tz-kb #rsub,html.tz-kb #hint,html.tz-kb .tzf{display:none!important}
+html.tz-kb .app{padding-top:0}
+
+/* ---------- exam: Tab button ---------- */
+#tzTabBar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:12px;align-items:center;justify-content:center;
+ padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+#tzTabBar.show{display:flex}
+#tzTabBar button{min-height:44px;min-width:110px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on,#fff);font:700 16px "Outfit",system-ui,sans-serif}
+#tzTabBar span{font-size:13px;color:var(--muted)}
+html.tz-tabbar .wrap{padding-bottom:96px}
+
+/* ---------- tablet / badi phone landscape (700px - 1024px) ---------- */
+@media (min-width:700px) and (max-width:1024px){
+ html body .navwrap .nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 20px}
+ html body .navwrap .nav .left{height:auto}
+ html body .navwrap .nav nav{margin-top:0;width:auto;flex-wrap:wrap;justify-content:flex-end;gap:2px}
+ html body .navwrap .nav nav a:not(.tz-acc){flex:none;box-shadow:none;padding:7px 10px;font-size:14px}
+ html body .navwrap .nav nav a.tz-acc{position:static;width:36px;height:36px;margin-left:6px}
+ html .app>.top{flex-direction:row;align-items:center;margin-top:0}
+ html .row{width:auto}
+ html .mt,html .mt.opt1,html .mt.modes,html .mt.opt3{width:auto;height:38px;min-height:38px;flex-wrap:nowrap;padding:0 8px;overflow:visible}
+ html .mt button{padding:6px 9px}
+ .modes{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+}
+
+/* ---------- guide: keyboard chart screen me fit ---------- */
+@media (max-width:900px){
+ .kb{--kw:min(56px,calc((100vw - 104px)/12))}
+ .kb .r{gap:3px;margin-left:0!important}
+ .kb .r:nth-child(2){margin-left:4px!important}
+ .kb .r:nth-child(3){margin-left:8px!important}
+ .kb .r:nth-child(4){margin-left:12px!important}
+ .kbi{gap:3px}
+ .kb .key{width:var(--kw);height:max(36px,calc(var(--kw)*.85));font-size:clamp(9px,calc(var(--kw)*.38),14px);border-radius:7px}
+ .kb .space{width:calc(var(--kw)*7);height:38px;margin-left:12px!important}
+ .card:has(.kb){padding:14px}
+ .ref div{flex-wrap:wrap;gap:4px 12px}
+ .ref code{letter-spacing:.2em}
+}
+
+/* ---------- phone (640px tak) ---------- */
+@media (max-width:640px){
+ /* guide video: coach, text, keyboard upar-neeche */
+ .video{height:auto;min-height:340px}
+ .stage{flex-direction:column;gap:10px;padding:46px 10px 6px}
+ .cap{max-width:100%;text-align:center}
+ .cap h3{font-size:22px;margin-bottom:4px}
+ .cap p{display:block;font-size:13px;line-height:1.45}
+ .mini .k{width:clamp(18px,calc((100vw - 100px)/11),40px);height:clamp(18px,calc((100vw - 100px)/11),40px);font-size:10px;border-radius:6px}
+ .mini,.mini .r{gap:4px}
+ .trainer .av{width:56px;height:56px;font-size:28px}
+
+ /* lessons / exam cards */
+ #grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+
+ /* exam */
+ #run .bar{gap:8px 18px}
+ #run .stat span{font-size:13px}
+ .card.res{padding:20px 14px}
+ .stat{min-width:90px;padding:8px 14px}
+
+ /* leaderboard / profile: table side-scroll saaf chale */
+ .scroll table{display:table;min-width:560px}
+ .big{font-size:28px}
+
+ /* battle room */
+ .zhud{gap:8px 22px}
+
+ /* base.html (login/signup) */
+ .wrap{padding-left:14px;padding-right:14px}
+}
+@media (max-width:600px){
+ .sw{grid-template-columns:repeat(4,1fr)}   /* themes page */
+}
+@media (max-width:380px){
+ .sw{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+<script>
+(function(){
+var doc = document.documentElement, vv = window.visualViewport, touch = false;
+try { touch = matchMedia("(pointer:coarse)").matches; } catch (e) {}
+if (touch) doc.classList.add("tz-touch");
+var $ = function(i){ return document.getElementById(i); };
+function vh(){ return vv ? vv.height : innerHeight; }
+function typing(){ var a = document.activeElement; return !!a && (a.id === "inp" || a.id === "in"); }
+var base = Math.max(innerHeight, vh()), kb = false, bar = null;
+
+/* keyboard khula hai ya nahi */
+function upd(){
+  if (!typing()) base = Math.max(innerHeight, vh());
+  var open = touch && typing() && vh() < base - 140;
+  if (open !== kb){ kb = open; doc.classList.toggle("tz-kb", open); if (open) scrollTo(0, 0); }
+  placeBar();
+}
+function later(){ setTimeout(upd, 60); }
+
+/* exam Tab bar: keyboard ke theek upar rahe */
+function placeBar(){
+  if (!bar) return;
+  var off = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  bar.style.transform = off ? "translateY(" + (-off) + "px)" : "";
+}
+function barVis(){
+  if (!bar) return;
+  var run = $("run"), st = false;
+  try { st = typeof steno !== "undefined" && steno; } catch (e) {}
+  var show = touch && run && !run.classList.contains("hide") && !st;
+  bar.classList.toggle("show", !!show); doc.classList.toggle("tz-tabbar", !!show);
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  /* 1) typing field: keyboard suggestions / autocorrect band */
+  ["inp", "in"].forEach(function(id){
+    var e = $(id); if (!e) return;
+    var a = { autocomplete: "off", autocorrect: "off", autocapitalize: "none", spellcheck: "false", inputmode: "text",
+      enterkeyhint: id === "in" ? "enter" : "done", "data-gramm": "false", "data-lpignore": "true", "aria-autocomplete": "none" };
+    for (var k in a) e.setAttribute(k, a[k]);
+  });
+
+  /* 2) "Click here" ki jagah touch wali line */
+  document.querySelectorAll(".focus,.zfocus").forEach(function(f){
+    f.childNodes.forEach(function(n){
+      if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/Click here or press any key to focus/, touch ? "Tap here to start typing" : "Click here or press any key to focus");
+    });
+  });
+
+  /* 3) home page: pehli tap se asli keyboard khule */
+  var inp = $("inp"), box = $("box");
+  if (touch && inp && box && !$("count") && typeof setFocus === "function"){
+    setFocus(false);
+    inp.blur();
+    inp.addEventListener("focus", function(){ setFocus(true); });
+    inp.addEventListener("blur", function(){ setTimeout(function(){ try { if (!R.done && document.activeElement !== inp) setFocus(false); } catch (e) {} }, 120); });
+    box.addEventListener("click", function(){
+      if (!kb){ inp.blur(); inp.focus({ preventScroll: true }); }   /* gesture ke andar dobara focus = keyboard pakka khulta hai */
+    });
+  }
+
+  /* 4) battle room: countdown ke dauran keyboard kholne ka button */
+  if (touch && $("count") && inp){
+    var cb = document.createElement("button");
+    cb.type = "button"; cb.className = "btn"; cb.textContent = "⌨️ Tap to open keyboard"; cb.style.marginTop = "18px";
+    var open = function(e){ e.preventDefault(); inp.focus({ preventScroll: true }); };
+    cb.addEventListener("pointerdown", open);
+    cb.addEventListener("click", function(e){ if (e.detail === 0) open(e); });
+    $("count").firstElementChild.appendChild(cb);
+    var go = $("go"); if (go) go.addEventListener("click", function(){ inp.focus({ preventScroll: true }); });
+  }
+
+  /* 5) exam: Tab button (touch keyboard me Tab hota hi nahi) */
+  var ta = $("in"), run = $("run");
+  if (touch && ta && run){
+    bar = document.createElement("div"); bar.id = "tzTabBar";
+    bar.innerHTML = '<button type="button">&#8677; Tab</button><span>Naye paragraph ki shuruat me dabao</span>';
+    document.body.appendChild(bar);
+    var tab = function(e){
+      e.preventDefault();
+      if (ta.disabled) return;
+      ta.focus({ preventScroll: true });
+      ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+    };
+    var btn = bar.querySelector("button");
+    btn.addEventListener("pointerdown", tab);
+    btn.addEventListener("click", function(e){ if (e.detail === 0) tab(e); });
+    new MutationObserver(barVis).observe(run, { attributes: true, attributeFilter: ["class"] });
+    barVis();
+  }
+  upd();
+});
+
+["resize", "focusin", "focusout", "orientationchange"].forEach(function(e){ addEventListener(e, later); });
+if (vv){
+  var raf = 0;
+  var t = function(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; upd(); }); };
+  vv.addEventListener("resize", t); vv.addEventListener("scroll", t);
+}
+})();
+</script>
