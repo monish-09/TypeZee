@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TypeZee</title>
+<title>TypeZee - Free Typing Test, Typing Practice & Typing Speed Test (WPM)</title>
+<meta name="description" content="TypeZee is a free online typing website. Take a typing speed test, practice typing in English and Hindi, try exam mode, climb the leaderboard and challenge friends in a WPM typing battle.">
+<meta name="robots" content="{% if lesson %}noindex, follow{% else %}index, follow{% endif %}">
+<link rel="canonical" href="https://{{ request.get_host }}{% if lesson %}/{% else %}{{ request.path }}{% endif %}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"TypeZee","alternateName":["Typezee","Type Zee"],"url":"https://{{ request.get_host }}/"}
+</script>
+<!-- Search Console verification meta tag yahan paste karna -->
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Outfit:wght@500;700;800&family=Noto+Sans+Devanagari&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <link rel="stylesheet" href="{% static 'typingtest/tailwind.css' %}">

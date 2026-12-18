@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}TypeZee{% endblock %}</title>
+<title>{% block title %}TypeZee - Free Typing Test, Typing Practice & Typing Battle{% endblock %}</title>
+<meta name="description" content="{% block description %}TypeZee is a free online typing website. Take a typing speed test, practice typing, try exam mode, climb the leaderboard and challenge friends in a WPM typing battle.{% endblock %}">
+<meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+<link rel="canonical" href="https://{{ request.get_host }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TypeZee">
+<meta property="og:title" content="{% block ogtitle %}TypeZee - Free Typing Test & Typing Practice{% endblock %}">
+<meta property="og:description" content="Free typing speed test, practice mode, exam mode, leaderboard and multiplayer typing battle.">
+<meta property="og:url" content="https://{{ request.get_host }}{{ request.path }}">
+<meta name="twitter:card" content="summary">
+<!-- Google Search Console verification: yahan wo meta tag paste karo jo Google deta hai -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"TypeZee","alternateName":["Typezee","Type Zee"],"url":"https://{{ request.get_host }}/"}
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>

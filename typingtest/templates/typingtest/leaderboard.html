@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leaderboard - TypeZee</title>
+<title>Typing Speed Leaderboard - Top Typists by WPM | TypeZee</title>
+<meta name="description" content="See the fastest typists on TypeZee. Check the WPM and accuracy leaderboard for 15, 30, 60 and 120 second typing tests and find your rank.">
+<link rel="canonical" href="https://{{ request.get_host }}{% url 'leaderboard' %}">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>
@@ -130,6 +132,10 @@ footer a:hover,footer button:hover{color:var(--ink)}
 
 
 </div>
+<section style="max-width:900px;margin:0 auto 18px;padding:0 16px;font-size:13px;line-height:1.7;color:var(--sub);text-align:center">
+  <h2 style="font-size:15px;margin-bottom:6px;color:var(--ink);text-transform:none">TypeZee Typing Speed Leaderboard</h2>
+  <p>See who types fastest on TypeZee. Rankings are based on WPM and accuracy from 15, 30, 60 and 120 second typing tests. Take a typing test, log in and climb the leaderboard.</p>
+</section>
 <footer>
  <div>
   <a href="mailto:typezeeworld@gmail.com" id="f-contact"><i class="fa-solid fa-envelope"></i> contact</a>

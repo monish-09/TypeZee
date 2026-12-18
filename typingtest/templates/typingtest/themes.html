@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Themes – TypeZee</title>
+<title>Typing Themes, Colors & Caret Settings | TypeZee</title>
+<meta name="description" content="Customize TypeZee with colour themes, vibes, accent colours, text size, sound volume and caret style to make your typing test look the way you like.">
+<link rel="canonical" href="https://{{ request.get_host }}{% url 'themes' %}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>
@@ -162,6 +164,10 @@ window.addEventListener("tf-settings", function(){ S = TF.load(); mark(); });
 mark();
 })();
 </script>
+<section style="max-width:900px;margin:10px auto 0;padding:0 16px;font-size:13px;line-height:1.7;color:var(--muted);text-align:center">
+  <h2 style="font-size:15px;margin-bottom:6px;color:var(--ink)">Customize Your Typing Test</h2>
+  <p>Pick a colour theme, change the text size, switch the caret style and set the sound volume. Your settings are saved so every TypeZee typing test looks and feels the way you want.</p>
+</section>
 {% include "typingtest/_footer.html" %}
 </body>
 </html>
