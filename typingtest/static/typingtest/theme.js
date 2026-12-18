@@ -27,11 +27,11 @@ var VIBES={
  lime:["#84CC16","#10B981"],
  candy:["#F472B6","#A78BFA"]
 };
-var DEF={theme:"auto",accent:null,vibe:"neon",size:22,stop:false,vk:false,caret:"line"};
+var DEF={theme:"snow",accent:null,vibe:"ocean",size:22,stop:false,vk:false,caret:"line"};
 function load(){
   var p={};try{p=JSON.parse(localStorage.getItem("tf-prefs")||"{}")}catch(e){}
   var o={};for(var k in DEF)o[k]=(k in p)?p[k]:DEF[k];
-  if(!VIBES[o.vibe])o.vibe="neon";
+  if(!VIBES[o.vibe])o.vibe="ocean";
   return o;
 }
 function save(p){try{localStorage.setItem("tf-prefs",JSON.stringify(p))}catch(e){}}
@@ -53,7 +53,7 @@ function apply(p){
     st.setProperty("--caret","var(--accent)");
     st.setProperty("color-scheme",t[6]?"dark":"light");
   }
-  var g=VIBES[p.vibe]||VIBES.neon;
+  var g=VIBES[p.vibe]||VIBES.ocean;
   st.setProperty("--g1",g[0]);st.setProperty("--g2",g[1]);
   if(p.accent){
     st.setProperty("--accent",p.accent);st.setProperty("--accent-ink",ink(p.accent));
