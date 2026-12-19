@@ -7,7 +7,6 @@ PUBLIC_PAGES = [
     ("home", "1.0", "daily"),
     ("guide", "0.7", "weekly"),
     ("themes", "0.5", "monthly"),
-    ("leaderboard", "0.6", "daily"),
 ]
 
 
