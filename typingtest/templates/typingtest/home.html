@@ -124,7 +124,23 @@ footer a:hover,footer button:hover{color:var(--ink)}
 .hist{margin-top:14px;background:color-mix(in srgb,var(--surface) 62%,transparent);border-radius:14px;padding:14px 18px;font-size:19px;line-height:1.9;max-height:220px;overflow:auto;white-space:pre-wrap;color:var(--sub)}
 .hist.Hindi{font-family:'Noto Sans Devanagari',sans-serif}
 #inp{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px}
-@media (max-width:820px){.app{padding:4px 14px 10px}.top{margin-top:4px;flex-direction:column;align-items:flex-start;gap:6px}.stats{gap:18px}.row{gap:10px}.mt.modes,.mt.opt1,.mt.opt3{width:auto;max-width:100%;overflow-x:auto}footer{flex-direction:column;gap:4px;font-size:11px}.rtop{grid-template-columns:minmax(0,1fr)}.big{display:flex;gap:34px}.res{padding:14px 0}.rrow{justify-content:flex-start}.rrow b{font-size:28px}footer div{gap:10px}.hints{display:none}}
+/* keyboard heatmap on the result page */
+.hm{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.hmh{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;color:var(--sub);font:400 13px 'Roboto Mono',monospace}
+.hmh .strict{margin-top:0}
+.kb{display:inline-flex;flex-direction:column;gap:6px}
+.kr{display:flex;gap:6px}
+.kr.o1{margin-left:11px}.kr.o2{margin-left:34px}
+.hk{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font:700 14px 'Roboto Mono',monospace;color:var(--ink);background:var(--surface);border:1px solid var(--line);text-transform:uppercase}
+.hk.off{opacity:.4}
+.fg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc{width:86px;text-align:center;white-space:nowrap;font:400 11px 'Roboto Mono',monospace;color:var(--sub)}
+.fc b{display:block;font:700 16px 'Outfit',sans-serif;color:var(--ink)}
+.fc i{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:5px;overflow:hidden}
+.fc s{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.fgap{width:16px}
+#hmNote{color:var(--sub);font:400 13px 'Roboto Mono',monospace;text-align:center}
+@media (max-width:820px){.hk{width:28px;height:30px;font-size:12px;border-radius:7px}.kr{gap:4px}.kb{gap:4px}.kr.o1{margin-left:8px}.kr.o2{margin-left:24px}.fc{width:76px;font-size:10px}.fgap{display:none}.app{padding:4px 14px 10px}.top{margin-top:4px;flex-direction:column;align-items:flex-start;gap:6px}.stats{gap:18px}.row{gap:10px}.mt.modes,.mt.opt1,.mt.opt3{width:auto;max-width:100%;overflow-x:auto}footer{flex-direction:column;gap:4px;font-size:11px}.rtop{grid-template-columns:minmax(0,1fr)}.big{display:flex;gap:34px}.res{padding:14px 0}.rrow{justify-content:flex-start}.rrow b{font-size:28px}footer div{gap:10px}.hints{display:none}}
 @media (prefers-reduced-motion:reduce){.inner,.caret{transition:none}.caret.idle{animation:none}}
 </style>
 </head>
@@ -171,6 +187,13 @@ footer a:hover,footer button:hover{color:var(--ink)}
    <div><small>time</small><b id="rtime">0s</b><em id="rsess"></em></div>
   </div>
   <div id="xtra"></div>
+  <div class="hm" id="hm" hidden>
+   <div class="hmh"><span>keyboard heatmap</span>
+    <div class="strict" role="group" aria-label="Heatmap type"><button type="button" id="hmE" aria-pressed="true">errors</button><button type="button" id="hmS" aria-pressed="false">speed</button></div></div>
+   <div class="kb" id="kb"></div>
+   <div class="fg" id="fg"></div>
+   <div id="hmNote"></div>
+  </div>
   <div class="acts">
    <button id="aNext" title="Next test" aria-label="Next test"><i class="fa-solid fa-chevron-right"></i></button>
    <button id="aRepeat" title="Repeat same text" aria-label="Repeat same text"><i class="fa-solid fa-arrows-rotate"></i></button>
@@ -262,7 +285,7 @@ var DRILL = null; try { DRILL = localStorage.getItem("tf-drill"); localStorage.r
 if (LESSON) DRILL = null;
 var box = $("box"), inner = $("inner"), inp = $("inp");
 var caret = document.createElement("div"); caret.className = "caret"; inner.appendChild(caret);
-var R = { text: "", sp: [], n: 0, prev: 0, last: 0, run: false, done: false, t0: 0, left: 0, off: 0, rem: 0, KS: {} }, tick = null;
+var R = { text: "", sp: [], n: 0, prev: 0, last: 0, run: false, done: false, t0: 0, left: 0, off: 0, rem: 0, KS: {}, KT: {}, lk: 0 }, tick = null;
 var STD = [15, 30, 60, 120];
 var LL = 0, LOG = [], RES = null, CH = null, playT = null, SESSION = 0, weak = [];
 
@@ -424,6 +447,7 @@ function finish(timeUp){
     x.appendChild(d);
   }
   $("aWeak").disabled = !weak.length || !!LESSON;
+  hmDraw();
   var saveable = (MODE === "time" || LESSON) && STD.indexOf(DUR) > -1;
   if (!saveable){ msg.textContent = "Practice run, not saved."; return; }
   if (!loggedIn){ msg.textContent = "Log in to save your score."; return; }
@@ -546,9 +570,67 @@ $("aHist").onclick = function(){ var show = $("hist").hidden || playT; stopPlay(
 $("aPlay").onclick = replay;
 $("aSave").onclick = saveImage;
 
+/* ---------- keyboard heatmap ---------- */
+var HROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"], HMODE = "err";
+var FGR = { q: 0, a: 0, z: 0, w: 1, s: 1, x: 1, e: 2, d: 2, c: 2, r: 3, f: 3, v: 3, t: 3, g: 3, b: 3, y: 4, h: 4, n: 4, u: 4, j: 4, m: 4, i: 5, k: 5, o: 6, l: 6, p: 7 };
+var FNM = ["left pinky", "left ring", "left middle", "left index", "right index", "right middle", "right ring", "right pinky"];
+function hmDraw(){
+  var box = $("hm"), ks = R.KS, kt = R.KT, k, tot = 0;
+  for (k in ks) tot += ks[k].a;
+  if (LANG !== "English" || tot < 10){ box.hidden = true; return; }
+  box.hidden = false;
+  $("hmE").setAttribute("aria-pressed", HMODE === "err"); $("hmS").setAttribute("aria-pressed", HMODE === "spd");
+  var all = 0, alln = 0;
+  for (k in kt){ all += kt[k].t; alln += kt[k].n; }
+  var avgAll = alln ? all / alln : 0;
+  var kb = $("kb"); kb.textContent = "";
+  HROWS.forEach(function(row, ri){
+    var r = document.createElement("div"); r.className = "kr" + (ri ? " o" + ri : "");
+    row.split("").forEach(function(ch){
+      var a = ks[ch] ? ks[ch].a : 0, er = ks[ch] ? ks[ch].e : 0, t = kt[ch], ms = t && t.n >= 2 ? t.t / t.n : 0;
+      var d = document.createElement("div"); d.className = "hk"; d.textContent = ch;
+      var tip = ch.toUpperCase() + ": " + a + " hits, " + er + " mistakes" + (ms ? ", " + Math.round(ms) + " ms" : "");
+      d.title = tip;
+      if (HMODE === "err"){
+        if (!a) d.classList.add("off");
+        else if (!er) d.style.background = "color-mix(in srgb,var(--acc) 24%,var(--surface))";
+        else d.style.background = "color-mix(in srgb,var(--bad) " + Math.min(85, 25 + er / a * 100 * 2) + "%,var(--surface))";
+      } else {
+        if (!ms) d.classList.add("off");
+        else d.style.background = "color-mix(in srgb,var(--acc2) " + Math.max(0, Math.min(80, (ms / avgAll - .9) * 110)) + "%,color-mix(in srgb,var(--acc) 18%,var(--surface)))";
+      }
+      r.appendChild(d);
+    });
+    kb.appendChild(r);
+  });
+  /* per finger */
+  var F = FNM.map(function(){ return { a: 0, e: 0, n: 0, t: 0 }; }), i;
+  for (k in FGR){ var f = F[FGR[k]]; if (ks[k]){ f.a += ks[k].a; f.e += ks[k].e; } if (kt[k]){ f.n += kt[k].n; f.t += kt[k].t; } }
+  var vals = F.map(function(f){ return HMODE === "err" ? (f.a ? f.e / f.a * 100 : 0) : (f.n ? f.t / f.n : 0); });
+  var mx = Math.max.apply(null, vals) || 1, fg = $("fg"); fg.textContent = "";
+  F.forEach(function(f, i){
+    if (i === 4){ var g = document.createElement("div"); g.className = "fgap"; fg.appendChild(g); }
+    var c = document.createElement("div"); c.className = "fc";
+    var has = HMODE === "err" ? f.a >= 1 : f.n >= 2;
+    c.innerHTML = "<b></b><span></span><i><s></s></i>";
+    c.querySelector("b").textContent = has ? (HMODE === "err" ? Math.round(vals[i]) + "%" : Math.round(vals[i]) + " ms") : "-";
+    c.querySelector("span").textContent = FNM[i];
+    c.querySelector("s").style.width = has ? Math.max(6, vals[i] / mx * 100) + "%" : "0";
+    fg.appendChild(c);
+  });
+  /* one clear sentence about the weakest finger */
+  var best = -1, bv = 0;
+  F.forEach(function(f, i){ var ok = HMODE === "err" ? f.a >= 5 && f.e > 0 : f.n >= 5; if (ok && vals[i] > bv){ bv = vals[i]; best = i; } });
+  $("hmNote").textContent = best < 0
+    ? (HMODE === "err" ? "No weak finger this run. Clean typing." : "Type a longer test to see which finger is slowest.")
+    : (HMODE === "err" ? "Your " + FNM[best] + " made the most mistakes (" + Math.round(bv) + "%). Practice its keys." : "Your " + FNM[best] + " was the slowest (" + Math.round(bv) + " ms per key). Practice its keys.");
+}
+$("hmE").onclick = function(){ HMODE = "err"; hmDraw(); };
+$("hmS").onclick = function(){ HMODE = "spd"; hmDraw(); };
+
 /* ---------- reset ---------- */
 function reset(same){
-  clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.left = DUR; inp.value = ""; BLK = -1;
+  clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.KT = {}; R.lk = 0; R.left = DUR; inp.value = ""; BLK = -1;
   LOG = []; LL = 0; RES = null; stopPlay(); $("hist").hidden = true; if (CH){ CH.destroy(); CH = null; }
   document.querySelector(".app").classList.remove("done");
   GROW = false; R.text = typeof same === "string" ? same : gen(); build();
@@ -564,7 +646,9 @@ inp.addEventListener("input", function(){
   if (n > R.last){
     key = true; good = v[n - 1] === R.text[n - 1];
     R.keys++; if (good) R.hit++;
-    var c = v[n - 1], e = R.text[n - 1];
+    var c = v[n - 1], e = R.text[n - 1], tn = performance.now();
+    if (LANG === "English" && /^[a-z]$/.test(e) && R.lk && tn - R.lk < 2000){ var kt = R.KT[e] || (R.KT[e] = { n: 0, t: 0 }); kt.n++; kt.t += tn - R.lk; }
+    R.lk = tn;
     if (LANG === "English" && /^[a-z]$/.test(e)){ var k = R.KS[e] || (R.KS[e] = { a: 0, e: 0, c: {} }); k.a++; if (c !== e){ k.e++; k.c[c] = (k.c[c] || 0) + 1; } }
     if (c === e) click(c === " "); else { wrongS(); if (P.stop){ R.rem++; inp.value = v.slice(0, n - 1); n--; BLK = n; } }
   } else if (n < R.last) click(true);
