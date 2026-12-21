@@ -208,6 +208,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
    <button id="aHist" title="Show typed text" aria-label="Show typed text"><i class="fa-solid fa-align-left"></i></button>
    <button id="aPlay" title="Watch replay" aria-label="Watch replay"><i class="fa-solid fa-backward"></i></button>
    <button id="aSave" title="Download result image" aria-label="Download result image"><i class="fa-solid fa-image"></i></button>
+   <button id="aShare" title="Share result" aria-label="Share result" hidden><i class="fa-solid fa-share-nodes"></i></button>
   </div>
   <div class="hist" id="hist" hidden></div>
  </section>
@@ -498,7 +499,7 @@ function analyse(T){
 }
 function color(expr){ var e = document.createElement("i"); e.style.color = expr; document.body.appendChild(e); var c = getComputedStyle(e).color; e.remove(); return c; }
 function draw(){
-  rhDraw();
+  rhDraw(); cardPrep();
   if (CH){ CH.destroy(); CH = null; }
   if (!window.Chart || !RES) return;
   var c1 = color("var(--acc)"), c2 = color("var(--acc2)"), sub = color("var(--sub)"), bad = color("var(--bad)"), grid = color("color-mix(in srgb,var(--ink) 8%,transparent)");
@@ -552,19 +553,69 @@ function replay(){
   })();
   $("hist").scrollIntoView({ block: "nearest" });
 }
-function saveImage(){
-  var W0 = 1200, H = 600, cv = document.createElement("canvas"); cv.width = W0; cv.height = H;
-  var g = cv.getContext("2d"), ink = color("var(--ink)"), sub = color("var(--sub)"), c2 = color("var(--acc2)");
-  g.fillStyle = color("var(--bg)"); g.fillRect(0, 0, W0, H);
-  function text(t, x, y, size, col, bold){ g.fillStyle = col; g.font = (bold ? "800 " : "500 ") + size + "px Outfit, sans-serif"; g.fillText(t, x, y); }
-  text("TypeZee", 50, 60, 30, ink, true);
-  text("wpm", 50, 140, 26, sub); text(RES.score, 50, 220, 80, c2, true);
-  text("acc", 50, 280, 26, sub); text(RES.acc + "%", 50, 360, 70, c2, true);
-  if (CH) g.drawImage($("rchart"), 300, 100, 850, 300);
-  [["test type", RES.kind + " " + RES.lang], ["raw", RES.raw], ["characters", RES.chars], ["consistency", RES.cons + "%"], ["time", Math.round(RES.T) + "s"]].forEach(function(p, i){
-    var x = [50, 380, 540, 800, 1030][i]; text(p[0], x, 470, 18, sub); text(p[1], x, 515, i ? 34 : 22, c2, true);
+/* ---------- share card (square 1080 x 1080: fits WhatsApp, Instagram and X) ---------- */
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function al(c, a){ var m = c.match(/[\d.]+/g) || [0, 0, 0]; return "rgba(" + m[0] + "," + m[1] + "," + m[2] + "," + a + ")"; }
+function cardCanvas(){
+  var fonts = [document.fonts && document.fonts.load("800 100px Outfit"), document.fonts && document.fonts.load("500 20px 'Roboto Mono'")];
+  return Promise.all(fonts).catch(function(){}).then(function(){
+    var S = 1080, M = 80, cv = document.createElement("canvas"); cv.width = cv.height = S;
+    var g = cv.getContext("2d"), bg = color("var(--bg)"), ink = color("var(--ink)"), sub = color("var(--sub)"), c1 = color("var(--acc)"), c2 = color("var(--acc2)"), sf = color("var(--surface)"), ln = color("var(--line)");
+    var OUT = "Outfit, system-ui, sans-serif", MONO = "'Roboto Mono', monospace";
+    function fit(t, w, size, weight, fam){ g.font = weight + " " + size + "px " + fam; while (g.measureText(t).width > w && size > 14){ size -= 2; g.font = weight + " " + size + "px " + fam; } return size; }
+    function put(t, x, y, size, fill, weight, fam, align){ g.font = weight + " " + size + "px " + fam; g.textAlign = align || "left"; g.fillStyle = fill; g.fillText(t, x, y); }
+    function grad(x0, x1){ var gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, c1); gr.addColorStop(1, c2); return gr; }
+    g.fillStyle = bg; g.fillRect(0, 0, S, S);
+    var r1 = g.createRadialGradient(160, 120, 0, 160, 120, 760); r1.addColorStop(0, al(c1, .38)); r1.addColorStop(1, al(c1, 0)); g.fillStyle = r1; g.fillRect(0, 0, S, S);
+    var r2 = g.createRadialGradient(S - 80, S - 60, 0, S - 80, S - 60, 820); r2.addColorStop(0, al(c2, .32)); r2.addColorStop(1, al(c2, 0)); g.fillStyle = r2; g.fillRect(0, 0, S, S);
+    /* top bar */
+    put("Type", M, 118, 52, ink, 800, OUT); var tw = g.measureText("Type").width; put("Zee", M + tw, 118, 52, grad(M + tw, M + tw + 100), 800, OUT);
+    var kind = (RES.kind || "") + " \u00b7 " + (RES.lang || ""); put(kind, S - M, 112, fit(kind, 420, 26, 500, MONO), sub, 500, MONO, "right");
+    /* big numbers */
+    var wpm = String(RES.score), acc = RES.acc + "%", ws = 270, as = 150;
+    g.font = "800 " + ws + "px " + OUT; var ww = g.measureText(wpm).width; g.font = "800 " + as + "px " + OUT; var aw = g.measureText(acc).width;
+    var room = S - 2 * M - 40; if (ww + aw > room){ var k = room / (ww + aw); ws = Math.floor(ws * k); as = Math.floor(as * k); g.font = "800 " + ws + "px " + OUT; ww = g.measureText(wpm).width; }
+    put("wpm", M, 214, 34, sub, 500, MONO); put(wpm, M - 6, 214 + ws * .86, ws, grad(M, M + ww), 800, OUT);
+    put("accuracy", S - M, 214, 34, sub, 500, MONO, "right"); put(acc, S - M, 214 + as * .9 + 30, as, ink, 800, OUT, "right");
+    /* graph panel */
+    var px = M, py = 520, pw = S - 2 * M, ph = 250;
+    rr(g, px, py, pw, ph, 28); g.fillStyle = al(sf, .72); g.fill(); g.lineWidth = 2; g.strokeStyle = ln; g.stroke();
+    put("speed per second", px + 30, py + 44, 22, sub, 500, MONO);
+    var d = RES.wpm || [];
+    if (d.length > 1){
+      var mx = Math.max.apply(null, d.concat([1])) * 1.12, gx = px + 34, gw = pw - 68, gy = py + 66, gh = ph - 96, pts = d.map(function(v, i){ return [gx + gw * i / (d.length - 1), gy + gh - v / mx * gh]; });
+      var fill = g.createLinearGradient(0, gy, 0, gy + gh); fill.addColorStop(0, al(c2, .35)); fill.addColorStop(1, al(c2, 0));
+      g.beginPath(); g.moveTo(pts[0][0], gy + gh); pts.forEach(function(p){ g.lineTo(p[0], p[1]); }); g.lineTo(pts[pts.length - 1][0], gy + gh); g.closePath(); g.fillStyle = fill; g.fill();
+      g.beginPath(); pts.forEach(function(p, i){ if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      g.lineWidth = 7; g.lineJoin = "round"; g.lineCap = "round"; g.strokeStyle = grad(gx, gx + gw); g.stroke();
+      var lp = pts[pts.length - 1]; g.beginPath(); g.arc(lp[0], lp[1], 10, 0, 6.2832); g.fillStyle = c2; g.fill();
+    }
+    /* small stats */
+    var st = [["raw", String(RES.raw)], ["consistency", RES.cons + "%"], ["characters", RES.chars], ["time", Math.round(RES.T) + "s"]], cw = (S - 2 * M) / 4;
+    st.forEach(function(p, i){ var x = M + i * cw; put(p[0], x, 850, 22, sub, 500, MONO); put(p[1], x, 906, fit(p[1], cw - 16, 46, 800, OUT), ink, 800, OUT); });
+    /* footer */
+    g.fillStyle = ln; g.fillRect(M, 962, S - 2 * M, 2);
+    put(location.host + "  \u00b7  free typing test", M, 1018, 26, sub, 500, MONO);
+    put("Can you beat me?", S - M, 1018, 26, grad(S - M - 260, S - M), 700, OUT, "right");
+    return cv;
   });
-  var a = document.createElement("a"); a.download = "typezee-result.png"; a.href = cv.toDataURL("image/png"); a.click();
+}
+var CARD = null;
+function cardBlob(){ return cardCanvas().then(function(cv){ return new Promise(function(ok){ cv.toBlob(ok, "image/png"); }); }); }
+function cardPrep(){ /* made in the background after the result shows, so Share and Save answer at once */
+  CARD = null; var mine = RES; if (!RES) return;
+  setTimeout(function(){ cardBlob().then(function(b){ if (RES === mine) CARD = b; }).catch(function(){}); }, 60);
+}
+function withCard(fn){ if (CARD) fn(CARD); else cardBlob().then(fn); }
+function saveImage(){
+  withCard(function(b){ var a = document.createElement("a"); a.download = "typezee-" + RES.score + "wpm.png"; a.href = URL.createObjectURL(b); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); });
+}
+function shareCard(){
+  withCard(function(b){
+    var data = { files: [new File([b], "typezee-result.png", { type: "image/png" })], title: "My TypeZee result", text: "I typed " + RES.score + " WPM with " + RES.acc + "% accuracy on TypeZee. Can you beat me? " + location.origin };
+    if (navigator.canShare && navigator.canShare(data)) navigator.share(data).catch(function(e){ if (!e || e.name !== "AbortError") saveImage(); });
+    else saveImage();
+  });
 }
 $("aNext").onclick = function(){ reset(); };
 $("aRepeat").onclick = function(){ reset(R.text); };
@@ -576,7 +627,8 @@ $("aWeak").onclick = function(){
 };
 $("aHist").onclick = function(){ var show = $("hist").hidden || playT; stopPlay(); $("hist").hidden = !show; if (show){ paintHist(inp.value); $("hist").scrollIntoView({ block: "nearest" }); } };
 $("aPlay").onclick = replay;
-$("aSave").onclick = saveImage;
+$("aSave").onclick = saveImage; $("aShare").onclick = shareCard;
+try { if (navigator.canShare && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] })) $("aShare").hidden = false; } catch (e) {}
 
 /* ---------- keyboard heatmap ---------- */
 var HROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"], HMODE = "err";
@@ -670,7 +722,7 @@ window.addEventListener("resize", function(){ if (R.done) rhDraw(); });
 
 /* ---------- reset ---------- */
 function reset(same){
-  clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.KT = {}; R.lk = 0; RH = null; R.left = DUR; inp.value = ""; BLK = -1;
+  clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.KT = {}; R.lk = 0; RH = null; CARD = null; R.left = DUR; inp.value = ""; BLK = -1;
   LOG = []; LL = 0; RES = null; stopPlay(); $("hist").hidden = true; if (CH){ CH.destroy(); CH = null; }
   document.querySelector(".app").classList.remove("done");
   GROW = false; R.text = typeof same === "string" ? same : gen(); build();
