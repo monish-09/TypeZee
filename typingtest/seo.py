@@ -36,7 +36,6 @@ def robots_txt(request):
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /admin/\n"
-        "Disallow: /accounts/\n"
         "Disallow: /social/\n"
         "Disallow: /battle/\n"
         "Disallow: /save/\n"
