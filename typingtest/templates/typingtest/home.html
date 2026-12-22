@@ -86,6 +86,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:cent
 .words.wm{--lh:calc(clamp(90px,14vh,140px)*var(--sc,1));height:var(--lh);font-size:calc(clamp(46px,7vh,78px)*var(--sc,1));text-align:center!important;overflow:visible}
 .words.wm .inner{white-space:pre}
 .caret.block{opacity:.4}
+.ghost{position:absolute;width:3px;border-radius:2px;background:var(--acc);opacity:.6;pointer-events:none;transition:left .12s linear,top .12s linear;display:none;z-index:1}
+.ghost.on{display:block}
+.ghost::after{content:attr(data-l);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;font:600 10px/1 'Outfit',sans-serif;color:var(--acc);white-space:nowrap}
+.words.blur .ghost{display:none!important}
+.gline{margin-top:6px;font:500 15px 'Outfit',sans-serif;color:var(--ink)}
+.gline b{color:var(--acc2)}
 .caret.idle{animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 .restart{margin-top:clamp(16px,4.2vh,46px);color:var(--sub);font-size:22px;background:none;border:0;padding:8px;border-radius:8px}
@@ -109,7 +115,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
 .res h2{font:600 22px/1.2 'Outfit',sans-serif;letter-spacing:-.01em;color:var(--ink)}
 .rs{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start}
 .keys{display:grid;grid-template-columns:1fr 1fr;gap:22px 18px}
-.key{--sd:color-mix(in srgb,var(--surface) 50%,#000);container-type:inline-size;position:relative;border-radius:22px;padding:16px 20px 18px;margin-bottom:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 84%,var(--ink) 14%),color-mix(in srgb,var(--surface) 95%,var(--ink) 3%));box-shadow:inset 0 2px 0 color-mix(in srgb,#fff 60%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 26%,transparent),0 8px 0 var(--sd),0 22px 26px -6px rgba(0,0,0,.3);animation:land .62s cubic-bezier(.3,1.35,.5,1) both}
+.key{--sd:color-mix(in srgb,var(--ink) 20%,var(--surface));container-type:inline-size;position:relative;border-radius:22px;padding:16px 20px 18px;margin-bottom:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,var(--ink) 6%),var(--surface));box-shadow:inset 0 1.5px 0 color-mix(in srgb,#fff 45%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 26%,transparent),0 6px 0 var(--sd),0 14px 22px -10px color-mix(in srgb,var(--ink) 38%,transparent);animation:land .62s cubic-bezier(.3,1.35,.5,1) both}
 @keyframes land{0%{transform:translateY(-34px) scale(.97);opacity:0}55%{opacity:1}100%{transform:none}}
 .key .lg{display:block;font:500 16px/1 'Outfit',sans-serif;color:var(--sub)}
 .kw{grid-column:1/-1;height:230px;display:flex;flex-direction:column;justify-content:space-between}
@@ -125,7 +131,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
 .tp{font:400 15px 'Outfit',sans-serif;color:var(--sub)}
 .graph{position:relative;height:clamp(200px,34vh,300px);min-width:0}
 .mini{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr;gap:16px;margin-top:28px}
-.kmin{animation:none;border-radius:16px;padding:12px 16px 14px;margin-bottom:6px;box-shadow:inset 0 1.5px 0 color-mix(in srgb,#fff 55%,transparent),0 6px 0 var(--sd),0 14px 18px -6px rgba(0,0,0,.25)}
+.kmin{animation:none;border-radius:16px;padding:12px 16px 14px;margin-bottom:6px;box-shadow:inset 0 1.5px 0 color-mix(in srgb,#fff 55%,transparent),0 4px 0 var(--sd),0 9px 14px -8px color-mix(in srgb,var(--ink) 32%,transparent)}
 .kmin .lg{font-size:13px}
 .kmin b{display:block;margin-top:7px;font:700 clamp(20px,2vw,28px)/1.15 'Outfit',sans-serif;color:var(--ink);white-space:nowrap}
 .kmin em{display:block;font:400 12px 'Outfit',sans-serif;font-style:normal;color:var(--sub)}
@@ -181,7 +187,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
   <div class="stats"><div><strong id="t">30</strong>sec</div><div><strong id="wpm">0</strong>WPM</div><div><strong id="acc">100%</strong>accuracy</div></div>
  </div>
  <div class="row" id="optrow">
-  <div class="mt opt1"><button id="pn"><b>@</b>punctuation</button><button id="nm"><b>#</b>numbers</button><i class="sep"></i><button id="sn" title="Typing sound (click to change)"><b>&#9834;</b><span id="snl">soft</span></button><button id="lw" title="Show lines or one word at a time"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.5h16v3H4zm0 5.5h16v3H4z"/></svg><span id="lwl">lines</span></button></div>
+  <div class="mt opt1"><button id="pn"><b>@</b>punctuation</button><button id="nm"><b>#</b>numbers</button><i class="sep"></i><button id="gh" title="Race your best run (ghost cursor)"><b>&#9673;</b>ghost</button><button id="sn" title="Typing sound (click to change)"><b>&#9834;</b><span id="snl">soft</span></button><button id="lw" title="Show lines or one word at a time"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.5h16v3H4zm0 5.5h16v3H4z"/></svg><span id="lwl">lines</span></button></div>
   <div class="mt modes" id="modes">
    <button data-m="time"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4 2.3-.8 1.3L11 13V7z"/></svg>time</button>
    <button data-m="words"><svg viewBox="0 0 24 24"><path d="M9.5 4h5l6 16h-3.2l-1.2-3.4H7.9L6.7 20H3.5zm2.5 3.3L9 14.6h6z"/></svg>words</button>
@@ -332,6 +338,7 @@ var DRILL = null; try { DRILL = localStorage.getItem("tf-drill"); localStorage.r
 if (LESSON) DRILL = null;
 var box = $("box"), inner = $("inner"), inp = $("inp");
 var caret = document.createElement("div"); caret.className = "caret"; inner.appendChild(caret);
+var ghostEl = document.createElement("div"); ghostEl.className = "ghost"; inner.appendChild(ghostEl);
 var R = { text: "", sp: [], n: 0, prev: 0, last: 0, run: false, done: false, t0: 0, left: 0, off: 0, rem: 0, KS: {}, KT: {}, lk: 0 }, tick = null;
 var STD = [15, 30, 60, 120];
 var LL = 0, LOG = [], RES = null, CH = null, playT = null, SESSION = 0, weak = [];
@@ -433,6 +440,44 @@ function nk(){
   var b = document.createElement("b"); b.textContent = c === " " ? "space" : c; e.append("next key ", b);
 }
 
+/* ---------- ghost: race your own best run (saved in this browser only) ---------- */
+var GON = true; try { GON = localStorage.getItem("tz-ghost") !== "off"; } catch (e) {}
+var GH = null, GI = -1, GRAF = 0;
+function gKey(){ return "tz-gh|" + LANG + "|" + DUR + "|" + (PUNCT ? 1 : 0) + (NUMS ? 1 : 0); }
+function gOK(){ return MODE === "time" && !LESSON && !DRILL && DUR >= 15; }
+function gLoad(){
+  GH = null;
+  if (!gOK()) return;
+  try { var o = JSON.parse(localStorage.getItem(gKey()) || "null"); if (o && o.g && o.g.length > 3 && o.w > 0) GH = o; } catch (e) {}
+}
+function gAt(sec){ /* where the best run's cursor was after sec seconds, smooth between saved seconds */
+  var g = GH.g, i = Math.floor(sec); if (i >= g.length - 1) return g[g.length - 1];
+  return g[i] + (g[i + 1] - g[i]) * (sec - i);
+}
+function gPlace(n){
+  if (!GH || !GON || WM || R.done){ ghostEl.classList.remove("on"); return; }
+  n = Math.max(0, Math.min(Math.round(n), R.sp.length - 1)); if (n === GI && ghostEl.classList.contains("on")) return; GI = n;
+  var s = R.sp[n]; if (!s) return;
+  var M = metrics(), lh = M.lh, fs = M.fs, row = Math.floor((s.offsetTop + 2) / lh), st = ghostEl.style;
+  st.height = fs * 1.3 + "px"; st.top = row * lh + (lh - fs * 1.3) / 2 + "px"; st.left = s.offsetLeft + "px";
+  ghostEl.dataset.l = "best " + GH.w; ghostEl.classList.add("on");
+}
+function gLoop(){
+  if (!R.run || !GH) return;
+  gPlace(gAt((Date.now() - R.t0) / 1000));
+  GRAF = requestAnimationFrame(gLoop);
+}
+function gSave(s, T){ /* keep the run with the highest WPM; returns text for the result page */
+  if (!gOK() || T < DUR - 1 || !LOG.length) return "";
+  var g = [0], j = 0, sec;
+  for (sec = 1; sec <= DUR; sec++){ while (j < LOG.length && LOG[j].t <= sec) j++; g.push(j ? LOG[j - 1].n : 0); }
+  var prev = null; try { prev = JSON.parse(localStorage.getItem(gKey()) || "null"); } catch (e) {}
+  if (!prev || !prev.w){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} return "Ghost saved. Beat " + s.wpm + " WPM next time."; }
+  var d = s.wpm - prev.w;
+  if (d > 0){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} return "New best: <b>+" + d + " WPM</b> faster than your ghost."; }
+  if (d === 0) return "You tied your ghost at <b>" + prev.w + " WPM</b>.";
+  return "Your ghost won by <b>" + (-d) + " WPM</b>. Try again.";
+}
 /* ---------- stats and finish ---------- */
 /* like Monkeytype: only fully correct words count (plus their space); the unfinished last word counts if correct so far */
 function wc(v, st){
@@ -461,7 +506,7 @@ function stats(){
   return { wpm: wpm, acc: acc };
 }
 function startRun(){
-  R.run = true; R.t0 = Date.now();
+  R.run = true; R.t0 = Date.now(); cancelAnimationFrame(GRAF); if (GH) gLoop();
   tick = setInterval(function(){
     if (MODE === "time"){ R.left--; $("t").textContent = Math.max(R.left, 0); stats(); if (R.left <= 0) finish(true); }
     else { $("t").textContent = Math.round((Date.now() - R.t0) / 1000); stats(); }
@@ -493,6 +538,9 @@ function finish(timeUp){
   }
   $("aWeak").disabled = !weak.length || !!LESSON;
   hmDraw(); RH = rhData(); rhDraw(); heroFill(s); coachFill(s);
+  cancelAnimationFrame(GRAF); ghostEl.classList.remove("on");
+  var gt = gSave(s, T);
+  if (gt){ var gd = document.createElement("div"); gd.className = "gline"; gd.innerHTML = gt; x.appendChild(gd); }
   var saveable = (MODE === "time" || LESSON) && STD.indexOf(DUR) > -1;
   if (!saveable){ msg.textContent = "Practice run, not saved."; return; }
   if (!loggedIn){ msg.textContent = "Log in to save your score."; return; }
@@ -788,7 +836,7 @@ function reset(same){
   document.querySelector(".app").classList.remove("done");
   GROW = false; R.text = typeof same === "string" ? same : gen(); build();
   $("t").textContent = MODE === "time" ? DUR : 0; $("wpm").textContent = 0; $("acc").textContent = "100%"; LW = 0; LA = 100;
-  layout(); nk(); place(); inp.focus({ preventScroll: true });
+  layout(); nk(); place(); cancelAnimationFrame(GRAF); gLoad(); GI = -1; ghostEl.classList.remove("on"); gPlace(0); inp.focus({ preventScroll: true });
 }
 
 /* ---------- typing ---------- */
@@ -859,13 +907,15 @@ function sync(){
   if (!en && MODE === "quote") MODE = "time";
   document.querySelectorAll("#modes button").forEach(function(b){ b.classList.toggle("on", b.dataset.m === MODE); if (b.dataset.m === "quote") b.disabled = !en; });
   if (!en || (MODE !== "time" && MODE !== "words")){ PUNCT = false; NUMS = false; }
-  $("pn").classList.toggle("on", PUNCT); $("nm").classList.toggle("on", NUMS);
+  gBtn(); $("pn").classList.toggle("on", PUNCT); $("nm").classList.toggle("on", NUMS);
   $("pn").disabled = $("nm").disabled = !en || (MODE !== "time" && MODE !== "words");
   $("cust").hidden = MODE !== "custom";
   if ($("lb")){ $("lb").textContent = "🌐 " + LANG.toLowerCase(); document.querySelectorAll("#lm button").forEach(function(b){ var on = b.dataset.l === LANG; b.setAttribute("aria-selected", on); b.lastChild.style.visibility = on ? "visible" : "hidden"; }); }
   pills();
 }
 document.querySelectorAll("#modes button").forEach(function(b){ b.onclick = function(){ if (b.disabled) return; MODE = b.dataset.m; DRILL = null; sync(); reset(); }; });
+function gBtn(){ var b = $("gh"); b.classList.toggle("on", GON); b.disabled = !gOK(); }
+$("gh").onclick = function(){ GON = !GON; try { localStorage.setItem("tz-ghost", GON ? "on" : "off"); } catch (e) {} gBtn(); GI = -1; gPlace(0); inp.focus({ preventScroll: true }); };
 $("pn").onclick = function(){ PUNCT = !PUNCT; sync(); reset(); };
 $("nm").onclick = function(){ NUMS = !NUMS; sync(); reset(); };
 $("useC").onclick = function(){ CUSTOM = $("ct").value.replace(/\s+/g, " ").trim(); reset(); };
