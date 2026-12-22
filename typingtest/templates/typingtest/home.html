@@ -444,11 +444,19 @@ function nk(){
 var GON = true; try { GON = localStorage.getItem("tz-ghost") !== "off"; } catch (e) {}
 var GH = null, GI = -1, GRAF = 0;
 function gKey(){ return "tz-gh|" + LANG + "|" + DUR + "|" + (PUNCT ? 1 : 0) + (NUMS ? 1 : 0); }
-function gOK(){ return MODE === "time" && !LESSON && !DRILL && DUR >= 15; }
+function gOK(){ return MODE === "time" && !LESSON && !DRILL && DUR >= 5; }
 function gLoad(){
   GH = null;
   if (!gOK()) return;
   try { var o = JSON.parse(localStorage.getItem(gKey()) || "null"); if (o && o.g && o.g.length > 3 && o.w > 0){ GH = o; GH.s = gSmooth(o.g); } } catch (e) {}
+  if (!GH){ /* no run saved for this exact time yet: use your best pace from another time, so the ghost shows up everywhere */
+    var best = null, d;
+    for (var i = 0; i < STD.length; i++){
+      d = STD[i]; if (d === DUR) continue;
+      try { var o2 = JSON.parse(localStorage.getItem("tz-gh|" + LANG + "|" + d + "|" + (PUNCT ? 1 : 0) + (NUMS ? 1 : 0)) || "null"); if (o2 && o2.g && o2.g.length > 3 && o2.w > (best ? best.w : 0)) best = o2; } catch (e) {}
+    }
+    if (best){ var tot = best.g[best.g.length - 1], rate = tot / (best.g.length - 1), s = []; for (var k = 0; k <= DUR; k++) s.push(rate * k); GH = { w: best.w, g: s, s: s, fb: true }; }
+  }
 }
 function gSmooth(g){ /* the saved run has stops (mistakes, pauses). The ghost keeps a steady pace with only a little of that shape, so it never freezes */
   var n = g.length - 1, top = 0, out = [], i;
@@ -477,10 +485,12 @@ function gSave(s, T){ /* keep the run with the highest WPM; returns text for the
   var g = [0], j = 0, sec;
   for (sec = 1; sec <= DUR; sec++){ while (j < LOG.length && LOG[j].t <= sec) j++; g.push(j ? LOG[j - 1].n : 0); }
   var prev = null; try { prev = JSON.parse(localStorage.getItem(gKey()) || "null"); } catch (e) {}
+  if (!prev && GH && GH.fb) prev = { w: GH.w, fb: 1 };
   if (!prev || !prev.w){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} return "Ghost saved. Beat " + s.wpm + " WPM next time."; }
   var d = s.wpm - prev.w;
   if (d > 0){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} return "New best: <b>+" + d + " WPM</b> faster than your ghost."; }
-  if (d === 0) return "You tied your ghost at <b>" + prev.w + " WPM</b>.";
+  if (d === 0){ if (prev.fb){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} } } if (d === 0) return "You tied your ghost at <b>" + prev.w + " WPM</b>.";
+  if (prev.fb){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} }
   return "Your ghost won by <b>" + (-d) + " WPM</b>. Try again.";
 }
 /* ---------- stats and finish ---------- */
@@ -841,7 +851,7 @@ function reset(same){
   document.querySelector(".app").classList.remove("done");
   GROW = false; R.text = typeof same === "string" ? same : gen(); build();
   $("t").textContent = MODE === "time" ? DUR : 0; $("wpm").textContent = 0; $("acc").textContent = "100%"; LW = 0; LA = 100;
-  layout(); nk(); place(); cancelAnimationFrame(GRAF); gLoad(); GI = -1; ghostEl.classList.remove("on"); gPlace(0); inp.focus({ preventScroll: true });
+  layout(); nk(); place(); cancelAnimationFrame(GRAF); gLoad(); gBtn(); GI = -1; ghostEl.classList.remove("on"); gPlace(0); inp.focus({ preventScroll: true });
 }
 
 /* ---------- typing ---------- */
