@@ -448,10 +448,15 @@ function gOK(){ return MODE === "time" && !LESSON && !DRILL && DUR >= 15; }
 function gLoad(){
   GH = null;
   if (!gOK()) return;
-  try { var o = JSON.parse(localStorage.getItem(gKey()) || "null"); if (o && o.g && o.g.length > 3 && o.w > 0) GH = o; } catch (e) {}
+  try { var o = JSON.parse(localStorage.getItem(gKey()) || "null"); if (o && o.g && o.g.length > 3 && o.w > 0){ GH = o; GH.s = gSmooth(o.g); } } catch (e) {}
+}
+function gSmooth(g){ /* the saved run has stops (mistakes, pauses). The ghost keeps a steady pace with only a little of that shape, so it never freezes */
+  var n = g.length - 1, top = 0, out = [], i;
+  for (i = 0; i <= n; i++){ top = Math.max(top, g[i]); out.push(.3 * top + .7 * g[n] * i / n); }
+  return out;
 }
 function gAt(sec){ /* where the best run's cursor was after sec seconds, smooth between saved seconds */
-  var g = GH.g, i = Math.floor(sec); if (i >= g.length - 1) return g[g.length - 1];
+  var g = GH.s, i = Math.floor(sec); if (i >= g.length - 1) return g[g.length - 1];
   return g[i] + (g[i + 1] - g[i]) * (sec - i);
 }
 function gPlace(n){
