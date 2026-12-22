@@ -23,6 +23,9 @@ DEBUG = os.environ.get(
     "DEBUG", "False" if os.environ.get("RENDER") else "True"
 ).lower() == "true"
 
+if not DEBUG and not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is not set")
+
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
@@ -183,9 +186,10 @@ DATABASES = {
 # --------------------------------------------------
 
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 
@@ -258,3 +262,20 @@ LOGOUT_REDIRECT_URL = "home"
 # --------------------------------------------------
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# --------------------------------------------------
+# PRODUCTION SECURITY (only when DEBUG is off, so local work is not affected)
+# --------------------------------------------------
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+    X_FRAME_OPTIONS = "DENY"
+    # HSTS: start with 1 week. Raise to a year once everything has worked for a while.
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 7
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
