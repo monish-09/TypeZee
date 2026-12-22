@@ -1,0 +1,48 @@
+{% extends "typingtest/base.html" %}
+{% load static %}
+{% block title %}About TypeZee - Founder & CEO Monish, India{% endblock %}
+{% block description %}TypeZee is a free typing test website. Its founder, owner and CEO is Monish from Modinagar, Uttar Pradesh, India.{% endblock %}
+{% block content %}
+<style>
+  .wrap{max-width:720px}
+  .social-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px;font-size:15px}
+  .social-links a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap}
+  .social-links i{font-size:19px}
+</style>
+<div class="card">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+    <img src="{% static 'typingtest/icon-192.png' %}" alt="TypeZee logo" width="56" height="56" style="border-radius:14px">
+    <h1 style="margin:0">About TypeZee</h1>
+  </div>
+  <p>TypeZee is a free online typing test and typing practice website with a typing speed test, practice mode, exam mode, leaderboard and multiplayer typing battles.</p>
+
+  <h2 style="margin-top:22px">Founder, Owner and CEO</h2>
+  <p><b>Monish</b> is the founder, owner and CEO of TypeZee. He is a developer based in <b>Modinagar, Uttar Pradesh, India</b>, and he built TypeZee to help people improve their typing speed and accuracy.</p>
+
+  <h2 style="margin-top:22px">Contact and links</h2>
+  <p>Email: <a href="mailto:typezeeworld@gmail.com">typezeeworld@gmail.com</a></p>
+  <div class="social-links">
+    <a href="https://www.linkedin.com/in/monish-23839b30a" rel="me noopener" target="_blank"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+    <a href="https://github.com/monish-09" rel="me noopener" target="_blank"><i class="fa-brands fa-github"></i> GitHub</a>
+    <a href="https://www.instagram.com/typezeeworld" rel="noopener" target="_blank"><i class="fa-brands fa-instagram"></i> Instagram</a>
+    <a href="https://x.com/TypeZeeWorld" rel="noopener" target="_blank"><i class="fa-brands fa-x-twitter"></i> X</a>
+    <a href="https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ" rel="noopener" target="_blank"><i class="fa-brands fa-youtube"></i> YouTube</a>
+  </div>
+</div>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://{{ request.get_host }}/#org","name":"TypeZee","url":"https://{{ request.get_host }}/",
+  "logo":"https://{{ request.get_host }}{% static 'typingtest/icon-512.png' %}",
+  "founder":{"@id":"https://{{ request.get_host }}/about/#founder"},
+  "address":{"@type":"PostalAddress","addressLocality":"Modinagar","addressRegion":"Uttar Pradesh","addressCountry":"IN"},
+  "email":"typezeeworld@gmail.com",
+  "sameAs":["https://www.instagram.com/typezeeworld","https://x.com/TypeZeeWorld","https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ","https://github.com/monish-09/TypeZee"]},
+ {"@type":"Person","@id":"https://{{ request.get_host }}/about/#founder","name":"Monish","jobTitle":"Founder and CEO",
+  "worksFor":{"@id":"https://{{ request.get_host }}/#org"},
+  "address":{"@type":"PostalAddress","addressLocality":"Modinagar","addressRegion":"Uttar Pradesh","addressCountry":"IN"},
+  "sameAs":["https://www.linkedin.com/in/monish-23839b30a","https://github.com/monish-09"]}
+]}
+</script>
+{% endblock %}
+{% block footer %}{% include "typingtest/_footer.html" %}{% endblock %}

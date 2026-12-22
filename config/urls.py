@@ -18,6 +18,7 @@ urlpatterns = [
         ),
         name="password_reset",
     ),
+    path("about/", TemplateView.as_view(template_name="typingtest/about.html"), name="about"),
     path("privacy/", TemplateView.as_view(template_name="registration/privacy.html"), name="privacy"),
     path("terms/", TemplateView.as_view(template_name="registration/terms.html"), name="terms"),
     path("security/", TemplateView.as_view(template_name="typingtest/security.html"), name="security"),
