@@ -72,3 +72,15 @@ class Feedback(models.Model):
     kind = models.CharField(max_length=10, default="other")
     message = models.TextField()
     created = models.DateTimeField(auto_now_add=True)
+
+
+class Ghost(models.Model):
+    """Best run for the Ghost Race, one per user and test type (language, time, punctuation, numbers)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="ghosts")
+    key = models.CharField(max_length=40)           # e.g. "tz-gh|English|30|00"
+    wpm = models.PositiveIntegerField()
+    data = models.JSONField(default=list)           # typed length at each second
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user", "key")

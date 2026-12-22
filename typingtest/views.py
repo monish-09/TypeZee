@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Result, Lesson, KeyStat, Room, RoomPlayer, MAX_PLAYERS
+from .models import Result, Lesson, KeyStat, Room, RoomPlayer, MAX_PLAYERS, Ghost
 from django.utils import timezone
 from .streak import streak_data
 
@@ -165,3 +165,52 @@ def guide(request):
 @login_required
 def exam(request):
     return render(request, "typingtest/exam.html")
+
+
+# ---------------- ghost race (best run saved per user) ----------------
+
+import re
+
+GHOST_KEY = re.compile(r"^tz-gh\|(English|Hindi|Urdu)\|\d{1,3}\|[01]{2}$")
+GHOST_MAX = 60  # most saved ghosts per user
+
+
+def ghost(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "login required"}, status=401)
+    rows = Ghost.objects.filter(user=request.user)
+    return JsonResponse({"ghosts": {r.key: {"w": r.wpm, "g": r.data} for r in rows}})
+
+
+def ghost_save(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "POST only"}, status=405)
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "login required"}, status=401)
+    try:
+        d = json.loads(request.body)
+        key = d["key"]
+        w = int(d["w"])
+        g = d["g"]
+    except (ValueError, KeyError, TypeError, OverflowError):
+        return JsonResponse({"error": "bad data"}, status=400)
+    if not isinstance(key, str) or not GHOST_KEY.match(key):
+        return JsonResponse({"error": "bad key"}, status=400)
+    if not (1 <= w <= 300):
+        return JsonResponse({"error": "invalid score"}, status=400)
+    if (not isinstance(g, list) or not (4 <= len(g) <= 902)
+            or not all(isinstance(x, (int, float)) and 0 <= x <= 20000 for x in g)):
+        return JsonResponse({"error": "bad run"}, status=400)
+    g = [int(x) for x in g]
+    obj = Ghost.objects.filter(user=request.user, key=key).first()
+    if obj is None:
+        if Ghost.objects.filter(user=request.user).count() >= GHOST_MAX:
+            return JsonResponse({"error": "too many"}, status=400)
+        Ghost.objects.create(user=request.user, key=key, wpm=w, data=g)
+        return JsonResponse({"ok": True, "saved": True})
+    if w > obj.wpm:  # only a better run replaces the old one
+        obj.wpm = w
+        obj.data = g
+        obj.save()
+        return JsonResponse({"ok": True, "saved": True})
+    return JsonResponse({"ok": True, "saved": False})

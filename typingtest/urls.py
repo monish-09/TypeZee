@@ -5,6 +5,8 @@ from . import views, profile_page, leaderboard_page, auth_pages
 urlpatterns = [
     path("", views.home, name="home"),
     path("save/", views.save_result, name="save"),
+    path("ghost/", views.ghost, name="ghost"),
+    path("ghost/save/", views.ghost_save, name="ghost_save"),
     path("signup/", auth_pages.signup, name="signup"),
     path("send-otp/", auth_pages.send_otp, name="send_otp"),
     path("verify-otp/", auth_pages.verify_otp, name="verify_otp"),

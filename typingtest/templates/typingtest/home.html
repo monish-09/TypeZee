@@ -286,6 +286,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
 var csrfToken = "{{ csrf_token }}";
 var loggedIn = {{ user.is_authenticated|yesno:"true,false" }};
 var SAVE_URL = "{% url 'save' %}";
+var GHOST_URL = "{% url 'ghost' %}", GHOST_SAVE = "{% url 'ghost_save' %}";
 var $ = function(i){ return document.getElementById(i); };
 var LESSON = JSON.parse($("lesson-data").textContent), LL = JSON.parse($("lesson-lang").textContent);
 
@@ -486,12 +487,31 @@ function gSave(s, T){ /* keep the run with the highest WPM; returns text for the
   for (sec = 1; sec <= DUR; sec++){ while (j < LOG.length && LOG[j].t <= sec) j++; g.push(j ? LOG[j - 1].n : 0); }
   var prev = null; try { prev = JSON.parse(localStorage.getItem(gKey()) || "null"); } catch (e) {}
   if (!prev && GH && GH.fb) prev = { w: GH.w, fb: 1 };
-  if (!prev || !prev.w){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} return "Ghost saved. Beat " + s.wpm + " WPM next time."; }
+  if (!prev || !prev.w){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} gPush(gKey(), { w: s.wpm, g: g }); return "Ghost saved. Beat " + s.wpm + " WPM next time."; }
   var d = s.wpm - prev.w;
-  if (d > 0){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} return "New best: <b>+" + d + " WPM</b> faster than your ghost."; }
-  if (d === 0){ if (prev.fb){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} } } if (d === 0) return "You tied your ghost at <b>" + prev.w + " WPM</b>.";
-  if (prev.fb){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} }
+  if (d > 0){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} gPush(gKey(), { w: s.wpm, g: g }); return "New best: <b>+" + d + " WPM</b> faster than your ghost."; }
+  if (d === 0){ if (prev.fb){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} gPush(gKey(), { w: s.wpm, g: g }); } } if (d === 0) return "You tied your ghost at <b>" + prev.w + " WPM</b>.";
+  if (prev.fb){ try { localStorage.setItem(gKey(), JSON.stringify({ w: s.wpm, g: g })); } catch (e) {} gPush(gKey(), { w: s.wpm, g: g }); }
   return "Your ghost won by <b>" + (-d) + " WPM</b>. Try again.";
+}
+function gPush(key, o){ /* keep your best run on the server too, so it follows you to other devices */
+  if (!loggedIn) return;
+  try { fetch(GHOST_SAVE, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken }, body: JSON.stringify({ key: key, w: o.w, g: o.g }) }).catch(function(){}); } catch (e) {}
+}
+function gSync(){ /* on page load: bring your saved ghosts from the server, and send up any better ones from this browser */
+  if (!loggedIn) return;
+  fetch(GHOST_URL, { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d || !d.ghosts) return;
+    var keys = {}, k;
+    for (k in d.ghosts){
+      keys[k] = 1; var sv = d.ghosts[k], lo = null;
+      try { lo = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) {}
+      if (!lo || !lo.w || lo.w < sv.w){ try { localStorage.setItem(k, JSON.stringify({ w: sv.w, g: sv.g })); } catch (e) {} }
+      else if (lo.w > sv.w) gPush(k, lo);
+    }
+    try { for (var i = 0; i < localStorage.length; i++){ k = localStorage.key(i); if (k.indexOf("tz-gh|") === 0 && !keys[k]){ var o = JSON.parse(localStorage.getItem(k) || "null"); if (o && o.w && o.g) gPush(k, o); } } } catch (e) {}
+    if (!R.run && !R.done){ gLoad(); GI = -1; gPlace(0); }
+  }).catch(function(){});
 }
 /* ---------- stats and finish ---------- */
 /* like Monkeytype: only fully correct words count (plus their space); the unfinished last word counts if correct so far */
@@ -979,7 +999,7 @@ vlabel();
 /* settings changed from the side menu Options */
 window.addEventListener("tf-settings", function(){ P = TF.load(); strictSync(); loadSnd(); sndLabel(); try { WM = localStorage.getItem("tz-view") === "word"; } catch (e) {} viewReset(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
 
-sync(); reset(); armIdle();
+sync(); reset(); gSync(); armIdle();
 </script>
 {% include "typingtest/_feedback.html" %}
 </body>
