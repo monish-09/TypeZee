@@ -86,6 +86,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:cent
 .words.wm{--lh:calc(clamp(90px,14vh,140px)*var(--sc,1));height:var(--lh);font-size:calc(clamp(46px,7vh,78px)*var(--sc,1));text-align:center!important;overflow:visible}
 .words.wm .inner{white-space:pre}
 .caret.block{opacity:.4}
+.zen .stats{visibility:hidden}
 .ghost{position:absolute;width:3px;border-radius:2px;background:var(--acc);opacity:.6;pointer-events:none;transition:left .12s linear,top .12s linear;display:none;z-index:1}
 .ghost.on{display:block}
 .ghost::after{content:attr(data-l);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;font:600 10px/1 'Outfit',sans-serif;color:var(--acc);white-space:nowrap}
@@ -194,7 +195,7 @@ footer a:hover,footer button:hover{color:var(--ink)}
    <button data-m="time"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4 2.3-.8 1.3L11 13V7z"/></svg>time</button>
    <button data-m="words"><svg viewBox="0 0 24 24"><path d="M9.5 4h5l6 16h-3.2l-1.2-3.4H7.9L6.7 20H3.5zm2.5 3.3L9 14.6h6z"/></svg>words</button>
    <button data-m="quote"><svg viewBox="0 0 24 24"><path d="M3 11c0-4 2-6 6-7v2.5C7 7 6.5 8 6.5 9H9v8H3zm10 0c0-4 2-6 6-7v2.5c-2 .5-2.5 1.5-2.5 2.5H19v8h-6z"/></svg>quote</button>
-   <button data-m="zen" disabled title="coming soon"><svg viewBox="0 0 24 24"><path d="M12 3l10 17H2zm0 6l-4 7h8z" fill-rule="evenodd"/></svg>zen</button>
+   <button data-m="zen" title="No timer and no live numbers. Just type calmly. Your numbers show at the end."><svg viewBox="0 0 24 24"><path d="M12 3l10 17H2zm0 6l-4 7h8z" fill-rule="evenodd"/></svg>zen</button>
    <button data-m="custom"><svg viewBox="0 0 24 24"><path d="M21 6.5a5 5 0 01-6.6 4.7L6 19.6 4.4 18l8.4-8.4A5 5 0 0118 3l-3 3 .9 2.1L18 9z"/></svg>custom</button>
   </div>
   <div class="mt opt3" id="pills"></div>
@@ -273,10 +274,9 @@ footer a:hover,footer button:hover{color:var(--ink)}
    <a href="https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ" id="f-youtube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> youtube</a>
    <a href="https://www.instagram.com/typezeeworld" id="f-instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> instagram</a>
    <a href="https://x.com/TypeZeeWorld" id="f-twitter" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> twitter</a>
-   <a href="/about/" id="f-about"><i class="fa-solid fa-circle-info"></i> about</a>
-   <a href="/terms/" id="f-terms"><i class="fa-solid fa-file-contract"></i> terms</a>
-   <a href="/security/" id="f-security"><i class="fa-solid fa-shield-halved"></i> security</a>
-   <a href="/privacy/" id="f-privacy"><i class="fa-solid fa-lock"></i> privacy</a>
+   <a href="/terms/" id="f-terms">terms</a>
+   <a href="/security/" id="f-security">security</a>
+   <a href="/privacy/" id="f-privacy">privacy</a>
   </div>
   <div><button id="vibe"><i class="fa-solid fa-palette"></i> vibe</button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
  </footer>
@@ -354,7 +354,7 @@ function gen(){
   if (MODE === "custom" && CUSTOM) return CUSTOM;
   if (MODE === "quote") return rnd(Q);
   GROW = MODE === "time";
-  return genText(MODE === "words" ? NW : GROW ? Math.min(Math.max(DUR * 4, 60), 240) : Math.max(DUR * 4, 60));
+  return genText(MODE === "zen" ? 40 : MODE === "words" ? NW : GROW ? Math.min(Math.max(DUR * 4, 60), 240) : Math.max(DUR * 4, 60));
 }
 /* long tests: start with a small text and add more as you type, so the page stays light */
 var GROW = false;
@@ -938,11 +938,12 @@ function pills(){
     c.title = "custom time"; c.style.marginLeft = "8px"; el.appendChild(c);
   } else if (MODE === "words"){
     [10, 25, 50, 100].forEach(function(s){ el.appendChild(pillBtn(s, s === NW, function(){ NW = s; pills(); reset(); })); });
-  } else { var e = document.createElement("span"); e.style.padding = "0 14px"; e.textContent = MODE === "quote" ? "random quote" : "your own text"; el.appendChild(e); }
+  } else { var e = document.createElement("span"); e.style.padding = "0 14px"; e.textContent = MODE === "quote" ? "random quote" : MODE === "zen" ? "no timer, no live numbers" : "your own text"; el.appendChild(e); }
 }
 function sync(){
   var en = LANG === "English";
   if (!en && MODE === "quote") MODE = "time";
+  document.body.classList.toggle("zen", MODE === "zen");
   document.querySelectorAll("#modes button").forEach(function(b){ b.classList.toggle("on", b.dataset.m === MODE); if (b.dataset.m === "quote") b.disabled = !en; });
   if (!en || (MODE !== "time" && MODE !== "words")){ PUNCT = false; NUMS = false; }
   gBtn(); $("pn").classList.toggle("on", PUNCT); $("nm").classList.toggle("on", NUMS);
