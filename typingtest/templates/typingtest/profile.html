@@ -34,6 +34,8 @@ background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 38
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
 .btns .btn{flex:1 1 130px}
+.btn.danger{background:color-mix(in srgb,var(--bad) 22%,var(--surface));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 55%,transparent)}
+.btn.danger:hover{background:var(--bad);color:#fff}
 .btn.on{background:var(--acc2);color:var(--on);font-weight:700}
 .week{display:flex;justify-content:space-between;text-align:center;margin:14px 0}
 .dot{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);margin-bottom:4px;display:flex;align-items:center;justify-content:center;font-weight:800}
@@ -144,6 +146,11 @@ footer a:hover,footer button:hover{color:var(--ink)}
   {% if more %}<p style="margin-top:14px"><a class="btn" style="width:100%" href="?range={{ range }}&n={{ next_n }}#results">load more</a></p>{% endif %}
  </section>
 
+ <section class="card" id="account">
+  <h2>Account</h2>
+  <p class="sm" style="margin-bottom:14px">You can download your results with Export CSV above. If you no longer want your account, you can delete it and everything saved under it.</p>
+  <a class="btn danger" href="{% url 'delete_account' %}"><i class="fa-solid fa-trash"></i> Delete my account</a>
+ </section>
 
 </div>
 <footer>

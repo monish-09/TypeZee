@@ -1,0 +1,88 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Delete account - TypeZee</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
+<script src="{% static 'typingtest/theme.js' %}"></script>
+<script>try{if(TF.load().theme==="auto")document.documentElement.setAttribute("data-home","dark")}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
+:root[data-home="dark"]{color-scheme:dark;--bg:#0f1a17;--surface:#1b2230;--ink:#f4f1fb;--muted:#7c7f8c;--line:#2b3042;--bad:#ff5d6c}
+*{box-sizing:border-box;margin:0}
+body{--acc:var(--g1);--acc2:var(--g2);--sub:color-mix(in srgb,var(--ink) 65%,var(--bg));--card:color-mix(in srgb,var(--surface) 75%,transparent);--danger:var(--bad,#d6314b);min-height:100vh;color:var(--ink);font-family:'Outfit',system-ui,sans-serif;
+background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 38%,var(--bg)),transparent 70%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--g2) 28%,var(--bg)),transparent 70%),var(--bg);background-attachment:fixed}
+.pg{max-width:640px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.lead{color:var(--sub);font-size:17px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.card h2{font-size:18px;margin-bottom:8px}
+.card p,.card li{color:var(--sub);font-size:16px;line-height:1.65}
+.card ul{padding-left:20px}
+.card a{color:var(--acc2)}
+.warn{border-color:color-mix(in srgb,var(--danger) 55%,var(--line))}
+label{display:block;font-size:15px;margin:14px 0 6px;color:var(--sub)}
+label b{color:var(--ink);font-family:'Roboto Mono',monospace}
+input[type=text]{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,var(--surface));color:var(--ink);font:500 17px 'Roboto Mono',monospace;letter-spacing:.06em}
+input[type=text]:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:12px;border:0;font:700 16px 'Outfit',system-ui,sans-serif;text-decoration:none;cursor:pointer;background:color-mix(in srgb,var(--ink) 12%,var(--surface));color:var(--ink)}
+.btn.del{background:color-mix(in srgb,var(--danger) 72%,#000);color:#fff}
+.card a.btn{color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.msg{padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--danger) 18%,var(--surface));color:var(--ink)}
+</style>
+</head>
+<body>
+{% include "typingtest/_nav.html" with active="profile" %}
+<div class="pg">
+ <h1>Delete your account</h1>
+ <p class="lead">This removes your TypeZee account for good. It cannot be undone.</p>
+
+ {% for m in messages %}<div class="msg" role="alert">{{ m }}</div>{% endfor %}
+
+ <section class="card warn">
+  <h2>What will be deleted</h2>
+  <ul>
+   <li>Your name, email address and sign-in links (Google, GitHub, LinkedIn).</li>
+   <li>All your typing results, streaks and levels.</li>
+   <li>Your weak-key statistics, region and saved ghost runs.</li>
+   <li>Battle rooms you created, and your feedback messages.</li>
+  </ul>
+  <p style="margin-top:10px">Anything saved only in your browser (theme, sound, a ghost saved while logged out) stays on your device until you clear the site data.</p>
+ </section>
+
+ <section class="card">
+  <h2>Keep a copy first</h2>
+  <p>You can download all your results as a spreadsheet before you delete. <a href="{% url 'profile' %}?export=csv"><i class="fa-solid fa-file-csv"></i> Download my results (CSV)</a></p>
+ </section>
+
+ {% if protected %}
+  <section class="card"><p>This is an admin account, so it cannot be deleted from this page.</p></section>
+  <div class="row"><a class="btn" href="{% url 'profile' %}">Back to profile</a></div>
+ {% else %}
+  <form class="card warn" method="post" autocomplete="off">
+   {% csrf_token %}
+   <h2>Confirm</h2>
+   <label for="c">Type <b>DELETE</b> to confirm</label>
+   <input id="c" name="confirm" type="text" inputmode="text" autocapitalize="characters" spellcheck="false">
+   <div class="row">
+    <button class="btn del" id="go" type="submit" disabled><i class="fa-solid fa-trash"></i> Delete my account</button>
+    <a class="btn" href="{% url 'profile' %}">Keep my account</a>
+   </div>
+  </form>
+ {% endif %}
+</div>
+<script>
+(function(){
+  var c = document.getElementById("c"), g = document.getElementById("go");
+  if (!c || !g) return;
+  c.addEventListener("input", function(){ g.disabled = c.value.trim() !== "DELETE"; });
+})();
+</script>
+</body>
+</html>

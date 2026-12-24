@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, profile_page, leaderboard_page, auth_pages, roadmap_page
+from . import views, profile_page, leaderboard_page, auth_pages, roadmap_page, account_page
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -22,4 +22,6 @@ urlpatterns = [
     path("guide/", views.guide, name="guide"),
     path("exam/", views.exam, name="exam"),
     path("roadmap/", roadmap_page.roadmap, name="roadmap"),
+    path("delete-account/", account_page.delete_account, name="delete_account"),
+    path("account-deleted/", account_page.Deleted.as_view(), name="account_deleted"),
 ]
