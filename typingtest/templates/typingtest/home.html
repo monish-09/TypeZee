@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <link rel="stylesheet" href="{% static 'typingtest/tailwind.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>
+<script src="{% static 'typingtest/appearance.js' %}"></script>
+<script>window.TZ=window.TZ||{mode:function(){return "custom"},setMode:function(){},open:function(){},register:function(){}};</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
@@ -102,6 +104,37 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:cent
 .strict button:hover{color:var(--ink)}
 .strict button[aria-pressed="true"]{background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--on);font-weight:700}
 .words.err .caret{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+/* focus while typing: the page chrome fades, a soft spotlight and a glowing caret stay */
+body{--glow:color-mix(in srgb,var(--g1) 20%,transparent);--vig:rgba(0,0,0,.26)}
+.navwrap,#optrow,.hints,.cwrap,footer,.top h1{transition:opacity .5s ease}
+body.typing .navwrap,body.typing #optrow,body.typing .hints,body.typing .cwrap,body.typing footer,body.typing .top h1{opacity:0;pointer-events:none}
+body.typing .top h1{display:none}
+body.typing .top{justify-content:center}
+html body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease;background:radial-gradient(760px 420px at 50% 50%,var(--glow),transparent 70%),radial-gradient(ellipse at center,transparent 55%,var(--vig) 100%)}
+body.typing::before{opacity:1}
+body.typing .caret{box-shadow:0 0 14px 1px var(--g1)}
+@media (prefers-reduced-motion:reduce){.navwrap,#optrow,.hints,.cwrap,footer,.top h1,html body::before{transition:none}}
+/* round stop-on-error button, bottom right; its label shows on hover */
+.hints .pal{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.hints .pal:hover{color:var(--ink)}
+.cwrap{position:relative;height:0;flex:none}
+.cw{position:absolute;right:0;top:-7px;display:flex;align-items:center;gap:10px;z-index:1}
+.cb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--sub);position:relative;transition:background .2s,color .2s,border-color .2s}
+.cb:hover{color:var(--ink)}
+.cb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cb[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 15%,transparent);border-color:color-mix(in srgb,var(--acc) 50%,transparent);color:var(--acc)}
+.cb[aria-pressed="true"]::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 2px var(--bg)}
+.cb svg{width:20px;height:20px}
+.cw .lbl{font:400 12px 'Roboto Mono',monospace;color:var(--sub);white-space:nowrap;opacity:0;transform:translateX(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+.cw .r:hover .lbl,.cw .cb:focus-visible+.lbl{opacity:1;transform:none}
+.cw .r{display:flex;align-items:center;gap:10px}
+.cw .r .lbl{order:-1}
+.stack{position:absolute;right:0;bottom:50px;display:none;flex-direction:column;gap:10px;align-items:flex-end}
+.cw.open .stack{display:flex}
+.stack .cb{background:var(--surface)}
+body.typing .cw.open .stack{display:none}
+@media (max-width:820px){.cw{top:-48px}}
+@media (hover:none){.hints .hk2{display:none}}
 .hints{text-align:center;font:400 12.5px/2.1 'Roboto Mono',monospace;color:var(--sub);flex:none;margin-bottom:clamp(4px,1.6vh,18px)}
 kbd{background:var(--kbd);color:var(--ink);border-radius:4px;padding:2px 6px;font:inherit;font-size:11px;margin:0 3px}
 #nk b{background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--on);border-radius:6px;padding:1px 8px}
@@ -207,10 +240,6 @@ footer a:hover,footer button:hover{color:var(--ink)}
   <div class="words" id="box"><div class="inner" id="inner"></div>
    <div class="focus"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-6.2 1.4L16 20l-3 1.3-3.2-6.5L5 19z"/></svg>Click here or press any key to focus</div></div>
   <button class="restart" id="rs" title="Restart test" aria-label="Restart test"><i class="fa-solid fa-rotate-right"></i></button>
-  <div class="strict" id="strict" role="group" aria-label="What happens when you make a mistake">
-   <button type="button" data-s="0" title="Mistakes are marked, you keep going">normal</button>
-   <button type="button" data-s="1" title="The cursor waits until you type the right letter">stop on error</button>
-  </div>
  </main>
  <section class="res" id="res" aria-label="Test result">
   <div class="rs">
@@ -260,9 +289,16 @@ footer a:hover,footer button:hover{color:var(--ink)}
   </div>
   <div class="hist" id="hist" hidden></div>
  </section>
+ <div class="cwrap"><div class="cw" id="cw">
+  <div class="stack" id="stack">
+   <div class="r"><span class="lbl" id="modeLbl" aria-hidden="true">dark mode</span><button type="button" class="cb" id="modeBtn" aria-label="Switch to dark mode"></button></div>
+   <div class="r"><span class="lbl" aria-hidden="true">stop on error</span><button type="button" class="cb" id="strictBtn" aria-pressed="false" aria-label="Stop on error"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 12h6"/></svg></button></div>
+  </div>
+  <button type="button" class="cb" id="gearBtn" aria-expanded="false" aria-controls="stack" aria-label="Quick settings" title="Quick settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.5 7.5 0 000-3l2-1.5-2-3.4-2.4.9a7.5 7.5 0 00-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 007 6.5l-2.4-.9-2 3.4 2 1.5a7.5 7.5 0 000 3l-2 1.5 2 3.4 2.4-.9a7.5 7.5 0 002.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 002.6-1.5l2.4.9 2-3.4z"/></svg></button>
+ </div></div>
  <div class="hints">
-  <div><kbd>tab</kbd>&gt;<kbd>enter</kbd> - restart test</div>
-  <div><kbd>esc</kbd> - new text</div>
+  <div class="hk2"><kbd>ctrl</kbd>+<kbd>enter</kbd> - new test</div>
+  <div class="hk2"><button type="button" class="pal" id="palHint"><kbd>esc</kbd> or <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>p</kbd> - command palette</button></div>
   <div id="nk"></div>
  </div>
  <footer>
@@ -553,7 +589,7 @@ function startRun(){
 function finish(timeUp){
   if (R.done) return;
   var T = timeUp ? DUR : Math.max((Date.now() - R.t0) / 1000, 0.1);
-  R.done = true; R.run = false; clearInterval(tick);
+  R.done = true; R.run = false; clearInterval(tick); document.body.classList.remove("typing");
   var s = stats(); place(); nk(); chime(); inp.blur();
   SESSION += T;
   RES = analyse(T); RES.score = s.wpm; RES.acc = s.acc;
@@ -869,6 +905,7 @@ function coachFill(s){
 
 /* ---------- reset ---------- */
 function reset(same){
+  document.body.classList.remove("typing");
   clearInterval(tick); R.run = false; R.done = false; R.rem = 0; R.keys = 0; R.hit = 0; R.KS = {}; R.KT = {}; R.lk = 0; RH = null; CARD = null; R.left = DUR; inp.value = ""; BLK = -1;
   LOG = []; LL = 0; RES = null; stopPlay(); $("hist").hidden = true; if (CH){ CH.destroy(); CH = null; }
   document.querySelector(".app").classList.remove("done");
@@ -893,6 +930,7 @@ inp.addEventListener("input", function(){
   } else if (n < R.last) click(true);
   R.last = n;
   if (!R.run && n > 0) startRun();
+  if (R.run) document.body.classList.add("typing");
   var cur = inp.value;
   if (R.run){ LOG.push({ t: (Date.now() - R.t0) / 1000, n: cur.length, add: cur.length > LL ? cur.slice(LL) : "", key: key, ok: good }); }
   LL = cur.length;
@@ -905,19 +943,21 @@ var tabbed = false, idleT;
 function setFocus(on){ box.classList.toggle("blur", !on); }
 function armIdle(){ clearTimeout(idleT); idleT = setTimeout(function(){ if (!R.done) setFocus(false); }, 60000); }
 document.addEventListener("keydown", function(e){
-  var t = e.target; if (t && t.closest && (t.closest("#tzDrawer") || t.closest("#fbm") || t.id === "ct")) return;
+  var t = e.target; if (t && t.closest && (t.closest("#tzDrawer") || t.closest("#fbm") || t.closest("#tzPal") || t.id === "ct")) return;
   setFocus(true); armIdle();
+  if (e.key === "Escape" && $("cw").classList.contains("open")){ e.preventDefault(); gearSet(false); return; }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); reset(); return; }
   if (R.done){
     var onCtl = t && t.closest && t.closest("button,a");
     if (e.key === "Tab"){ if (!onCtl){ e.preventDefault(); $("aNext").focus(); } return; }
     if (e.key === "Enter"){ if (!onCtl){ e.preventDefault(); reset(); } return; }
-    if (e.key === "Escape") reset();
+    if (e.key === "Escape"){ e.preventDefault(); TZ.open(); }
     return;
   }
   if (e.key === "Tab"){ e.preventDefault(); tabbed = true; return; }
   if (e.key === "Enter" && tabbed){ e.preventDefault(); reset(); tabbed = false; return; }
   tabbed = false;
-  if (e.key === "Escape"){ reset(); return; }
+  if (e.key === "Escape"){ if (R.run) reset(); else { e.preventDefault(); TZ.open(); } return; }
   if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === "Backspace")) inp.focus({ preventScroll: true });
 });
 box.addEventListener("click", function(){ setFocus(true); armIdle(); inp.focus({ preventScroll: true }); });
@@ -988,20 +1028,75 @@ $("lw").onclick = function(){
 };
 sndLabel();
 
-/* normal / stop on error switch under the reload button */
-function strictSync(){ document.querySelectorAll("#strict button").forEach(function(b){ b.setAttribute("aria-pressed", (b.dataset.s === "1") === !!P.stop); }); }
-document.querySelectorAll("#strict button").forEach(function(b){
-  b.onclick = function(){ P.stop = b.dataset.s === "1"; TF.save(P); strictSync(); window.dispatchEvent(new Event("tf-settings")); inp.focus({ preventScroll: true }); };
-});
+/* round stop-on-error button (bottom right) */
+function strictSync(){ $("strictBtn").setAttribute("aria-pressed", !!P.stop); }
+$("strictBtn").onclick = function(){ P.stop = !P.stop; TF.save(P); strictSync(); window.dispatchEvent(new Event("tf-settings")); inp.focus({ preventScroll: true }); };
 strictSync();
+/* quick settings: gear opens the sun/moon and stop-on-error buttons */
+var MSUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+var MMOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>';
+function modeBtnSync(){
+  var d = TZ.mode() === "dark";
+  $("modeBtn").innerHTML = d ? MSUN : MMOON;
+  $("modeBtn").setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode");
+  $("modeLbl").textContent = d ? "light mode" : "dark mode";
+}
+function gearSet(on){ $("cw").classList.toggle("open", on); $("gearBtn").setAttribute("aria-expanded", on); }
+$("gearBtn").onclick = function(e){ e.stopPropagation(); gearSet(!$("cw").classList.contains("open")); inp.focus({ preventScroll: true }); };
+$("modeBtn").onclick = function(){ TZ.setMode(TZ.mode() === "dark" ? "light" : "dark"); modeBtnSync(); inp.focus({ preventScroll: true }); };
+document.addEventListener("click", function(e){ if (e.target.isConnected && !e.target.closest("#cw")) gearSet(false); });
+window.addEventListener("tf-mode", modeBtnSync);
+modeBtnSync();
 
 /* vibe button in the footer: cycles the gradient colours */
-function vlabel(){ $("vibe").innerHTML = '<i class="fa-solid fa-palette"></i> ' + (P.accent ? "custom" : P.vibe) + " vibe"; }
-$("vibe").onclick = function(){ var ks = Object.keys(TF.vibes); P.vibe = ks[(ks.indexOf(P.vibe) + 1) % ks.length]; P.accent = null; TF.save(P); TF.apply(P); vlabel(); place(); if (R.done) draw(); };
+function vlabel(){ var m = TZ.mode(); $("vibe").innerHTML = '<i class="fa-solid fa-palette"></i> ' + (m === "custom" ? (P.accent ? "custom" : P.vibe) + " vibe" : m + " mode"); }
+$("vibe").onclick = function(){
+  if (TZ.mode() !== "custom"){ TZ.setMode("custom"); return; }
+  var ks = Object.keys(TF.vibes); P.vibe = ks[(ks.indexOf(P.vibe) + 1) % ks.length]; P.accent = null; TF.save(P); TF.apply(P); vlabel(); place(); if (R.done) draw();
+};
+window.addEventListener("tf-mode", function(){ vlabel(); place(); if (R.done) draw(); });
 vlabel();
 
 /* settings changed from the side menu Options */
 window.addEventListener("tf-settings", function(){ P = TF.load(); strictSync(); loadSnd(); sndLabel(); try { WM = localStorage.getItem("tz-view") === "word"; } catch (e) {} viewReset(); layout(); place(); nk(); vlabel(); if (R.done) draw(); else inp.focus({ preventScroll: true }); });
+
+/* the page chrome comes back when the mouse moves */
+var mx = 0, my = 0;
+document.addEventListener("mousemove", function(e){
+  if (!document.body.classList.contains("typing")){ mx = e.clientX; my = e.clientY; return; }
+  if (Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) > 60) document.body.classList.remove("typing");
+}, { passive: true });
+
+/* command palette: Esc or Ctrl+Shift+P */
+TZ.ownEsc = true;
+TZ.onClose = function(){ if (!R.done) inp.focus({ preventScroll: true }); };
+$("palHint").onclick = function(){ TZ.open(); };
+TZ.register(function(){
+  var en = LANG === "English", L = [];
+  L.push({ t: "Restart test", g: "Test", h: "tab + enter", k: "again retry reload", run: function(){ reset(R.text); } });
+  L.push({ t: "New test", g: "Test", h: "ctrl + enter", k: "next new text words", run: function(){ reset(); } });
+  if (LESSON) return L;
+  L.push({ t: "Test mode", k: "time words quote zen custom", sub: function(){
+    return [["time", "Time"], ["words", "Words"], ["quote", "Quote"], ["zen", "Zen"], ["custom", "Custom text"]].filter(function(m){ return en || m[0] !== "quote"; }).map(function(m){
+      return { t: m[1], g: "Mode", on: MODE === m[0], run: function(){ MODE = m[0]; DRILL = null; sync(); reset(); } };
+    });
+  } });
+  L.push({ t: "Time", k: "seconds duration 15 30 60 120", sub: function(){
+    return STD.map(function(d){ return { t: d + " seconds", g: "Time", on: MODE === "time" && DUR === d, run: function(){ MODE = "time"; DUR = d; DRILL = null; sync(); reset(); } }; });
+  } });
+  L.push({ t: "Words", k: "count 10 25 50 100", sub: function(){
+    return [10, 25, 50, 100].map(function(n){ return { t: n + " words", g: "Words", on: MODE === "words" && NW === n, run: function(){ MODE = "words"; NW = n; DRILL = null; sync(); reset(); } }; });
+  } });
+  L.push({ t: "Language", k: "english hindi", sub: function(){
+    return ["English", "Hindi"].map(function(l){ return { t: l, g: "Language", on: LANG === l, run: function(){ LANG = l; DRILL = null; sync(); reset(); } }; });
+  } });
+  if (en && (MODE === "time" || MODE === "words")){
+    L.push({ t: "Punctuation", g: "Test", k: "symbols commas", on: PUNCT, run: function(){ PUNCT = !PUNCT; sync(); reset(); } });
+    L.push({ t: "Numbers", g: "Test", k: "digits", on: NUMS, run: function(){ NUMS = !NUMS; sync(); reset(); } });
+  }
+  L.push({ t: "Ghost", g: "Test", k: "race best run", on: GON, run: function(){ $("gh").click(); } });
+  return L;
+});
 
 sync(); reset(); gSync(); armIdle();
 </script>

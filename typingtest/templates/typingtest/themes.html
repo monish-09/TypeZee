@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{% static 'typingtest/theme.css' %}">
 <script src="{% static 'typingtest/theme.js' %}"></script>
+<script src="{% static 'typingtest/appearance.js' %}"></script>
 <style>
 :root{--g1:#7C3AED;--g2:#EC4899;--on:#FFFFFF}
 *{box-sizing:border-box}
@@ -58,6 +59,17 @@ h2:first-child{margin-top:0}
 .vb button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .acc input[type=color]{width:56px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:2px}
 input[type=range]{width:100%;accent-color:var(--g2)}
+html[data-mode="light"] .blob,html[data-mode="dark"] .blob{display:none}
+.mode{padding:16px 20px;margin-bottom:12px}
+.mode .row{gap:8px}
+.mbtn{flex:1;min-width:110px;text-align:left;border:1px solid var(--line);background:none;border-radius:14px;padding:10px 14px;color:var(--muted)}
+.mbtn b{display:block;font-size:15px;color:var(--ink)}
+.mbtn small{font-size:12px}
+.mbtn[aria-pressed="true"]{border-color:var(--g2);box-shadow:0 0 0 1px var(--g2) inset;color:var(--ink)}
+.note{display:none;margin:10px 0 0;font-size:13px;color:var(--muted)}
+html:not([data-mode="custom"]) .note{display:block}
+.note button{background:none;border:0;padding:0;color:var(--ink);font-weight:700;text-decoration:underline}
+html:not([data-mode="custom"]) .cust{opacity:.4;pointer-events:none;filter:grayscale(.5)}
 @media (max-width:900px){ .grid{grid-template-columns:1fr} }
 </style>
 </head>
@@ -68,6 +80,16 @@ input[type=range]{width:100%;accent-color:var(--g2)}
 
   <h1>Make it <em>yours</em></h1>
 
+  <div class="card glass mode">
+    <h2>Mode</h2>
+    <div class="row" id="mode" role="group" aria-label="Appearance mode">
+      <button class="mbtn" data-m="light"><b>Light</b><small>Clean and bright</small></button>
+      <button class="mbtn" data-m="dark"><b>Dark</b><small>Easy on the eyes</small></button>
+      <button class="mbtn" data-m="custom"><b>Custom</b><small>Pick your own theme and vibe</small></button>
+    </div>
+    <p class="note">Themes, vibes and accent colour work in Custom mode. <button type="button" id="goCustom">Switch to Custom</button></p>
+  </div>
+
   <div class="grid">
     <div class="card glass">
       <h2>Live preview</h2>
@@ -76,17 +98,21 @@ input[type=range]{width:100%;accent-color:var(--g2)}
         <div class="pv"><b>48</b><small>WPM</small><b>96%</b><small>accuracy</small><span class="hint" id="hint">Next key <b>t</b></span></div>
       </div>
 
+      <div class="cust">
       <h2>Colour themes</h2>
       <div class="sw" id="sw" role="group" aria-label="Colour themes"></div>
       <div class="row" style="margin-top:12px"><button class="chip" id="rand">Random theme</button><button class="chip" id="auto">Match system</button></div>
+      </div>
     </div>
 
     <div class="card glass">
+      <div class="cust">
       <h2>Vibe (gradient colours)</h2>
       <div class="row vb" id="vb"></div>
 
       <h2>Accent colour</h2>
       <div class="row acc"><input type="color" id="acc" aria-label="Accent colour" value="#7c3aed"><button class="chip" id="accReset">Reset</button></div>
+      </div>
 
       <h2 id="sizeL">Text size: 22px</h2>
       <input type="range" id="size" min="16" max="30" aria-labelledby="sizeL">
@@ -161,6 +187,12 @@ $("vol").oninput = function(){ soundVol(this.value / 100); mark(); };
 $("stop").onclick = function(){ S.stop = !S.stop; commit(); };
 $("vk").onclick = function(){ S.vk = !S.vk; commit(); };
 window.addEventListener("tf-settings", function(){ S = TF.load(); mark(); });
+/* Light / Dark / Custom */
+function markMode(){ var m = window.TZ ? TZ.mode() : "custom"; document.querySelectorAll("#mode button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.m === m); }); }
+document.querySelectorAll("#mode button").forEach(function(b){ b.onclick = function(){ if (window.TZ) TZ.setMode(b.dataset.m); markMode(); }; });
+$("goCustom").onclick = function(){ if (window.TZ) TZ.setMode("custom"); markMode(); };
+window.addEventListener("tf-mode", function(){ S = TF.load(); markMode(); mark(); });
+markMode();
 mark();
 })();
 </script>
