@@ -1,29 +1,40 @@
-<!-- TypeZee premium: har nayi tab ka intro aur hover effects (poori site).
+<!-- TypeZee premium: har nayi tab ka intro (TypeZee) aur hover effects (poori site).
      Saare rang theme se aate hain. Hatana ho to home.html se is file ki include line hata do. -->
 <style>
-/* ---------- intro (sirf pehli visit) ---------- */
+/* ---------- intro (har nayi tab mein ek baar) ----------
+   Speed ki streams -> TypeZee wordmark -> navbar ke logo tak udta hai -> page khulta hai.
+   Rang theme se aate hain (Light, Dark ya Custom). */
 #tzIntro{display:none}
-html.tz-intro #tzIntro{display:flex;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;cursor:pointer;
- background:radial-gradient(700px circle at 50% 45%,color-mix(in srgb,var(--g1) 24%,var(--bg)),var(--bg) 75%);
- animation:tzClose .8s cubic-bezier(.65,0,.25,1) 1.7s forwards}
-.tzi-keys{display:flex;gap:min(10px,1.6vw);animation:tzAway .45s cubic-bezier(.5,0,.8,.4) 1.5s forwards}
-.tzi-keys span{animation:tzIn .3s cubic-bezier(.2,.9,.3,1.35) calc(var(--i)*50ms) backwards}
-.tzi-keys b{display:flex;align-items:center;justify-content:center;width:min(68px,11vw);height:min(74px,12.5vw);border-radius:min(18px,3vw);
- background:var(--surface);color:var(--ink);font:800 min(40px,6.4vw) 'Outfit',system-ui,sans-serif;
- box-shadow:0 7px 0 var(--line),0 14px 28px rgba(0,0,0,.12);animation:tzPress .35s ease calc(.3s + var(--i)*130ms)}
-@keyframes tzIn{from{opacity:0;transform:translateY(18px) scale(.85)}}
-@keyframes tzPress{45%{transform:translateY(6px);color:var(--on,#fff);background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 1px 0 var(--g2),0 0 32px color-mix(in srgb,var(--g1) 60%,transparent)}}
-@keyframes tzAway{to{opacity:0;transform:translateY(-70px) scale(.9)}}
-@keyframes tzClose{from{clip-path:circle(150% at 6% 7%)}to{clip-path:circle(0% at 6% 7%);visibility:hidden}}
-@keyframes tzRise{from{opacity:0;transform:translateY(16px)}}
-html.tz-intro .navwrap .nav,html.tz-intro .app>.top,html.tz-intro .app>.row,html.tz-intro .app>main,html.tz-intro .app>.hints,html.tz-intro .app>footer{animation:tzRise .45s cubic-bezier(.2,.8,.2,1) backwards}
+html.tz-intro #tzIntro{display:block;position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer}
+html.tz-hidelogo .navwrap .nav .logo{opacity:0}
+.tzi-bg{position:absolute;inset:0;background:radial-gradient(900px circle at 50% 45%,color-mix(in srgb,var(--g1) 12%,var(--bg)),var(--bg) 75%);transition:opacity .9s ease}
+html[data-mode="light"] .tzi-bg,html[data-mode="dark"] .tzi-bg{background:var(--bg)}
+html.tz-reveal .tzi-bg,#tzIntro.tzi-out .tzi-bg{opacity:0}
+.tzi-glow{position:absolute;left:50%;top:50%;width:min(900px,120vw);height:380px;transform:translate(-50%,-55%);background:radial-gradient(closest-side,color-mix(in srgb,var(--g1) 18%,transparent),transparent);opacity:0;animation:tziFade 1.4s ease 1.6s forwards}
+.tzi-streams{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:26px;animation:tziGone .9s ease 1.9s forwards;
+ -webkit-mask-image:radial-gradient(ellipse 60% 50% at 50% 50%,transparent 0 42%,#000 85%);mask-image:radial-gradient(ellipse 60% 50% at 50% 50%,transparent 0 42%,#000 85%)}
+.tzi-s{white-space:nowrap;font:500 34px "JetBrains Mono","Roboto Mono",ui-monospace,monospace;color:var(--muted);letter-spacing:.04em;filter:blur(7px);will-change:transform,filter}
+.tzi-s.l{animation:tziL 3.2s cubic-bezier(.05,.8,.15,1) forwards}
+.tzi-s.r{animation:tziR 3.2s cubic-bezier(.05,.8,.15,1) forwards}
+.tzi-hero{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center}
+.tzi-meter{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-bottom:26px;font:500 13px "JetBrains Mono","Roboto Mono",ui-monospace,monospace;color:var(--muted);letter-spacing:.2em;animation:tziUp 1s ease 1.2s forwards}
+.tzi-meter b{font-size:30px;color:var(--ink);letter-spacing:0;font-weight:600;min-width:3ch;text-align:right}
+.tzi-word{display:flex;justify-content:center;font-size:clamp(46px,11vw,120px);line-height:1;color:var(--ink);letter-spacing:.3em;transform-origin:0 0;white-space:nowrap;animation:tziTrack 1s cubic-bezier(.2,.8,.2,1) 1.3s forwards}
+.tzi-word i{font-style:normal;display:inline-block;opacity:0;filter:blur(16px);transform:translateY(18px) scale(1.12);animation:tziRise .8s cubic-bezier(.2,.9,.2,1) calc(1.5s + var(--i)*70ms) forwards}
+.tzi-word i:nth-child(n+5){background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tzi-word.fly{position:fixed;margin:0;justify-content:flex-start;animation:none;transition:transform .95s cubic-bezier(.55,0,.15,1),letter-spacing .95s cubic-bezier(.55,0,.15,1)}
+#tzIntro.tzi-fade .tzi-meter,#tzIntro.tzi-fade .tzi-glow{opacity:0;transition:opacity .35s;animation:none}
+#tzIntro.tzi-out .tzi-word{opacity:0;transition:opacity .5s}
+@keyframes tziL{from{transform:translateX(0)}to{transform:translateX(-1700px);filter:blur(1px)}}
+@keyframes tziR{from{transform:translateX(-1700px)}to{transform:translateX(0);filter:blur(1px)}}
+@keyframes tziRise{to{opacity:1;filter:blur(0);transform:none}}
+@keyframes tziTrack{to{letter-spacing:0em}}
+@keyframes tziFade{to{opacity:1}}
+@keyframes tziGone{to{opacity:0}}
+@keyframes tziUp{to{opacity:0;transform:translateY(-8px)}}
 /* page poora load hone tak animation ruki rehti hai, taaki pehli baar bhi smooth chale */
-html.tz-intro:not(.tz-go) #tzIntro,html.tz-intro:not(.tz-go) #tzIntro *,html.tz-intro:not(.tz-go) .navwrap .nav,html.tz-intro:not(.tz-go) .app>.top,html.tz-intro:not(.tz-go) .app>.row,html.tz-intro:not(.tz-go) .app>main,html.tz-intro:not(.tz-go) .app>.hints,html.tz-intro:not(.tz-go) .app>footer{animation-play-state:paused!important}
-html.tz-intro .navwrap .nav{animation-delay:1.95s}
-html.tz-intro .app>.top{animation-delay:2s}
-html.tz-intro .app>.row{animation-delay:2.05s}
-html.tz-intro .app>main{animation-delay:2.1s}
-html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
+html.tz-intro:not(.tz-go) #tzIntro,html.tz-intro:not(.tz-go) #tzIntro *{animation-play-state:paused!important}
+@media (max-width:560px){.tzi-s{font-size:22px}.tzi-streams{gap:18px}}
 
 /* ---------- hover (sirf mouse wale device par) ---------- */
 .tzw{display:inline-block;font-style:normal}
@@ -64,24 +75,71 @@ html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
  .tz-drawer .tz-logo:hover{letter-spacing:.03em}
 }
 </style>
-<div id="tzIntro" aria-hidden="true"><div class="tzi-keys">
- <span style="--i:0"><b style="--i:0">T</b></span><span style="--i:1"><b style="--i:1">y</b></span><span style="--i:2"><b style="--i:2">p</b></span><span style="--i:3"><b style="--i:3">e</b></span><span style="--i:4"><b style="--i:4">Z</b></span><span style="--i:5"><b style="--i:5">e</b></span><span style="--i:6"><b style="--i:6">e</b></span>
-</div></div>
+<div id="tzIntro" aria-hidden="true">
+ <div class="tzi-bg"></div><div class="tzi-glow"></div><div class="tzi-streams"></div>
+ <div class="tzi-hero">
+  <div class="tzi-meter"><b class="tzi-n">0</b><span>WPM</span></div>
+  <div class="tzi-word"><i style="--i:0">T</i><i style="--i:1">y</i><i style="--i:2">p</i><i style="--i:3">e</i><i style="--i:4">Z</i><i style="--i:5">e</i><i style="--i:6">e</i></div>
+ </div>
+</div>
 <script>
 (function(){
   var root = document.documentElement, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* intro har nayi tab mein chalta hai; usi tab mein refresh ya doosre page se wapas aane par nahi */
+  /* intro har nayi tab mein chalta hai; usi tab mein refresh ya doosre page se wapas aane par nahi.
+     Click ya koi bhi key dabane par turant skip ho jata hai. */
   var K = "tz-intro-seen", first = true;
   try { if (sessionStorage.getItem(K)) first = false; else sessionStorage.setItem(K, "1"); } catch (e) {}
-  if (first && !reduce){
-    var box = document.getElementById("tzIntro"), t1, t2, started = false;
-    var done = function(){ started = true; clearTimeout(t1); clearTimeout(t2); root.classList.remove("tz-intro"); if (box) box.remove(); document.removeEventListener("keydown", done); };
+  var box = document.getElementById("tzIntro");
+  if (first && !reduce && box){
+    if (document.body && box.parentNode !== document.body) document.body.appendChild(box);
+    var wd = box.querySelector(".tzi-word"), st = box.querySelector(".tzi-streams"), num = box.querySelector(".tzi-n");
+    var timers = [], started = false, finished = false;
+    var T = function(f, ms){ timers.push(setTimeout(f, ms)); };
+    var done = function(){
+      if (finished) return; finished = true; started = true; timers.forEach(clearTimeout);
+      root.classList.remove("tz-intro", "tz-go", "tz-hidelogo", "tz-reveal");
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", done);
+    };
+    /* bahte hue words */
+    var W = "the quick brown fox jumps over a lazy dog and keeps running because speed comes from rhythm not panic focus breathe type again accuracy first then speed follow your fingers trust the home row".split(" ");
+    for (var r = 0; r < 7; r++){
+      var d = document.createElement("div"); d.className = "tzi-s " + (r % 2 ? "r" : "l");
+      d.style.animationDuration = (2.6 + r * .18) + "s"; d.style.opacity = .3 + (r % 3) * .1;
+      var s = ""; for (var k = 0; k < 40; k++) s += W[(k * 7 + r * 5) % W.length] + "   ";
+      d.textContent = s; st.appendChild(d);
+    }
+    var counter = function(){
+      var t0 = performance.now();
+      (function f(){ var t = (performance.now() - t0) / 1000, p = Math.min(1, t / 1.3); num.textContent = Math.round(142 * (1 - Math.pow(1 - p, 3))); if (t < 1.4 && !finished) requestAnimationFrame(f); })();
+    };
+    /* wordmark navbar ke logo tak udta hai */
+    var fly = function(){
+      var lg = document.querySelector(".navwrap .nav .logo"), b = lg && lg.getBoundingClientRect();
+      if (!b || !b.width || !b.height || b.bottom < 0 || b.top > innerHeight){ box.classList.add("tzi-out"); T(function(){ root.classList.add("tz-reveal"); }, 150); return; }
+      var cs = getComputedStyle(lg), ls = (parseFloat(cs.letterSpacing) || 0) / (parseFloat(cs.fontSize) || 20);
+      var a0 = wd.getBoundingClientRect(), now = getComputedStyle(wd).letterSpacing;
+      wd.style.animation = "none"; wd.style.letterSpacing = now;
+      wd.style.left = a0.left + "px"; wd.style.top = a0.top + "px"; wd.style.width = a0.width + "px";
+      wd.style.letterSpacing = ls + "em";
+      var wF = 0; Array.prototype.forEach.call(wd.children, function(c){ wF += c.getBoundingClientRect().width; });
+      wd.style.letterSpacing = now; wd.style.width = "auto";
+      var sc = b.width / wF, dx = b.left - a0.left, dy = (b.top + b.height / 2) - (a0.top + a0.height * sc / 2);
+      box.classList.add("tzi-fade"); root.classList.add("tz-hidelogo");
+      wd.classList.add("fly"); void wd.offsetWidth;
+      wd.style.letterSpacing = ls + "em";
+      wd.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sc + ")";
+      T(function(){ root.classList.add("tz-reveal"); }, 760);
+      T(done, 1800);
+    };
     var go = function(){
       if (started) return; started = true;
+      var lg = document.querySelector(".navwrap .nav .logo");
+      if (lg){ var cs = getComputedStyle(lg); wd.style.fontFamily = cs.fontFamily; wd.style.fontWeight = cs.fontWeight; }
       requestAnimationFrame(function(){ requestAnimationFrame(function(){
-        root.classList.add("tz-go");
-        t1 = setTimeout(function(){ box.remove(); }, 2550);
-        t2 = setTimeout(done, 2700);
+        root.classList.add("tz-go"); counter();
+        T(fly, 2300);
+        T(done, 9000);
       }); });
     };
     root.classList.add("tz-intro");
@@ -91,7 +149,7 @@ html.tz-intro .app>.hints,html.tz-intro .app>footer{animation-delay:2.15s}
     var ready = function(){ if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go(); };
     if (document.readyState === "complete") ready(); else window.addEventListener("load", ready);
     setTimeout(go, 4000);
-  }
+  } else if (box && box.parentNode){ box.parentNode.removeChild(box); }
 
   document.addEventListener("DOMContentLoaded", function(){
     /* heading ke har shabd par hover */
