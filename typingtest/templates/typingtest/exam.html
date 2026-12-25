@@ -20,6 +20,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.045em;margin:0 0 6px}
 h1 em{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal}
 .sub{color:var(--muted);margin:0 0 22px}
+.note{margin:0 0 18px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--muted);font-size:14px;line-height:1.5}
+.note b{color:var(--ink)}
+.res .note{margin:14px auto 18px;max-width:520px;text-align:center}
 .demo{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-bottom:18px}
 .demo input{accent-color:var(--g2);width:16px;height:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -81,11 +84,13 @@ textarea{width:100%;margin-top:14px;min-height:130px;background:color-mix(in srg
 <div class="wrap">
   <section id="list">
     <h1>Exam <em>mode</em></h1>
-    <p class="sub">Real government exam conditions: a fixed timer, a qualifying speed and the official mistake rules. The timer can’t be paused.</p>
+    <p class="sub">Exam-style practice: a fixed timer, a qualifying speed and standard mistake rules. The timer can’t be paused.</p>
+
+    <p class="note" role="note"><b>Practice only.</b> These tests follow the mistake rules described below. Real exams change from year to year and from board to board, so always read the latest official notice for the exam you are applying to. A pass here does not guarantee a pass in the real exam.</p>
 
     <details class="rules">
       <summary>Instructions and how mistakes are counted</summary>
-      <h4>Typing exams (CHSL, CGL, High Court, Delhi Police, RRB)</h4>
+      <h4>Typing exams (CHSL, CGL, High Court, Delhi Police, RRB, CPCT)</h4>
       <ul>
         <li>Type the passage exactly as given: the same words, figures, punctuation and capital letters.</li>
         <li>Begin <b>every paragraph with the Tab key</b> and press Enter at the end of a paragraph.</li>
@@ -152,6 +157,7 @@ textarea{width:100%;margin-top:14px;min-height:130px;background:color-mix(in srg
       <div class="stat" id="k8" hidden><span>Left-over words</span><b id="r8"></b></div>
     </div>
     <p class="sub" id="need"></p>
+    <p class="note" role="note">Practice result only. It is not an official score.</p>
     <details class="rev" id="revBox"><summary id="revSum">Mistake review</summary><div class="rv" id="rev"></div></details>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <button class="btn" id="again">Try again</button>
@@ -245,6 +251,7 @@ const EXAMS=[
  {id:4,name:"High Court Clerk",org:"High Court",min:10,need:"35 WPM",wpm:35},
  {id:5,name:"Delhi Police Head Constable",org:"Delhi Police (Ministerial)",min:15,need:"30 WPM",wpm:30},
  {id:6,name:"RRB NTPC (Typist)",org:"Railway Recruitment Board",min:10,need:"30 WPM",wpm:30},
+ {id:11,name:"CPCT · English typing",org:"MP Online (Madhya Pradesh)",min:15,need:"30 WPM",wpm:30},
  /* Stenography: marked with the stenography guidelines. words = master passage, min = transcription time, maxErr = practice limit */
  {id:7,name:"SSC Stenographer · 80 wpm",org:"Staff Selection Commission",rules:"steno",words:800,min:50,need:"Up to 10% mistakes",maxErr:10},
  {id:8,name:"SSC Stenographer · 100 wpm",org:"Staff Selection Commission",rules:"steno",words:1000,min:50,need:"Up to 10% mistakes",maxErr:10},
