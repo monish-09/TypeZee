@@ -1095,6 +1095,13 @@ TZ.register(function(){
     L.push({ t: "Numbers", g: "Test", k: "digits", on: NUMS, run: function(){ NUMS = !NUMS; sync(); reset(); } });
   }
   L.push({ t: "Ghost", g: "Test", k: "race best run", on: GON, run: function(){ $("gh").click(); } });
+  L.push({ t: "Custom time", g: "Time", k: "seconds custom duration", run: function(){ var v = parseInt(prompt("Seconds (5 to 900). Custom times are practice only and are not saved.", DUR), 10); if (v >= 5 && v <= 900){ MODE = "time"; DUR = v; DRILL = null; sync(); reset(); } } });
+  L.push({ t: "Sound click", g: "Test", k: "sound style mechanical", run: function(){ $("sn").click(); } });
+  if (R.done){
+    [["aRepeat", "Repeat same text"], ["aWeak", "Practice weak keys"], ["aHist", "Show typed text"], ["aPlay", "Watch replay"], ["aSave", "Save result card"], ["aShare", "Share result"]].forEach(function(x){
+      var b = $(x[0]); if (b && !b.hidden) L.push({ t: x[1], g: "Result", k: "result after", run: function(){ b.click(); } });
+    });
+  }
   return L;
 });
 

@@ -116,9 +116,29 @@
     } });
     out.push({ t: "Stop on error", g: "Typing", k: "strict mistakes", on: !!P.stop, run: function () { var p = TF.load(); p.stop = !p.stop; TF.save(p); fire(); } });
     out.push({ t: "Next-key hint", g: "Typing", k: "keyboard help", on: !!P.vk, run: function () { var p = TF.load(); p.vk = !p.vk; TF.save(p); fire(); } });
-    var pages = window.TZ_PAGES || [];
-    if (pages.length) out.push({ t: "Go to", k: "page open navigate", sub: function () {
+    out.push({ t: "Text size", k: "font bigger smaller", sub: function () {
+      return [16, 18, 20, 22, 24, 26, 28, 30].map(function (n) { return { t: n + " px", g: "Text size", on: TF.load().size === n, run: function () { var p = TF.load(); p.size = n; TF.save(p); fire(); } }; });
+    } });
+    out.push({ t: "Sound volume", k: "loud quiet mute", sub: function () {
+      var s = {}; try { s = JSON.parse(lsGet("tf-sound") || "{}"); } catch (e) {}
+      var cur = Math.round((typeof s.vol === "number" ? s.vol : 0.5) * 100);
+      return [0, 25, 50, 75, 100].map(function (v) { return { t: v + "%", g: "Volume", on: cur === v, run: function () { var q = {}; try { q = JSON.parse(lsGet("tf-sound") || "{}"); } catch (e) {} q.vol = v / 100; lsSet("tf-sound", JSON.stringify(q)); fire(); } }; });
+    } });
+    var pages = (window.TZ_PAGES || []).concat([["About", "/about/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["Security", "/security/"]]);
+    out.push({ t: "Go to", k: "page open navigate", sub: function () {
       return pages.map(function (pg) { return { t: pg[0], g: "Go to", run: function () { location.href = pg[1]; } }; });
+    } });
+    out.push({ t: "Follow us", k: "youtube instagram twitter x social", sub: function () {
+      return [["YouTube", "https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ"], ["Instagram", "https://www.instagram.com/typezeeworld"], ["X (Twitter)", "https://x.com/TypeZeeWorld"]].map(function (l) {
+        return { t: l[0], g: "Follow", run: function () { window.open(l[1], "_blank", "noopener"); } };
+      });
+    } });
+    if (document.querySelector("[data-feedback]")) out.push({ t: "Send feedback", g: "Help", k: "bug idea report", run: function () { document.querySelector("[data-feedback]").click(); } });
+    out.push({ t: "Contact support", g: "Help", k: "email help", run: function () { location.href = "mailto:typezeeworld@gmail.com"; } });
+    out.push({ t: "Copy site link", g: "Share", k: "share url", run: function () { try { navigator.clipboard.writeText(location.origin + "/"); } catch (e) {} } });
+    out.push({ t: "Toggle full screen", g: "View", k: "fullscreen maximize", run: function () { if (document.fullscreenElement) document.exitFullscreen(); else if (doc.requestFullscreen) doc.requestFullscreen(); } });
+    out.push({ t: "Keyboard shortcuts", k: "keys help", sub: function () {
+      return [["Command palette", "esc / ctrl + shift + p"], ["Command palette (alt)", "ctrl + k"], ["New test", "ctrl + enter"], ["Restart test", "tab + enter"], ["Move in list", "up / down"], ["Go back one level", "backspace"]].map(function (x) { return { t: x[0], h: x[1], g: "Shortcuts", run: function () {} }; });
     } });
     return out;
   }
