@@ -930,7 +930,7 @@ inp.addEventListener("input", function(){
   } else if (n < R.last) click(true);
   R.last = n;
   if (!R.run && n > 0) startRun();
-  if (R.run) document.body.classList.add("typing");
+  if (R.run){ document.body.classList.add("typing"); if (cwOpen()) gearSet(false); }
   var cur = inp.value;
   if (R.run){ LOG.push({ t: (Date.now() - R.t0) / 1000, n: cur.length, add: cur.length > LL ? cur.slice(LL) : "", key: key, ok: good }); }
   LL = cur.length;
@@ -1030,7 +1030,7 @@ sndLabel();
 
 /* round stop-on-error button (bottom right) */
 function strictSync(){ $("strictBtn").setAttribute("aria-pressed", !!P.stop); }
-$("strictBtn").onclick = function(){ P.stop = !P.stop; TF.save(P); strictSync(); window.dispatchEvent(new Event("tf-settings")); inp.focus({ preventScroll: true }); };
+$("strictBtn").onclick = function(){ P.stop = !P.stop; TF.save(P); strictSync(); gearSet(false); window.dispatchEvent(new Event("tf-settings")); inp.focus({ preventScroll: true }); };
 strictSync();
 /* quick settings: gear opens the sun/moon and stop-on-error buttons */
 var MSUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -1041,9 +1041,10 @@ function modeBtnSync(){
   $("modeBtn").setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode");
   $("modeLbl").textContent = d ? "light mode" : "dark mode";
 }
+function cwOpen(){ return $("cw").classList.contains("open"); }
 function gearSet(on){ $("cw").classList.toggle("open", on); $("gearBtn").setAttribute("aria-expanded", on); }
 $("gearBtn").onclick = function(e){ e.stopPropagation(); gearSet(!$("cw").classList.contains("open")); inp.focus({ preventScroll: true }); };
-$("modeBtn").onclick = function(){ TZ.setMode(TZ.mode() === "dark" ? "light" : "dark"); modeBtnSync(); inp.focus({ preventScroll: true }); };
+$("modeBtn").onclick = function(){ TZ.setMode(TZ.mode() === "dark" ? "light" : "dark"); modeBtnSync(); gearSet(false); inp.focus({ preventScroll: true }); };
 document.addEventListener("click", function(e){ if (e.target.isConnected && !e.target.closest("#cw")) gearSet(false); });
 window.addEventListener("tf-mode", modeBtnSync);
 modeBtnSync();
