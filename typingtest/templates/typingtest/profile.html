@@ -34,8 +34,6 @@ background:radial-gradient(900px 600px at 15% 10%,color-mix(in srgb,var(--g1) 38
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
 .btns .btn{flex:1 1 130px}
-.btn.danger{background:color-mix(in srgb,var(--bad) 22%,var(--surface));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 55%,transparent)}
-.btn.danger:hover{background:var(--bad);color:#fff}
 .btn.on{background:var(--acc2);color:var(--on);font-weight:700}
 .week{display:flex;justify-content:space-between;text-align:center;margin:14px 0}
 .dot{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);margin-bottom:4px;display:flex;align-items:center;justify-content:center;font-weight:800}
@@ -50,16 +48,12 @@ table{width:100%;min-width:680px;border-collapse:collapse;text-align:left;font:1
 th{color:var(--sub);font-weight:400}th,td{padding:12px 8px;border-bottom:1px solid var(--line)}
 .graph{position:relative;height:240px}
 .up{position:fixed;right:20px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--acc2);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:24px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-footer{display:flex;justify-content:space-between;gap:12px;padding:10px 28px 12px;font:400 13px 'Roboto Mono',monospace;color:color-mix(in srgb,var(--ink) 58%,var(--bg))}
-footer div{display:flex;gap:20px;flex-wrap:wrap}
-footer a,footer button{color:inherit;text-decoration:none;background:none;border:0;font:inherit;padding:0;cursor:pointer}
-footer a:hover,footer button:hover{color:var(--ink)}
 .up{bottom:56px}
 .pf > section.card.flex{position:relative;padding-bottom:56px}
 .lo-form{position:absolute;right:16px;bottom:14px;margin:0}
 .lo-btn{min-height:34px;padding:0 14px;font-size:13px;border-radius:10px}
 @media (max-width:760px){.lo-form{position:static;margin-left:auto}.pf > section.card.flex{padding-bottom:20px}}
-@media (max-width:760px){footer{flex-direction:column;gap:4px;font-size:11px;padding:10px 14px}footer div{gap:10px}}
+@media (max-width:760px){}
 </style>
 </head>
 <body id="top">
@@ -146,19 +140,9 @@ footer a:hover,footer button:hover{color:var(--ink)}
   {% if more %}<p style="margin-top:14px"><a class="btn" style="width:100%" href="?range={{ range }}&n={{ next_n }}#results">load more</a></p>{% endif %}
  </section>
 
- <section class="card" id="account">
-  <h2>Account</h2>
-  <p class="sm" style="margin-bottom:14px">You can download your results with Export CSV above. If you no longer want your account, you can delete it and everything saved under it.</p>
-  <a class="btn danger" href="{% url 'delete_account' %}"><i class="fa-solid fa-trash"></i> Delete my account</a>
- </section>
 
 </div>
-<footer>
- <div>
-  <a href="mailto:typezeeworld@gmail.com"><i class="fa-solid fa-envelope"></i> contact</a><a href="mailto:typezeeworld@gmail.com"><i class="fa-solid fa-headset"></i> support</a><a href="#" id="f-feedback" data-feedback><i class="fa-solid fa-comment-dots"></i> feedback</a><a href="https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ" target="_blank" rel="noopener" id="f-youtube"><i class="fa-brands fa-youtube"></i> youtube</a><a href="https://www.instagram.com/typezeeworld" target="_blank" rel="noopener" id="f-instagram"><i class="fa-brands fa-instagram"></i> instagram</a><a href="https://x.com/TypeZeeWorld" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> twitter</a><a href="/terms/">terms</a><a href="/security/">security</a><a href="/privacy/">privacy</a>
- </div>
- <div><button type="button" id="vibe"><i class="fa-solid fa-palette"></i> vibe</button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
-</footer>
+{% include "typingtest/_footer.html" %}
 <a class="up" href="#top" aria-label="Back to top"><i class="fa-solid fa-angles-up"></i></a>
 
 {{ chart|json_script:"chart-data" }}
@@ -180,13 +164,6 @@ function draw(){
 }
 try { TF.apply(TF.load()); } catch (e) {}
 draw();
-(function(){
-  var b = document.getElementById("vibe");
-  try {
-    var P = TF.load(); b.lastChild.textContent = " " + (P.accent ? "custom" : P.vibe) + " vibe";
-    b.onclick = function(){ var k = Object.keys(TF.vibes); P = TF.load(); P.vibe = k[(k.indexOf(P.vibe) + 1) % k.length]; P.accent = null; TF.save(P); TF.apply(P); b.lastChild.textContent = " " + P.vibe + " vibe"; if (typeof draw === "function") draw(); };
-  } catch (e) {}
-})();
 window.addEventListener("tf-settings", function(){ try { var p = TF.load(); document.documentElement.toggleAttribute("data-home", false); if (p.theme === "auto") document.documentElement.setAttribute("data-home", "dark"); TF.apply(p); } catch (e) {} draw(); });
 var btn = document.getElementById("drill");
 if (btn) btn.onclick = function () {
@@ -200,6 +177,5 @@ if (btn) btn.onclick = function () {
   location.href = "{% url 'home' %}";
 };
 </script>
-{% include "typingtest/_feedback.html" %}
 </body>
 </html>

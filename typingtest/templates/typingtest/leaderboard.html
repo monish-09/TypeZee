@@ -72,12 +72,8 @@ td .pic{width:30px;height:30px;font-size:13px;border:0;display:inline-flex;margi
 .main{display:flex;flex-direction:column;gap:14px;min-width:0}
 tr.me{background:color-mix(in srgb,var(--acc2) 22%,transparent)}
 .pager{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
-footer{display:flex;justify-content:space-between;gap:12px;padding:10px 28px 12px;font:400 13px 'Roboto Mono',monospace;color:color-mix(in srgb,var(--ink) 58%,var(--bg))}
-footer div{display:flex;gap:20px;flex-wrap:wrap}
-footer a,footer button{color:inherit;text-decoration:none;background:none;border:0;font:inherit;padding:0;cursor:pointer}
-footer a:hover,footer button:hover{color:var(--ink)}
 .up{bottom:56px}
-@media (max-width:760px){footer{flex-direction:column;gap:4px;font-size:11px;padding:10px 14px}footer div{gap:10px}.lb{grid-template-columns:minmax(0,1fr)}.podium{grid-template-columns:minmax(0,1fr)}.pod{grid-column:1;grid-row:auto}.p1{order:-1}}
+@media (max-width:760px){.lb{grid-template-columns:minmax(0,1fr)}.podium{grid-template-columns:minmax(0,1fr)}.pod{grid-column:1;grid-row:auto}.p1{order:-1}}
 </style>
 </head>
 <body id="top">
@@ -136,31 +132,10 @@ footer a:hover,footer button:hover{color:var(--ink)}
   <h2 style="font-size:15px;margin-bottom:6px;color:var(--ink);text-transform:none">TypeZee Typing Speed Leaderboard</h2>
   <p>See who types fastest on TypeZee. Rankings are based on WPM and accuracy from 15, 30, 60 and 120 second typing tests. Take a typing test, log in and climb the leaderboard.</p>
 </section>
-<footer>
- <div>
-  <a href="mailto:typezeeworld@gmail.com" id="f-contact"><i class="fa-solid fa-envelope"></i> contact</a>
-  <a href="mailto:typezeeworld@gmail.com" id="f-support"><i class="fa-solid fa-headset"></i> support</a>
-  <a href="#" id="f-feedback" data-feedback><i class="fa-solid fa-comment-dots"></i> feedback</a>
-  <a href="https://www.youtube.com/channel/UC8JnOcxE3k01_RaaA83W-VQ" id="f-youtube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> youtube</a>
-  <a href="https://www.instagram.com/typezeeworld" id="f-instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> instagram</a>
-  <a href="https://x.com/TypeZeeWorld" id="f-twitter" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> twitter</a>
-  <a href="/about/" id="f-about"><i class="fa-solid fa-circle-info"></i> about</a>
-  <a href="/terms/" id="f-terms"><i class="fa-solid fa-file-contract"></i> terms</a>
-  <a href="/security/" id="f-security"><i class="fa-solid fa-shield-halved"></i> security</a>
-  <a href="/privacy/" id="f-privacy"><i class="fa-solid fa-lock"></i> privacy</a>
- </div>
- <div><button type="button" id="vibe"><i class="fa-solid fa-palette"></i> vibe</button><span><i class="fa-solid fa-code-branch"></i> v1.0.0</span></div>
-</footer>
+{% include "typingtest/_footer.html" %}
 <a class="up" href="#top" aria-label="Back to top"><i class="fa-solid fa-angles-up"></i></a>
 <script>
 try { TF.apply(TF.load()); } catch (e) {}
-(function(){
-  var b = document.getElementById("vibe");
-  try {
-    var P = TF.load(); b.lastChild.textContent = " " + (P.accent ? "custom" : P.vibe) + " vibe";
-    b.onclick = function(){ var k = Object.keys(TF.vibes); P = TF.load(); P.vibe = k[(k.indexOf(P.vibe) + 1) % k.length]; P.accent = null; TF.save(P); TF.apply(P); b.lastChild.textContent = " " + P.vibe + " vibe"; };
-  } catch (e) {}
-})();
 document.addEventListener("keydown", function(e){ if (e.target.closest && e.target.closest("#fbm, #tzDrawer")) return; if (e.key === "Escape") location.href = "{% url 'home' %}"; });
 window.addEventListener("tf-settings", function(){ location.reload(); });
 // sahi time type hote hi leaderboard khul jaye (Enter ki zarurat nahi)
@@ -173,6 +148,5 @@ window.addEventListener("tf-settings", function(){ location.reload(); });
   });
 })();
 </script>
-{% include "typingtest/_feedback.html" %}
 </body>
 </html>

@@ -11,10 +11,15 @@
 .navwrap .nav .left{display:flex;align-items:center;gap:14px}
 .navwrap .nav .burger{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
 .navwrap .nav .burger:hover{box-shadow:0 0 0 2px var(--g2)}
-.navwrap .nav .logo{font:700 20px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.navwrap .nav .logo{font:700 20px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+/* kisi page ki apni CSS (jaise .nav, .logo, .glass) is nav ko na bigaad sake */
+.navwrap .nav{max-width:none;width:auto;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;position:static;transform:none}
+.navwrap .nav .logo{padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;line-height:normal;display:inline;font-weight:700}
+.navwrap .nav .left{margin:0;padding:0}
+.navwrap .nav nav{margin:0;padding:0}
 .navwrap .nav .logo span,.navwrap .tz-logo span{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .navwrap .nav nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.navwrap .nav nav a,.navwrap .nav nav .lo{color:var(--muted);text-decoration:none;font:500 15px "Space Grotesk",system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:none;border:0;box-shadow:none;cursor:pointer}
+.navwrap .nav nav a,.navwrap .nav nav .lo{color:var(--muted);text-decoration:none;font:500 15px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding:7px 12px;border-radius:999px;background:none;border:0;box-shadow:none;cursor:pointer}
 .navwrap .nav nav a:hover,.navwrap .nav nav .lo:hover{color:var(--ink)}
 .navwrap .nav nav a.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .navwrap .nav nav a.me{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
@@ -25,31 +30,31 @@
 .navwrap .nav nav button.tz-acc:hover{box-shadow:0 0 0 2px var(--g2)}
 .navwrap .nav nav button.tz-find{display:none}
 @media (max-width:820px){.navwrap .nav nav button.tz-find{display:grid}}
-.navwrap .nav nav a.tz-av{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on);font:700 15px "Space Grotesk",system-ui,sans-serif;box-shadow:none}
+.navwrap .nav nav a.tz-av{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on);font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;box-shadow:none}
 /* side menu: glass, opens from the left, page blurs behind it */
 .tz-scrim{position:fixed;inset:0;z-index:15;background:rgba(10,14,13,.35);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
 .tz-scrim.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .25s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.tz-drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,92vw);z-index:20;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 18px;background:color-mix(in srgb,var(--surface) 38%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:var(--ink);border-right:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:12px 0 40px rgba(0,0,0,.18);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;display:flex;flex-direction:column;gap:12px;overflow-y:auto;font-family:"Space Grotesk",system-ui,sans-serif;--soft:color-mix(in srgb,var(--ink) 7%,transparent)}
+.tz-drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,92vw);z-index:20;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 18px;background:color-mix(in srgb,var(--surface) 38%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:var(--ink);border-right:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:12px 0 40px rgba(0,0,0,.18);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;display:flex;flex-direction:column;gap:12px;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--soft:color-mix(in srgb,var(--ink) 7%,transparent)}
 .tz-drawer>*{flex:none}
 .tz-drawer.open{transform:none;visibility:visible;transition:transform .25s}
 .tz-dh{display:flex;justify-content:space-between;align-items:center}
-.navwrap .tz-logo{font:700 22px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.navwrap .tz-logo{font:700 22px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;color:var(--ink)}
 .tz-x{background:var(--soft);border:0;font-size:18px;color:var(--ink);border-radius:50%;width:44px;height:44px;cursor:pointer}
 .tz-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tz-item{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;color:var(--ink);background:var(--soft);text-decoration:none;font:700 16px "Space Grotesk",system-ui,sans-serif}
+.tz-item{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;color:var(--ink);background:var(--soft);text-decoration:none;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 .tz-item span{font-size:17px;width:22px;text-align:center;flex:none}
 a.tz-item:hover{box-shadow:inset 0 0 0 2px var(--g2)}
 .tz-item.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on)}
 .tz-optp{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:12px}
 .tz-line{display:flex;align-items:center;gap:12px}
-.tz-optp h4{margin:0;width:72px;flex:none;font:700 15px "Space Grotesk",system-ui,sans-serif;color:var(--ink)}
+.tz-optp h4{margin:0;width:72px;flex:none;font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
 .tz-seg{flex:1;min-width:0;display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
 .tz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.tz-chip{flex:1;min-height:40px;border:0;border-radius:9px;background:none;padding:0 4px;font:500 14px "Space Grotesk",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.tz-chip{flex:1;min-height:40px;border:0;border-radius:9px;background:none;padding:0 4px;font:500 14px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);cursor:pointer}
 .tz-grid .tz-chip{min-height:44px;background:var(--soft);font-size:13px}
 .tz-chip[aria-pressed="true"]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on);font-weight:700}
 .tz-sw{display:flex;flex-direction:column;gap:8px}
-.tz-sw .tz-chip,.tz-sw .tz-chip[aria-pressed="true"]{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;background:none;color:var(--ink);font:700 15px "Space Grotesk",system-ui,sans-serif}
+.tz-sw .tz-chip,.tz-sw .tz-chip[aria-pressed="true"]{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;background:none;color:var(--ink);font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 .tz-sw .tz-chip::after{content:"Off";min-width:76px;line-height:40px;border-radius:99px;background:var(--soft);text-align:center}
 .tz-sw .tz-chip[aria-pressed="true"]::after{content:"On";background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on)}
 .tz-optp input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--g2)}
@@ -171,9 +176,9 @@ $("tzSizeV").textContent = $("tzSize").value + "px";
 $("tzSize").oninput = function(){ $("tzSizeV").textContent = this.value + "px"; P.size = +this.value; pSave(); };
 })();
 </script><style>
-.tz-streak{position:fixed;top:12px;left:50%;z-index:60;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.1);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;box-shadow:0 14px 40px rgba(0,0,0,.25);font-family:"Space Grotesk",system-ui,sans-serif;cursor:pointer}
+.tz-streak{position:fixed;top:12px;left:50%;z-index:60;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.1);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;box-shadow:0 14px 40px rgba(0,0,0,.25);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .tz-streak.show{transform:translate(-50%,0)}
-.tz-streak h3{margin:0;font:700 18px "Space Grotesk",system-ui,sans-serif;display:flex;align-items:center;gap:8px}
+.tz-streak h3{margin:0;font:700 18px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:flex;align-items:center;gap:8px}
 .tz-streak h3 i{color:#ff7a18}
 .tz-streak p{margin:4px 0 12px;font-size:13px;color:var(--muted)}
 .tz-sbar{position:relative;display:flex;justify-content:space-between;align-items:center}
