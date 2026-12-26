@@ -74,7 +74,20 @@ html.tz-intro:not(.tz-go) #tzIntro,html.tz-intro:not(.tz-go) #tzIntro *{animatio
  .tz-chip:active{transform:scale(.95)}
  .tz-drawer .tz-logo:hover{letter-spacing:.03em}
 }
+
+/* ---------- mouse ke peeche chalti naram roshni (sirf mouse wale device par) ---------- */
+#tzLight{display:none}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #tzLight{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;
+  --ml-core:rgba(255,255,255,.07);--ml-soft:rgba(255,255,255,.05);
+  background:radial-gradient(260px circle at var(--lx,50%) var(--ly,35%),var(--ml-core),transparent 70%),radial-gradient(620px circle at var(--lx,50%) var(--ly,35%),var(--ml-soft),transparent 72%)}
+ html[data-mode=light] #tzLight{--ml-core:color-mix(in srgb,var(--accent,#2563EB) 10%,transparent);--ml-soft:color-mix(in srgb,var(--accent,#2563EB) 7%,transparent)}
+ html[data-mode=custom] #tzLight{--ml-core:color-mix(in srgb,var(--g1,#6EA8FF) 18%,transparent);--ml-soft:color-mix(in srgb,var(--g2,#6EA8FF) 11%,transparent)}
+ #tzLight.on{opacity:1}
+ body.typing #tzLight,html.tz-intro #tzLight{opacity:0!important}
+}
 </style>
+<div id="tzLight" aria-hidden="true"></div>
 <div id="tzIntro" aria-hidden="true">
  <div class="tzi-bg"></div><div class="tzi-glow"></div><div class="tzi-streams"></div>
  <div class="tzi-hero">
@@ -167,5 +180,22 @@ html.tz-intro:not(.tz-go) #tzIntro,html.tz-intro:not(.tz-go) #tzIntro *{animatio
       });
     }
   });
+
+  /* mouse ke peeche chalti roshni */
+  (function(){
+    var el = document.getElementById("tzLight");
+    if (!el || !window.matchMedia || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+    var tx = innerWidth/2, ty = innerHeight/3, x = tx, y = ty, raf = 0;
+    function loop(){
+      x += (tx-x)*.14; y += (ty-y)*.14;
+      el.style.setProperty("--lx", x+"px"); el.style.setProperty("--ly", y+"px");
+      raf = (Math.abs(tx-x) > .3 || Math.abs(ty-y) > .3) ? requestAnimationFrame(loop) : 0;
+    }
+    document.addEventListener("pointermove", function(e){
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      tx = e.clientX; ty = e.clientY; el.classList.add("on"); if (!raf) raf = requestAnimationFrame(loop);
+    }, {passive:true});
+    document.documentElement.addEventListener("mouseleave", function(){ el.classList.remove("on"); });
+  })();
 })();
 </script>
